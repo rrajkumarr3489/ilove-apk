@@ -64,7 +64,8 @@ const List<TileInfo> kTiles = [
       title: 'Shops',
       titleTa: 'கடைகள்',
       icon: Icons.storefront_rounded,
-      color: kTileShops),
+      color: kTileShops,
+      live: true),
   TileInfo(
       key: 'food',
       title: 'Food & Hotels',
