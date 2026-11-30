@@ -10,6 +10,7 @@ import 'cart_screen.dart';
 import 'dish_sheet.dart';
 import 'food_cart.dart';
 import 'food_models.dart';
+import '../dineout/dine_out_view.dart';
 import 'food_orders_view.dart';
 import 'food_repo.dart';
 import 'food_widgets.dart';
@@ -1119,7 +1120,7 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
         _navItem(Icons.home_rounded, app.tr('Home', 'முகப்பு'), () => setState(() => _tab = 'home'), on: _tab == 'home'),
         _navItem(Icons.receipt_long_rounded, app.tr('My Orders', 'என் ஆர்டர்கள்'), () => setState(() => _tab = 'orders'), on: _tab == 'orders', badge: foodOrdersRunning.value),
         _navItem(Icons.shopping_bag_outlined, app.tr('Bag', 'பை'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const CartScreen())), badge: cart.count),
-        _navItem(Icons.restaurant_rounded, app.tr('Dine-Out', 'டைன்-அவுட்'), _soon),
+        _navItem(Icons.restaurant_rounded, app.tr('Dine-Out', 'டைன்-அவுட்'), () => setState(() => _tab = 'dine'), on: _tab == 'dine'),
       ]),
     );
   }
@@ -1130,6 +1131,7 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
       listenable: Listenable.merge([food, app, cart, foodOrdersRunning]),
       builder: (context, _) {
         final orders = _tab == 'orders';
+        final dine = _tab == 'dine';
         return foodScale(
           context,
           AnnotatedRegion<SystemUiOverlayStyle>(
@@ -1137,11 +1139,14 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
             child: Scaffold(
               backgroundColor: const Color(0xFFF8FAFD),
               body: Stack(children: [
-                Column(children: [
-                  orders ? _ordersHeader() : _header(),
-                  Expanded(child: orders ? const FoodOrdersView() : _body()),
-                ]),
-                if (!orders && !cart.isEmpty) const Positioned(left: 0, right: 0, bottom: 0, child: CartBar(safe: false)),
+                if (dine)
+                  Column(children: [Expanded(child: DineOutView(onBack: () => setState(() => _tab = 'home')))])
+                else
+                  Column(children: [
+                    orders ? _ordersHeader() : _header(),
+                    Expanded(child: orders ? const FoodOrdersView() : _body()),
+                  ]),
+                if (!orders && !dine && !cart.isEmpty) const Positioned(left: 0, right: 0, bottom: 0, child: CartBar(safe: false)),
               ]),
               bottomNavigationBar: _bottomBar(),
             ),
