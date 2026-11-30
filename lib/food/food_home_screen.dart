@@ -10,6 +10,7 @@ import 'cart_screen.dart';
 import 'dish_sheet.dart';
 import 'food_cart.dart';
 import 'food_models.dart';
+import 'food_orders_view.dart';
 import 'food_repo.dart';
 import 'food_widgets.dart';
 import 'hotel_menu_screen.dart';
@@ -66,11 +67,18 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
   int _promoCount = 1;
   String _cat = 'all';
   String _filter = 'all'; // all / veg / fast / protein / bestseller
+  String _tab = 'home'; // home / orders
+
+  void _goOrders() {
+    if (mounted) setState(() => _tab = 'orders');
+  }
 
   @override
   void initState() {
     super.initState();
     food.restore();
+    foodOrdersRequest.addListener(_goOrders);
+    refreshFoodOrdersCount();
     food.loadHotels(force: true);
     _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!mounted || !_promoPc.hasClients || _promoCount < 2) return;
@@ -82,6 +90,7 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
 
   @override
   void dispose() {
+    foodOrdersRequest.removeListener(_goOrders);
     _promoTimer?.cancel();
     _clock?.cancel();
     _promoPc.dispose();
@@ -239,6 +248,19 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
           Text(label, style: ts(12, weight: on ? FontWeight.w800 : FontWeight.w600, color: on ? Colors.white : kMuted)),
         ]),
       ),
+    );
+  }
+
+  Widget _ordersHeader() {
+    final pad = MediaQuery.of(context).padding.top;
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, pad + 8, 16, 12),
+      decoration: BoxDecoration(color: kTint, border: Border(bottom: BorderSide(color: kBrandMid.withAlpha(90)))),
+      child: Row(children: [
+        _box(Icons.arrow_back_rounded, () => _tab == 'orders' ? setState(() => _tab = 'home') : Navigator.pop(context)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(app.tr('My Orders', 'என் ஆர்டர்கள்'), style: ts(17, weight: FontWeight.w800))),
+      ]),
     );
   }
 
@@ -1094,8 +1116,8 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
       padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: kLine))),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        _navItem(Icons.home_rounded, app.tr('Home', 'முகப்பு'), () {}, on: true),
-        _navItem(Icons.explore_outlined, app.tr('Explore', 'ஆராய்க'), _soon),
+        _navItem(Icons.home_rounded, app.tr('Home', 'முகப்பு'), () => setState(() => _tab = 'home'), on: _tab == 'home'),
+        _navItem(Icons.receipt_long_rounded, app.tr('My Orders', 'என் ஆர்டர்கள்'), () => setState(() => _tab = 'orders'), on: _tab == 'orders', badge: foodOrdersRunning.value),
         _navItem(Icons.shopping_bag_outlined, app.tr('Bag', 'பை'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const CartScreen())), badge: cart.count),
         _navItem(Icons.restaurant_rounded, app.tr('Dine-Out', 'டைன்-அவுட்'), _soon),
       ]),
@@ -1105,8 +1127,9 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([food, app, cart]),
+      listenable: Listenable.merge([food, app, cart, foodOrdersRunning]),
       builder: (context, _) {
+        final orders = _tab == 'orders';
         return foodScale(
           context,
           AnnotatedRegion<SystemUiOverlayStyle>(
@@ -1115,10 +1138,10 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
               backgroundColor: const Color(0xFFF8FAFD),
               body: Stack(children: [
                 Column(children: [
-                  _header(),
-                  Expanded(child: _body()),
+                  orders ? _ordersHeader() : _header(),
+                  Expanded(child: orders ? const FoodOrdersView() : _body()),
                 ]),
-                if (!cart.isEmpty) const Positioned(left: 0, right: 0, bottom: 0, child: CartBar(safe: false)),
+                if (!orders && !cart.isEmpty) const Positioned(left: 0, right: 0, bottom: 0, child: CartBar(safe: false)),
               ]),
               bottomNavigationBar: _bottomBar(),
             ),

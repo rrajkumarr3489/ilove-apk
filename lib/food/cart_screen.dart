@@ -11,6 +11,7 @@ import '../theme.dart';
 import 'food_cart.dart';
 import 'food_home_screen.dart';
 import 'food_models.dart';
+import 'food_orders_view.dart';
 import 'food_repo.dart';
 import 'food_widgets.dart';
 import 'hotel_menu_screen.dart';
@@ -1161,8 +1162,11 @@ class _OrderSuccess extends StatelessWidget {
                   ],
                   const SizedBox(height: 22),
                   GestureDetector(
-                    onTap: () => Navigator.popUntil(context, (route) => route.isFirst || route == FoodHomeScreen.homeRoute),
-                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))]), child: Text(app.tr('Back to Home', 'முகப்புக்கு'), style: ts(13.5, weight: FontWeight.w800, color: kBrand))),
+                    onTap: () {
+                      Navigator.popUntil(context, (route) => route.isFirst || route == FoodHomeScreen.homeRoute);
+                      foodOrdersRequest.value++;
+                    },
+                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))]), child: Text(app.tr('Track My Order', 'என் ஆர்டரை பார்க்க'), style: ts(13.5, weight: FontWeight.w800, color: kBrand))),
                   ),
                 ]),
               ),
