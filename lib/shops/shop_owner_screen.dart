@@ -129,7 +129,7 @@ class _ShopOwnerScreenState extends State<ShopOwnerScreen> {
       builder: (c, _) => shopScale(
         c,
         Scaffold(
-          backgroundColor: kTint.withOpacity(0.45),
+          backgroundColor: kShopBg,
           appBar: AppBar(backgroundColor: Colors.white, elevation: 0, foregroundColor: kInk, title: Text(app.tr('My Shop', 'என் கடை'), style: ts(16, weight: FontWeight.w800))),
           body: _loading
               ? const Center(child: CircularProgressIndicator())

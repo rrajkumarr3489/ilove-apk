@@ -69,7 +69,7 @@ class _ShopsHomeScreenState extends State<ShopsHomeScreen> {
       builder: (c, _) => shopScale(
         c,
         Scaffold(
-          backgroundColor: kTint.withOpacity(0.45),
+          backgroundColor: kShopBg,
           bottomNavigationBar: const ShopBottom(tab: 0),
           body: SafeArea(
             bottom: false,

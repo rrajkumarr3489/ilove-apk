@@ -35,7 +35,7 @@ class ShopSlipComposeScreen extends StatelessWidget {
       builder: (c, _) => shopScale(
         c,
         Scaffold(
-          backgroundColor: kTint.withOpacity(0.45),
+          backgroundColor: kShopBg,
           appBar: AppBar(backgroundColor: Colors.white, foregroundColor: kInk, elevation: 0.5, title: Text(app.tr('Send your list', 'உங்கள் லிஸ்ட் அனுப்பு'), style: ts(16, weight: FontWeight.w800))),
           body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: SlipComposer(shop: shop, replace: true)),
         ),
@@ -342,7 +342,7 @@ class _ShopSlipScreenState extends State<ShopSlipScreen> {
       builder: (c, _) => shopScale(
         c,
         Scaffold(
-          backgroundColor: kTint.withOpacity(0.45),
+          backgroundColor: kShopBg,
           appBar: AppBar(backgroundColor: Colors.white, foregroundColor: kInk, elevation: 0.5, title: Text(s == null ? app.tr('Your list', 'உங்கள் லிஸ்ட்') : '${app.tr('List', 'லிஸ்ட்')} ${s['slipNo']}', style: ts(16, weight: FontWeight.w800))),
           body: s == null
               ? Center(child: _err == null ? const CircularProgressIndicator() : Padding(padding: const EdgeInsets.all(24), child: Text(_err!, textAlign: TextAlign.center, style: ts(13, color: kMuted))))

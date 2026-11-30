@@ -18,8 +18,12 @@ void shopMsg(BuildContext context, String text) {
 }
 
 /// Tamil letters are wider than English ones: shrink the text a little when the app is in Tamil.
+/// Solid page background (a see-through colour lets the black window show and makes the screen look dark).
+const Color kShopBg = Color(0xFFF1F6FF);
+
 Widget shopScale(BuildContext context, Widget child) {
-  final base = MediaQuery.textScalerOf(context).scale(1.0);
+  final sys = MediaQuery.textScalerOf(context).scale(1.0);
+  final base = sys > 1.0 ? 1.0 : sys;
   return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(base * (app.lang == 'ta' ? 0.88 : 1.0))), child: child);
 }
 

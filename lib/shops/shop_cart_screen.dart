@@ -146,7 +146,7 @@ class _ShopCartScreenState extends State<ShopCartScreen> {
         return shopScale(
           c,
           Scaffold(
-            backgroundColor: kTint.withOpacity(0.45),
+            backgroundColor: kShopBg,
             appBar: AppBar(
               backgroundColor: Colors.white,
               elevation: 0,

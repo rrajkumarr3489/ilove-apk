@@ -133,7 +133,7 @@ class _ShopOrdersScreenState extends State<ShopOrdersScreen> {
       builder: (c, _) => shopScale(
         c,
         Scaffold(
-          backgroundColor: kTint.withOpacity(0.45),
+          backgroundColor: kShopBg,
           appBar: AppBar(backgroundColor: Colors.white, elevation: 0, foregroundColor: kInk, title: Text(app.tr('My Orders', 'என் ஆர்டர்கள்'), style: ts(16, weight: FontWeight.w800))),
           body: !auth.loggedIn
               ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [Text(app.tr('Login to see your orders.', 'ஆர்டர்களை பார்க்க உள்நுழையவும்.'), style: ts(13, color: kMuted)), const SizedBox(height: 10), ElevatedButton(onPressed: () async { if (await requireLogin(context, whyEn: 'Please login to see your orders.', whyTa: 'ஆர்டர்களை பார்க்க உள்நுழையவும்.')) _load(); }, child: Text(app.tr('Login', 'உள்நுழை')))])))
@@ -316,7 +316,7 @@ class _ShopOrderScreenState extends State<ShopOrderScreen> {
     return shopScale(
       context,
       Scaffold(
-        backgroundColor: kTint.withOpacity(0.45),
+        backgroundColor: kShopBg,
         appBar: AppBar(backgroundColor: Colors.white, elevation: 0, foregroundColor: kInk, title: Text(o == null ? app.tr('Order', 'ஆர்டர்') : '#${_s(o['orderNo'])}', style: ts(16, weight: FontWeight.w800))),
         body: o == null ? Center(child: _err == null ? const CircularProgressIndicator() : Text(_err!, style: ts(13, color: kRed))) : _body(o),
       ),
