@@ -8,7 +8,7 @@ import 'theme.dart';
 const double kScreenHeaderH = 148;
 
 /// One entry per kind of screen. To add a new screen: add a value here, a colour set in [_look] and a painter in [_art].
-enum HeaderKind { bus, news, jobs, inbox, report, services, favorites, settings, myReports }
+enum HeaderKind { bus, news, jobs, inbox, report, services, favorites, settings, myReports, wallet }
 
 class _Look {
   final Color top;
@@ -38,6 +38,8 @@ _Look _look(HeaderKind k) {
       return const _Look(Color(0xFFD5EEEB), Color(0xFFF0FAF9), Color(0xFF0B5F5A), Color(0xFF14706A));
     case HeaderKind.myReports:
       return const _Look(Color(0xFFE3DAF8), Color(0xFFF5F1FD), Color(0xFF3E2A8C), Color(0xFF4A3A98));
+    case HeaderKind.wallet:
+      return const _Look(Color(0xFFD3EBE6), Color(0xFFEAF6F3), Color(0xFF176355), Color(0xFF1F7A68));
   }
 }
 
@@ -226,6 +228,10 @@ class _ArtPainter extends CustomPainter {
       case HeaderKind.myReports:
         _ground(canvas, size);
         _myReports(canvas, size, t);
+        break;
+      case HeaderKind.wallet:
+        _ground(canvas, size);
+        _wallet(canvas, size, t);
         break;
     }
   }
@@ -614,6 +620,77 @@ class _ArtPainter extends CustomPainter {
     final k = (math.sin(t * 2 * math.pi * 6) + 1) / 2;
     canvas.drawRRect(_rr(140, 100, 46, 24, 12), Paint()..color = Color.lerp(const Color(0xFFB0BEC5), const Color(0xFF26A69A), k)!);
     canvas.drawCircle(Offset(152 + 22 * k, 112), 9, Paint()..color = Colors.white);
+    canvas.restore();
+  }
+
+  // ---------------------------------------------------------------- money pouch with coins dropping in (my wallet)
+  void _wallet(Canvas canvas, Size s, double t) {
+    final ox = s.width - 196;
+    final oy = s.height - 148;
+    final bob = math.sin(t * 2 * math.pi * 8) * 2.5;
+    // coins fall into the pouch, one after another (each one every 3 seconds)
+    canvas.save();
+    canvas.translate(ox, oy);
+    var squash = 0.0;
+    for (var i = 0; i < 3; i++) {
+      final ph = (t * 8 + i / 3) % 1;
+      final cx = 78.0 + i * 24;
+      if (ph < 0.55) {
+        final k = ph / 0.55;
+        final y = -4 + 66 * k * k; // speeds up as it falls
+        final a = k > 0.8 ? ((1 - k) / 0.2) : 1.0;
+        final r = 12 - 3 * k;
+        canvas.drawCircle(Offset(cx, y), r, Paint()..color = const Color(0xFFFFC83D).withAlpha((255 * a).round()));
+        canvas.drawCircle(Offset(cx, y), r - 3, Paint()
+          ..color = const Color(0xFFE5A100).withAlpha((255 * a).round())
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6);
+        canvas.drawCircle(Offset(cx - 3, y - 3), 2, Paint()..color = Colors.white.withAlpha((150 * a).round()));
+        if (k > 0.9) squash = math.max(squash, (k - 0.9) / 0.1);
+      } else if (ph < 0.7) {
+        squash = math.max(squash, 1 - (ph - 0.55) / 0.15);
+      }
+    }
+    // pouch body
+    final sc = 1 + squash * 0.045;
+    canvas.save();
+    canvas.translate(110, 132 + bob);
+    canvas.scale(1 / sc, sc);
+    canvas.translate(-110, -132);
+    canvas.drawRRect(_rr(46, 62, 128, 70, 16).shift(const Offset(2, 5)), Paint()..color = Colors.black.withAlpha(22));
+    final body = _rr(44, 58, 128, 70, 16);
+    canvas.drawRRect(body, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1D8C78), Color(0xFF176355), Color(0xFF1D63DC)]).createShader(const Rect.fromLTWH(44, 58, 128, 70)));
+    // stitched seam and flap
+    canvas.drawRRect(_rr(44, 58, 128, 22, 12), Paint()..color = Colors.white.withAlpha(30));
+    final dash = Paint()
+      ..color = Colors.white.withAlpha(110)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    for (var x = 54.0; x < 160; x += 9) {
+      canvas.drawLine(Offset(x, 84), Offset(x + 4, 84), dash);
+    }
+    // clasp
+    canvas.drawRRect(_rr(142, 96, 40, 28, 9), Paint()..color = const Color(0xFF0F4A40));
+    canvas.drawCircle(const Offset(158, 110), 6.5, Paint()..color = const Color(0xFFFFC83D));
+    canvas.drawCircle(const Offset(158, 110), 2.5, Paint()..color = const Color(0xFF0F4A40));
+    // slot where coins go in
+    canvas.drawRRect(_rr(64, 52, 76, 9, 4.5), Paint()..color = const Color(0xFF0F4A40));
+    canvas.restore();
+    // sparkles when a coin lands
+    for (var i = 0; i < 3; i++) {
+      final ph = (t * 8 + i / 3) % 1;
+      if (ph >= 0.55 && ph < 0.85) {
+        final k = (ph - 0.55) / 0.3;
+        final c = Offset(78.0 + i * 24, 50 - 12 * k);
+        final a = (200 * (1 - k)).round();
+        final sp = Paint()
+          ..color = Colors.white.withAlpha(a)
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(c.translate(-5, 0), c.translate(5, 0), sp);
+        canvas.drawLine(c.translate(0, -5), c.translate(0, 5), sp);
+      }
+    }
     canvas.restore();
   }
 

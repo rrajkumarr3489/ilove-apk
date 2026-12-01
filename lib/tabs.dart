@@ -16,6 +16,8 @@ import 'report_issue.dart';
 import 'screen_header.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'wallet/wallet_screen.dart';
+import 'wallet/wallet_store.dart';
 
 Widget _pageTitle(String text, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
@@ -286,7 +288,10 @@ class _SettingsTabState extends State<SettingsTab> {
     final ok = await confirmDialog(context, app.tr('Logout?', 'வெளியேறவா?'),
         app.tr('You can still view bus timings as a guest.', 'விருந்தினராக பேருந்து நேரங்களைத் தொடர்ந்து பார்க்கலாம்.'),
         okLabel: app.tr('Logout', 'வெளியேறு'));
-    if (ok) await auth.logout();
+    if (ok) {
+      wallet.clear();
+      await auth.logout();
+    }
   }
 
   Future<void> _deleteAccount() async {
@@ -301,6 +306,7 @@ class _SettingsTabState extends State<SettingsTab> {
     if (r == null) return;
     try {
       await auth.deleteAccount(r[0]);
+      wallet.clear();
       if (mounted) showMsg(context, app.tr('Your account was deleted.', 'உங்கள் கணக்கு நீக்கப்பட்டது.'));
     } catch (e) {
       if (mounted) showMsg(context, BusApi.friendly(e));
@@ -398,6 +404,10 @@ class _SettingsTabState extends State<SettingsTab> {
           children: [
             _account(),
             const SizedBox(height: 14),
+            if (auth.loggedIn) ...[
+              const WalletMeCard(),
+              const SizedBox(height: 14),
+            ],
             if (auth.loggedIn)
               _group([
                 _row(Icons.add_road, app.tr('Add a new bus', 'புதிய பேருந்தைச் சேர்'), onTap: () => openAddBus(context)),
