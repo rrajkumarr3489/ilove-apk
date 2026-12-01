@@ -52,7 +52,8 @@ const List<TileInfo> kTiles = [
       title: 'Home Services',
       titleTa: 'உதவி சேவைகள்',
       icon: Icons.build_rounded,
-      color: kTileServices),
+      color: kTileServices,
+      live: true),
   TileInfo(
       key: 'parcel',
       title: 'Parcel Service',

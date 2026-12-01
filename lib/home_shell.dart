@@ -17,6 +17,7 @@ import 'classifieds.dart';
 import 'food/food_home_screen.dart';
 import 'shops/shop_widgets.dart' show kShopsRoute;
 import 'shops/shops_home_screen.dart';
+import 'homeservices/home_services_screen.dart';
 import 'home_scene.dart';
 import 'inbox.dart';
 import 'news_submit.dart';
@@ -210,6 +211,8 @@ void openTile(BuildContext context, TileInfo t) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const FoodHomeScreen()));
   } else if (t.key == 'shops') {
     Navigator.push(context, MaterialPageRoute(settings: const RouteSettings(name: kShopsRoute), builder: (_) => const ShopsHomeScreen()));
+  } else if (t.key == 'services') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeServicesScreen()));
   } else if (t.live) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const BusHomeScreen()));
   } else {
