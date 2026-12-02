@@ -153,7 +153,7 @@ List<TileInfo> currentTiles() {
       icon: _iconFor((r['iconName'] ?? '').toString()),
       // colours are fixed in the app (see kTile* in theme.dart): the server colour is not used
       color: base?.color ?? kTileBus,
-      live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food',
+      live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food' || key == 'shops' || key == 'services',
       tagline: (r['taglineEn'] ?? '').toString(),
       taglineTa: (r['taglineTa'] ?? '').toString(),
     ));

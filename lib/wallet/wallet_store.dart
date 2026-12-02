@@ -10,6 +10,7 @@ String wMoney(num v) => '₹ ${v.toStringAsFixed(2)}';
 /// The signed-in user's wallet. One copy is shared by the Me screen card and the My Wallet screen.
 class WalletStore extends ChangeNotifier {
   double balance = 0;
+  double withdrawable = 0; // only the money the user added himself (Razorpay); rewards / offers are for use in the app
   double earned = 0;
   double withdrawn = 0;
   double pending = 0;
@@ -33,7 +34,7 @@ class WalletStore extends ChangeNotifier {
   double get maxWithdraw => _setting('Wallet.MaxWithdraw', 5000);
 
   void clear() {
-    balance = earned = withdrawn = pending = 0;
+    balance = withdrawable = earned = withdrawn = pending = 0;
     txns = [];
     loaded = false;
     error = null;
@@ -56,6 +57,7 @@ class WalletStore extends ChangeNotifier {
         final s = r['summary'];
         if (s is Map) {
           balance = wNum(s['balance']);
+          withdrawable = wNum(s['withdrawable']);
           earned = wNum(s['totalEarned']);
           withdrawn = wNum(s['totalWithdrawn']);
           pending = wNum(s['pendingWithdraw']);
