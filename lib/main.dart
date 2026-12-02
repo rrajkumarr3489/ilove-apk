@@ -27,6 +27,17 @@ class ILoveApkApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
       theme: buildTheme(),
+      // The text size the person chose in Settings applies to every screen of the app.
+      builder: (context, child) => ListenableBuilder(
+        listenable: app,
+        builder: (context, _) {
+          final base = MediaQuery.textScalerOf(context).scale(1.0);
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(base * app.textScale)),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
+      ),
       home: const AppGate(),
     );
   }

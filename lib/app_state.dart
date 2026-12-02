@@ -9,6 +9,8 @@ import 'config.dart';
 class AppState extends ChangeNotifier {
   SharedPreferences? _p;
   String lang = 'ta';
+  /// Text size the person chose in Settings: 0.9 small, 1.0 normal, 1.15 large, 1.3 extra large.
+  double textScale = 1.0;
   String deviceId = '';
   String _server = '';
   String? token;
@@ -18,6 +20,8 @@ class AppState extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     _p = p;
     lang = p.getString('lang') ?? 'ta';
+    final ts0 = p.getDouble('textScale') ?? 1.0;
+    textScale = (ts0 < 0.8 || ts0 > 1.4) ? 1.0 : ts0;
     deviceId = p.getString('deviceId') ?? '';
     if (deviceId.length < 8) {
       deviceId = _newId();
@@ -63,6 +67,12 @@ class AppState extends ChangeNotifier {
 
   /// Text in the chosen language (falls back to English when Tamil is empty).
   String tr(String en, String ta) => (lang == 'ta' && ta.isNotEmpty) ? ta : en;
+
+  Future<void> setTextScale(double value) async {
+    textScale = value;
+    await _p?.setDouble('textScale', value);
+    notifyListeners();
+  }
 
   Future<void> setLang(String value) async {
     lang = value;

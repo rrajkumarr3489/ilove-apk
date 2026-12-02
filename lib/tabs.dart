@@ -18,6 +18,7 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'wallet/wallet_screen.dart';
 import 'wallet/wallet_store.dart';
+import 'text_size.dart';
 
 Widget _pageTitle(String text, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
@@ -426,6 +427,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 title: Text(app.tr('Language', 'மொழி'), style: ts(bs(15.5), weight: FontWeight.w700)),
                 trailing: const LangToggle(),
               ),
+              const TextSizeRow(),
               _row(Icons.sync, app.tr('Bus timetable', 'பேருந்து நேரங்கள்'),
                   sub: repo.syncing
                       ? app.tr('Updating...', 'புதுப்பிக்கிறது...')
