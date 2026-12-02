@@ -196,8 +196,6 @@ class _WalletScreenState extends State<WalletScreen> {
           ),
           const SizedBox(height: 4),
           Text(_mask(wallet.balance), style: ts(28, weight: FontWeight.w800, color: Colors.white)),
-          const SizedBox(height: 4),
-          Text(app.tr('Withdrawable (added money): ${_mask(wallet.withdrawable)}', 'எடுக்கக்கூடியது (நீங்கள் சேர்த்தது): ${_mask(wallet.withdrawable)}'), style: ts(11.5, weight: FontWeight.w600, color: const Color(0xFFCCFBF1))),
           if (wallet.pending > 0) ...[
             const SizedBox(height: 4),
             Text(app.tr('${wMoney(wallet.pending)} withdrawal waiting to be paid', '${wMoney(wallet.pending)} பணம் எடுப்பு செலுத்த காத்திருக்கிறது'), style: ts(11.5, color: const Color(0xFFFDE68A))),
@@ -650,10 +648,8 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
       setState(() => _err = app.tr('Please enter a valid withdrawal amount.', 'சரியான தொகையை உள்ளிடவும்.'));
       return;
     }
-    if (a > wallet.withdrawable) {
-      setState(() => _err = a > wallet.balance
-          ? app.tr('Amount exceeds available wallet balance.', 'தொகை வாலட் இருப்பை விட அதிகம்.')
-          : app.tr('Only the money you added yourself can be withdrawn (up to ${wMoney(wallet.withdrawable)}). Rewards and offer money are for use in the app.', 'நீங்கள் சேர்த்த பணத்தை மட்டுமே எடுக்க முடியும் (அதிகபட்சம் ${wMoney(wallet.withdrawable)}). வெகுமதி / சலுகை பணம் ஆப்-இல் பயன்படுத்த மட்டுமே.'));
+    if (a > wallet.balance) {
+      setState(() => _err = app.tr('Amount exceeds available wallet balance.', 'தொகை வாலட் இருப்பை விட அதிகம்.'));
       return;
     }
     if (a < wallet.minWithdraw || a > wallet.maxWithdraw) {
@@ -689,7 +685,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
     return _sheetFrame(
       context,
       title: app.tr('Withdraw to UPI', 'UPI-க்கு பணம் எடு'),
-      sub: app.tr('Withdrawable (added money): ${wMoney(wallet.withdrawable)}', 'எடுக்கக்கூடியது (நீங்கள் சேர்த்தது): ${wMoney(wallet.withdrawable)}'),
+      sub: app.tr('Available: ${wMoney(wallet.balance)}', 'இருப்பு: ${wMoney(wallet.balance)}'),
       children: [
         Text('UPI ID', style: ts(11.5, weight: FontWeight.w600, color: kMuted)),
         const SizedBox(height: 5),
@@ -712,10 +708,6 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
           style: ts(15, weight: FontWeight.w700),
           decoration: _fieldDeco(app.tr('Enter amount', 'தொகை'), prefix: '₹ '),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(app.tr('You can withdraw only the money you added yourself. Rewards and offer money are for use in the app.', 'நீங்கள் சேர்த்த பணத்தை மட்டுமே எடுக்க முடியும். வெகுமதி / சலுகை பணம் ஆப்-இல் பயன்படுத்த மட்டுமே.'), style: ts(11, weight: FontWeight.w600, color: const Color(0xFF0F766E), height: 1.4)),
         ),
         if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note, style: ts(11, color: kMuted, height: 1.4))),
         if (_err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_err!, style: ts(11.5, weight: FontWeight.w600, color: const Color(0xFFDC2626)))),
