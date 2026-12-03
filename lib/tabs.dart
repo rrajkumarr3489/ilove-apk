@@ -19,6 +19,7 @@ import 'widgets.dart';
 import 'wallet/wallet_screen.dart';
 import 'wallet/wallet_store.dart';
 import 'text_size.dart';
+import 'feature_flags.dart';
 
 Widget _pageTitle(String text, {Widget? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
@@ -405,7 +406,7 @@ class _SettingsTabState extends State<SettingsTab> {
           children: [
             _account(),
             const SizedBox(height: 14),
-            if (auth.loggedIn) ...[
+            if (auth.loggedIn && showWallet) ...[
               const WalletMeCard(),
               const SizedBox(height: 14),
             ],

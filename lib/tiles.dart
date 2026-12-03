@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'bus/bus_repo.dart';
 import 'theme.dart';
+import 'feature_flags.dart';
 
 /// A tile on the home screen. Only tiles with [live] = true open a working module.
 class TileInfo {
@@ -138,6 +139,11 @@ Color _colorFor(String hex, Color fallback) {
 /// The home-screen sections. They come from the server (names, taglines, colours, which are live),
 /// so they can be changed without a new APK. If the server list has not been downloaded yet, the built-in list is used.
 List<TileInfo> currentTiles() {
+  final all = _allTiles();
+  return showFood ? all : all.where((t) => t.key != 'food').toList();
+}
+
+List<TileInfo> _allTiles() {
   if (repo.sections.isEmpty) return kTiles;
   final list = <TileInfo>[];
   final rows = List<Map<String, dynamic>>.of(repo.sections);
