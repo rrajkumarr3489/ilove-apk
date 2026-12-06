@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'app_state.dart';
 import 'art.dart';
 import 'auth/auth_service.dart';
+import 'beating_logo.dart';
 import 'bus/bus_home_screen.dart';
 import 'bus/bus_models.dart';
 import 'bus/bus_repo.dart';
@@ -267,7 +268,7 @@ class HomeTab extends StatelessWidget {
               child: _roundButton(const Icon(Icons.menu_rounded, color: kInk, size: 22)),
             ),
           ),
-          Image.asset('assets/logo.png', height: 44, fit: BoxFit.contain),
+          const BeatingLogo(size: 52),
           Align(
             alignment: Alignment.centerRight,
             child: ListenableBuilder(
@@ -535,7 +536,7 @@ class _NewsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = repo.news.take(5).toList();
+    final items = repo.news.toList();   // every news (the server decides how many; see _loadNews in bus_repo.dart)
     return Container(
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),

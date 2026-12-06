@@ -227,7 +227,7 @@ class BusRepo extends ChangeNotifier {
     final cached = app.getString('news.json');
     if (news.isEmpty && cached != null) news = _parseNews(cached);
     try {
-      final d = await BusApi.get('/news?top=5');
+      final d = await BusApi.get('/news?top=100');
       final text = jsonEncode(d);
       news = _parseNews(text);
       await app.setString('news.json', text);
@@ -238,7 +238,7 @@ class BusRepo extends ChangeNotifier {
   }
 
   /// Full news list for the news page.
-  Future<List<NewsItem>> fetchNews({int top = 30}) async {
+  Future<List<NewsItem>> fetchNews({int top = 150}) async {
     final d = await BusApi.get('/news?top=$top');
     return _parseNews(jsonEncode(d));
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,7 @@ import 'auth/auth_service.dart';
 import 'bus/bus_repo.dart';
 import 'home_shell.dart';
 import 'push_service.dart';
+import 'splash_screen.dart';
 import 'theme.dart';
 import 'theme_color.dart';
 
@@ -60,9 +63,22 @@ class AppGate extends StatefulWidget {
 }
 
 class _AppGateState extends State<AppGate> {
+  bool _showSplash = true;
+  Timer? _splashTimer;
+
+  @override
+  void dispose() {
+    _splashTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    // The "I Love APK" opening animation stays for 3 seconds (the data loads behind it), then the home screen opens.
+    _splashTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _showSplash = false);
+    });
     // Quietly confirm a saved login (if any) and refresh the bus timetable in the background.
     auth.validate();
     repo.registerDevice();
@@ -72,5 +88,8 @@ class _AppGateState extends State<AppGate> {
   }
 
   @override
-  Widget build(BuildContext context) => const HomeShell();
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        child: _showSplash ? const SplashScreen(key: ValueKey('splash')) : const HomeShell(key: ValueKey('home')),
+      );
 }
