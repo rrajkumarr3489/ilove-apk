@@ -239,6 +239,7 @@ class _RidesScreenState extends State<RidesScreen> {
     final hasQuery = _q.trim().isNotEmpty;
 
     final children = <Widget>[
+      if (_s(_settings['Rides.AllowSubmit']) != '0') _addCard(pc),
       _searchBox(pc),
       const SizedBox(height: 10),
       _areaChips(pc),
@@ -297,7 +298,6 @@ class _RidesScreenState extends State<RidesScreen> {
 
     if (shown == 0) children.add(_empty(pc));
 
-    if (_s(_settings['Rides.AllowSubmit']) != '0') children.add(_addCard(pc));
 
     final notice = app.lang == 'ta' && _s(_settings['Rides.NoticeTa']).isNotEmpty ? _s(_settings['Rides.NoticeTa']) : _s(_settings['Rides.NoticeEn']);
     if (notice.isNotEmpty) {
@@ -318,47 +318,15 @@ class _RidesScreenState extends State<RidesScreen> {
     return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: children);
   }
 
-  // ---------- add your number ----------
+  // ---------- add your number (top of the page, blinking) ----------
   Widget _addCard(Color pc) {
-    return Container(
-      margin: const EdgeInsets.only(top: 6, bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: pc.withAlpha(20), borderRadius: BorderRadius.circular(18), border: Border.all(color: pc.withAlpha(80))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.add_call, color: pc),
-          const SizedBox(width: 8),
-          Expanded(child: Text(app.tr('Are you a driver or carrier?', 'நீங்கள் ஓட்டுநரா / வாகன உரிமையாளரா?'), style: ts(14, weight: FontWeight.w800))),
-        ]),
-        const SizedBox(height: 4),
-        Text(app.tr('Add your number here. It shows to everybody after approval.', 'உங்கள் எண்ணை இங்கே சேர்க்கலாம். அனுமதிக்குப் பிறகு அனைவருக்கும் தெரியும்.'), style: ts(11.5, color: kMuted, height: 1.4)),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () async {
-                final sent = await openAddRide(context, _stands);
-                if (sent && mounted) _load();
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(12)),
-                alignment: Alignment.center,
-                child: Text(app.tr('Add my number', 'என் எண்ணைச் சேர்'), style: ts(12.5, weight: FontWeight.w800, color: Colors.white)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: () => openMyRides(context, _stands),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: pc)),
-              child: Text(app.tr('My numbers', 'என் எண்கள்'), style: ts(12.5, weight: FontWeight.w800, color: pc)),
-            ),
-          ),
-        ]),
-      ]),
+    return _BlinkAddBar(
+      color: pc,
+      onAdd: () async {
+        final sent = await openAddRide(context, _stands);
+        if (sent && mounted) _load();
+      },
+      onMine: () => openMyRides(context, _stands),
     );
   }
 
@@ -682,6 +650,84 @@ class _RidesScreenState extends State<RidesScreen> {
           ),
         ],
       ]),
+    );
+  }
+}
+
+/// "Add your number" bar at the top: the button and the glow blink slowly so people notice it.
+class _BlinkAddBar extends StatefulWidget {
+  final Color color;
+  final VoidCallback onAdd;
+  final VoidCallback onMine;
+
+  const _BlinkAddBar({required this.color, required this.onAdd, required this.onMine});
+
+  @override
+  State<_BlinkAddBar> createState() => _BlinkAddBarState();
+}
+
+class _BlinkAddBarState extends State<_BlinkAddBar> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pc = widget.color;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: pc.withAlpha(90 + (140 * t).round()), width: 1.5),
+            boxShadow: [BoxShadow(color: pc.withAlpha((30 + 70 * t).round()), blurRadius: 6 + 10 * t, spreadRadius: 0.5 + 1.5 * t)],
+          ),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: pc.withAlpha(26), borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.add_call, color: pc, size: 22),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(app.tr('Driver / carrier? Add your number', 'ஓட்டுநரா? உங்கள் எண்ணைச் சேர்க்கவும்'), style: ts(12.5, weight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                GestureDetector(
+                  onTap: widget.onMine,
+                  child: Text(app.tr('My numbers', 'என் எண்கள்'), style: ts(11.5, weight: FontWeight.w800, color: pc)),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: widget.onAdd,
+              child: Opacity(
+                opacity: 0.65 + 0.35 * (1 - t),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(12)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                    const SizedBox(width: 3),
+                    Text(app.tr('Add', 'சேர்'), style: ts(12.5, weight: FontWeight.w800, color: Colors.white)),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        );
+      },
     );
   }
 }
