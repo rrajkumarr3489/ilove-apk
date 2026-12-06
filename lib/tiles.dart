@@ -160,14 +160,14 @@ List<TileInfo> _allTiles() {
     final rides = key == 'parcel' && base != null;
     list.add(TileInfo(
       key: key,
-      title: rides ? base.title : (r['nameEn'] ?? '').toString(),
-      titleTa: rides ? base.titleTa : (r['nameTa'] ?? '').toString(),
-      icon: rides ? base.icon : _iconFor((r['iconName'] ?? '').toString()),
+      title: rides ? base!.title : (r['nameEn'] ?? '').toString(),
+      titleTa: rides ? base!.titleTa : (r['nameTa'] ?? '').toString(),
+      icon: rides ? base!.icon : _iconFor((r['iconName'] ?? '').toString()),
       // colours are fixed in the app (see kTile* in theme.dart): the server colour is not used
       color: base?.color ?? kTileBus,
       live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food' || key == 'shops' || key == 'services' || key == 'parcel',
-      tagline: rides ? base.tagline : (r['taglineEn'] ?? '').toString(),
-      taglineTa: rides ? base.taglineTa : (r['taglineTa'] ?? '').toString(),
+      tagline: rides ? base!.tagline : (r['taglineEn'] ?? '').toString(),
+      taglineTa: rides ? base!.taglineTa : (r['taglineTa'] ?? '').toString(),
     ));
   }
   return list;
