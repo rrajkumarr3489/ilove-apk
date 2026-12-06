@@ -144,8 +144,20 @@ Color _colorFor(String hex, Color fallback) {
 List<TileInfo> currentTiles() {
   final all = _allTiles();
   final noRides = (repo.settings['Rides.Enabled'] ?? '1') == '0';
-  return all.where((t) => (showFood || t.key != 'food') && (showShops || t.key != 'shops') && (!noRides || t.key != 'parcel')).toList();
+  // Food & Hotels and Shops are "Coming soon" until the server switch (App.ShowFood / App.ShowShops = '1') turns them on.
+  // AI Assistant and Train Timings have no module yet, so they stay "Coming soon" too.
+  return all.where((t) => !noRides || t.key != 'parcel').map((t) {
+    bool live = t.live;
+    if (t.key == 'food') live = showFood;
+    if (t.key == 'shops') live = showShops;
+    if (t.key == 'ai' || t.key == 'train') live = false;
+    if (live == t.live) return t;
+    return TileInfo(key: t.key, title: t.title, titleTa: t.titleTa, icon: t.icon, color: t.color, live: live, tagline: t.tagline, taglineTa: t.taglineTa);
+  }).toList();
 }
+
+/// The home screen hides Food & Hotels and Shops completely until they are switched on (they still show as "Coming soon" in All services).
+bool showOnHome(TileInfo t) => (t.key != 'food' || showFood) && (t.key != 'shops' || showShops);
 
 List<TileInfo> _allTiles() {
   if (repo.sections.isEmpty) return kTiles;

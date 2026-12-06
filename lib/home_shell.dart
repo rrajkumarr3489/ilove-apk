@@ -31,6 +31,7 @@ import 'theme.dart';
 import 'theme_color.dart';
 import 'tiles.dart';
 import 'exit_sheet.dart';
+import 'feature_flags.dart';
 
 const Color kCream = kBg;
 
@@ -151,8 +152,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             if (choice == 'exit') {
               SystemNavigator.pop();
             } else if (choice == 'food' && context.mounted) {
-              final food = currentTiles().where((t) => t.key == 'food').toList();
-              if (food.isNotEmpty) openTile(context, food.first);
+              final food = currentTiles().where((t) => t.key == 'food' && t.live).toList();
+              if (showFood && food.isNotEmpty) openTile(context, food.first);
             }
           },
           child: Scaffold(
@@ -206,6 +207,11 @@ List<TileInfo> orderedTiles() {
 }
 
 void openTile(BuildContext context, TileInfo t) {
+  if (!t.live) {
+    // Coming soon (Food & Hotels, Shops, Train Timings, AI Assistant)
+    Navigator.push(context, MaterialPageRoute(builder: (_) => UnderConstructionScreen(tile: t)));
+    return;
+  }
   if (t.key == 'news') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const NewsListScreen()));
   } else if (t.key == 'classifieds') {
@@ -327,8 +333,8 @@ class HomeTab extends StatelessWidget {
     final banners = _banners();
     final noticeCount = repo.activeNotices(DateTime.now()).length;
     final all = orderedTiles();
-    // Home shows 8 services as 4 + 4; "Report an issue" and "AI Assistant" live in All services only.
-    final home = all.where((t) => t.key != 'report' && t.key != 'ai').take(8).toList();
+    // Home shows 8 services as 4 + 4. Food & Hotels and Shops are hidden here; Train Timings and AI Assistant show a "Coming soon" tag.
+    final home = all.where(showOnHome).take(8).toList();
     final top = MediaQuery.of(context).padding.top;
     const bannerH = 200.0;
     return Container(
@@ -749,7 +755,23 @@ class _ServiceTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
         child: Column(
           children: [
-            _icon(),
+            Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                Opacity(opacity: tile.live ? 1 : 0.55, child: _icon()),
+                if (!tile.live)
+                  Positioned(
+                    top: -2,
+                    right: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(color: kMuted, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 1.2)),
+                      child: Text(app.tr('Soon', 'விரைவில்'), style: ts(8.5, weight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: 7),
             // one long word (for example Tamil "உணவகங்கள்") shrinks instead of breaking in the middle
             if (!primary.contains(' '))
@@ -931,7 +953,7 @@ class UnderConstructionScreen extends StatelessWidget {
         appBar: ScreenAppBar(kind: HeaderKind.services, title: app.lang == 'ta' ? tile.titleTa : tile.title),
         body: EmptyState(
           icon: Icons.construction,
-          title: app.tr('Under construction', 'கட்டுமானத்தில் உள்ளது'),
+          title: app.tr('Coming soon', 'விரைவில் வருகிறது'),
           message: (app.lang == 'ta' ? tile.taglineTa : tile.tagline).isNotEmpty
               ? (app.lang == 'ta' ? tile.taglineTa : tile.tagline)
               : app.tr('We are building this section for Aruppukottai. Bus Timings is ready to use.',
