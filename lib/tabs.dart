@@ -15,6 +15,7 @@ import 'config.dart';
 import 'report_issue.dart';
 import 'screen_header.dart';
 import 'theme.dart';
+import 'theme_color.dart';
 import 'widgets.dart';
 import 'wallet/wallet_screen.dart';
 import 'wallet/wallet_store.dart';
@@ -73,7 +74,7 @@ class FavoritesTab extends StatelessWidget {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.search_rounded, color: kBrand),
+                                  Icon(Icons.search_rounded, color: brandNow),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
@@ -101,7 +102,7 @@ class FavoritesTab extends StatelessWidget {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.access_time_filled, color: kBrand),
+                                  Icon(Icons.access_time_filled, color: brandNow),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
@@ -209,9 +210,25 @@ class SettingsTab extends StatefulWidget {
 }
 
 class _SettingsTabState extends State<SettingsTab> {
+  @override
+  void initState() {
+    super.initState();
+    themeColor.addListener(_onTheme);
+  }
+
+  @override
+  void dispose() {
+    themeColor.removeListener(_onTheme);
+    super.dispose();
+  }
+
+  void _onTheme() {
+    if (mounted) setState(() {});
+  }
+
   Widget _row(IconData icon, String title, {String? sub, VoidCallback? onTap, Color? color, Widget? trailing}) {
     return ListTile(
-      leading: Icon(icon, color: color ?? kBlue),
+      leading: Icon(icon, color: color ?? brandNow),
       title: Text(title, style: ts(bs(15.5), weight: FontWeight.w700, color: color ?? kInk)),
       subtitle: sub == null ? null : Text(sub, style: ts(bs(12.5), color: kMuted)),
       trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right_rounded, color: kMuted)),
@@ -358,7 +375,7 @@ class _SettingsTabState extends State<SettingsTab> {
               onPressed: () => requireLogin(context,
                   whyEn: 'Register (or login) to add new buses and timings, and to follow your entries.',
                   whyTa: 'புதிய பேருந்து, நேரங்களைச் சேர்க்கவும், உங்கள் பதிவுகளைப் பார்க்கவும் பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள்.'),
-              style: FilledButton.styleFrom(backgroundColor: kBrand),
+              style: FilledButton.styleFrom(backgroundColor: brandNow),
               child: Text(app.tr('Register / Login', 'பதிவு / உள்நுழை')),
             ),
           ],
@@ -370,7 +387,7 @@ class _SettingsTabState extends State<SettingsTab> {
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: kBrand,
+            backgroundColor: brandNow,
             child: Text(
               auth.name.isEmpty ? '?' : auth.name.characters.first.toUpperCase(),
               style: ts(bs(20), weight: FontWeight.w800, color: Colors.white),
@@ -424,11 +441,12 @@ class _SettingsTabState extends State<SettingsTab> {
               ]),
             _group([
               ListTile(
-                leading: const Icon(Icons.translate_rounded, color: kBlue),
+                leading: Icon(Icons.translate_rounded, color: brandNow),
                 title: Text(app.tr('Language', 'மொழி'), style: ts(bs(15.5), weight: FontWeight.w700)),
                 trailing: const LangToggle(),
               ),
               const TextSizeRow(),
+              const ThemeColorRow(),
               _row(Icons.sync, app.tr('Bus timetable', 'பேருந்து நேரங்கள்'),
                   sub: repo.syncing
                       ? app.tr('Updating...', 'புதுப்பிக்கிறது...')

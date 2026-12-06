@@ -68,11 +68,12 @@ const List<BoxShadow> kSoftShadow = [
   BoxShadow(color: Color(0x14202124), blurRadius: 12, offset: Offset(0, 3)),
 ];
 
-ThemeData buildTheme() {
+/// [brand] is the accent colour the person picked in Settings (see theme_color.dart); the default is the standard blue.
+ThemeData buildTheme([Color brand = kBrand]) {
   final scheme = ColorScheme.fromSeed(
-    seedColor: kBrand,
+    seedColor: brand,
     brightness: Brightness.light,
-  ).copyWith(primary: kBrand);
+  ).copyWith(primary: brand);
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
@@ -86,7 +87,7 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: kBrand,
+        backgroundColor: brand,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -95,17 +96,17 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: kBrand,
-        side: BorderSide(color: kBrand.withAlpha(110), width: 1.4),
+        foregroundColor: brand,
+        side: BorderSide(color: brand.withAlpha(110), width: 1.4),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: const TextStyle(fontWeight: FontWeight.w800),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: kBrand, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
+      style: TextButton.styleFrom(foregroundColor: brand, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: kBrand),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: brand),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: kNavy,

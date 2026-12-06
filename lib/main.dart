@@ -7,12 +7,14 @@ import 'bus/bus_repo.dart';
 import 'home_shell.dart';
 import 'push_service.dart';
 import 'theme.dart';
+import 'theme_color.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Portrait only: the app never turns sideways.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await app.init();
+  await themeColor.init();
   await repo.init();
   runApp(const ILoveApkApp());
 }
@@ -22,11 +24,14 @@ class ILoveApkApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    // The accent colour the person chose in Settings (see theme_color.dart).
+    return ListenableBuilder(
+      listenable: themeColor,
+      builder: (context, _) => MaterialApp(
       title: 'I Love APK',
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
-      theme: buildTheme(),
+      theme: buildTheme(themeColor.palette.brand),
       // The text size the person chose in Settings applies to every screen of the app.
       builder: (context, child) => ListenableBuilder(
         listenable: app,
@@ -39,6 +44,7 @@ class ILoveApkApp extends StatelessWidget {
         },
       ),
       home: const AppGate(),
+      ),
     );
   }
 }
