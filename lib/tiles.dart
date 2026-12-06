@@ -57,10 +57,13 @@ const List<TileInfo> kTiles = [
       live: true),
   TileInfo(
       key: 'parcel',
-      title: 'Parcel Service',
-      titleTa: 'பார்சல் சேவை',
-      icon: Icons.local_shipping_rounded,
-      color: kTileParcel),
+      title: 'Local Rides',
+      titleTa: 'உள்ளூர் வாகனங்கள்',
+      icon: Icons.electric_rickshaw_rounded,
+      color: kTileParcel,
+      live: true,
+      tagline: 'Auto, load auto & tri-cycle',
+      taglineTa: 'ஆட்டோ, லோடு ஆட்டோ & முச்சக்கர வண்டி'),
   TileInfo(
       key: 'shops',
       title: 'Shops',
@@ -140,7 +143,8 @@ Color _colorFor(String hex, Color fallback) {
 /// so they can be changed without a new APK. If the server list has not been downloaded yet, the built-in list is used.
 List<TileInfo> currentTiles() {
   final all = _allTiles();
-  return showFood ? all : all.where((t) => t.key != 'food').toList();
+  final noRides = (repo.settings['Rides.Enabled'] ?? '1') == '0';
+  return all.where((t) => (showFood || t.key != 'food') && (!noRides || t.key != 'parcel')).toList();
 }
 
 List<TileInfo> _allTiles() {
@@ -152,16 +156,18 @@ List<TileInfo> _allTiles() {
     final key = (r['sectionKey'] ?? '').toString();
     final fallback = kTiles.where((t) => t.key == key).toList();
     final base = fallback.isEmpty ? null : fallback.first;
+    // "parcel" is now Local Rides (the name, icon and line are fixed in the app)
+    final rides = key == 'parcel' && base != null;
     list.add(TileInfo(
       key: key,
-      title: (r['nameEn'] ?? '').toString(),
-      titleTa: (r['nameTa'] ?? '').toString(),
-      icon: _iconFor((r['iconName'] ?? '').toString()),
+      title: rides ? base.title : (r['nameEn'] ?? '').toString(),
+      titleTa: rides ? base.titleTa : (r['nameTa'] ?? '').toString(),
+      icon: rides ? base.icon : _iconFor((r['iconName'] ?? '').toString()),
       // colours are fixed in the app (see kTile* in theme.dart): the server colour is not used
       color: base?.color ?? kTileBus,
-      live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food' || key == 'shops' || key == 'services',
-      tagline: (r['taglineEn'] ?? '').toString(),
-      taglineTa: (r['taglineTa'] ?? '').toString(),
+      live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food' || key == 'shops' || key == 'services' || key == 'parcel',
+      tagline: rides ? base.tagline : (r['taglineEn'] ?? '').toString(),
+      taglineTa: rides ? base.taglineTa : (r['taglineTa'] ?? '').toString(),
     ));
   }
   return list;

@@ -18,6 +18,7 @@ import 'food/food_home_screen.dart';
 import 'shops/shop_widgets.dart' show kShopsRoute;
 import 'shops/shops_home_screen.dart';
 import 'homeservices/home_services_screen.dart';
+import 'rides/rides_screen.dart';
 import 'home_scene.dart';
 import 'inbox.dart';
 import 'news_submit.dart';
@@ -26,7 +27,9 @@ import 'screen_header.dart';
 import 'share_util.dart';
 import 'tabs.dart';
 import 'theme.dart';
+import 'theme_color.dart';
 import 'tiles.dart';
+import 'exit_sheet.dart';
 
 const Color kCream = kBg;
 
@@ -46,13 +49,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     auth.addListener(inbox.refresh);
+    themeColor.addListener(_onTheme);
     inbox.refresh();
+  }
+
+  void _onTheme() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     auth.removeListener(inbox.refresh);
+    themeColor.removeListener(_onTheme);
     super.dispose();
   }
 
@@ -95,12 +104,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              decoration: BoxDecoration(color: on ? kTint : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: on ? tintNow : Colors.transparent, borderRadius: BorderRadius.circular(16)),
               child: Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  Icon(on ? selIcon : icon, size: 24, color: on ? kBrandDark : kMuted),
+                  Icon(on ? selIcon : icon, size: 24, color: on ? brandDarkNow : kMuted),
                   if (i == 1 && _favCount() > 0)
                     Positioned(
                       top: -6,
@@ -109,7 +118,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: kBrand, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
+                        decoration: BoxDecoration(color: brandNow, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
                         child: Text(_favCount() > 99 ? '99+' : '${_favCount()}', style: ts(10.5, weight: FontWeight.w800, color: Colors.white, height: 1.1)),
                       ),
                     ),
@@ -137,18 +146,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               setState(() => _tab = 0);
               return;
             }
-            final exit = await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: Text(app.tr('Exit app?', 'வெளியேறவா?')),
-                content: Text(app.tr('Are you sure you want to exit the app?', 'நீங்கள் ஆப்பிலிருந்து வெளியேற விரும்புகிறீர்களா?')),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(app.tr('Cancel', 'இல்லை'))),
-                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(app.tr('Exit', 'வெளியேறு'))),
-                ],
-              ),
-            );
-            if (exit == true) SystemNavigator.pop();
+            final choice = await showExitSheet(context);
+            if (choice == 'exit') {
+              SystemNavigator.pop();
+            } else if (choice == 'food' && context.mounted) {
+              final food = currentTiles().where((t) => t.key == 'food').toList();
+              if (food.isNotEmpty) openTile(context, food.first);
+            }
           },
           child: Scaffold(
           drawer: _AppDrawer(onTab: (i) => setState(() => _tab = i), onUpdates: _openUpdates),
@@ -213,6 +217,8 @@ void openTile(BuildContext context, TileInfo t) {
     Navigator.push(context, MaterialPageRoute(settings: const RouteSettings(name: kShopsRoute), builder: (_) => const ShopsHomeScreen()));
   } else if (t.key == 'services') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeServicesScreen()));
+  } else if (t.key == 'parcel') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const RidesScreen()));
   } else if (t.live) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const BusHomeScreen()));
   } else {
@@ -541,7 +547,7 @@ class _NewsSection extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: Text(app.tr("Today's news", 'இன்றைய செய்திகள்'), style: ts(16, weight: FontWeight.w700))),
-                GestureDetector(onTap: onMore, child: Text(app.tr('See all', 'அனைத்தும்'), style: ts(13, weight: FontWeight.w600, color: kBrand))),
+                GestureDetector(onTap: onMore, child: Text(app.tr('See all', 'அனைத்தும்'), style: ts(13, weight: FontWeight.w600, color: brandNow))),
               ],
             ),
           ),
@@ -656,7 +662,7 @@ class _NextBusCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.directions_bus_rounded, color: kBrand, size: 20),
+                Icon(Icons.directions_bus_rounded, color: brandNow, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(app.tr('Next buses from Aruppukottai', 'அருப்புக்கோட்டையிலிருந்து அடுத்த பேருந்துகள்'),
@@ -959,7 +965,7 @@ class _AppDrawer extends StatelessWidget {
         children: [
           Container(
             padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 22, 20, 20),
-            color: kBrand,
+            color: brandNow,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1190,7 +1196,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kBrand,
+        backgroundColor: brandNow,
         foregroundColor: Colors.white,
         onPressed: () => openAddNews(context),
         icon: const Icon(Icons.add),
