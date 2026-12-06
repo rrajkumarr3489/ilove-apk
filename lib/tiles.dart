@@ -144,7 +144,7 @@ Color _colorFor(String hex, Color fallback) {
 List<TileInfo> currentTiles() {
   final all = _allTiles();
   final noRides = (repo.settings['Rides.Enabled'] ?? '1') == '0';
-  return all.where((t) => (showFood || t.key != 'food') && (!noRides || t.key != 'parcel')).toList();
+  return all.where((t) => (showFood || t.key != 'food') && (showShops || t.key != 'shops') && (!noRides || t.key != 'parcel')).toList();
 }
 
 List<TileInfo> _allTiles() {
