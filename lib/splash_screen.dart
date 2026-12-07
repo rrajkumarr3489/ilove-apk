@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'beating_logo.dart';
+import 'brand_logo.dart';
 import 'theme.dart';
 import 'theme_color.dart';
 
@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
-    final size = (w * 0.7).clamp(180.0, 320.0);
+    final size = (w * 0.52).clamp(160.0, 240.0);   // size of the blue icon
     final pop = CurvedAnimation(parent: _in, curve: Curves.easeOutBack);
     final fade = CurvedAnimation(parent: _in, curve: const Interval(0.0, 0.6, curve: Curves.easeOut));
     final tag = CurvedAnimation(parent: _in, curve: const Interval(0.5, 1.0, curve: Curves.easeOut));
@@ -42,9 +42,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           children: [
             FadeTransition(
               opacity: fade,
-              child: ScaleTransition(scale: Tween<double>(begin: 0.6, end: 1.0).animate(pop), child: BeatingLogo(size: size)),
+              child: ScaleTransition(scale: Tween<double>(begin: 0.6, end: 1.0).animate(pop), child: BrandIcon(size: size)),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 26),
             FadeTransition(
               opacity: tag,
               child: SlideTransition(

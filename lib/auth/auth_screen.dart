@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../brand_logo.dart';
 import '../bus/bus_api.dart';
 import '../screen_header.dart';
 import '../theme.dart';
@@ -305,7 +306,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Center(child: Image.asset('assets/logo.png', height: 62)),
+                const Center(child: BrandLogo(height: 62)),
                 const SizedBox(height: 8),
                 Center(child: Text('நம் ஊர் • நம் மக்கள் • நம் ஆப்', style: ts(_s(13.5), color: kInk))),
                 const SizedBox(height: 18),

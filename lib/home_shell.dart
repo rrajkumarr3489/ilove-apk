@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'app_state.dart';
 import 'art.dart';
 import 'auth/auth_service.dart';
-import 'beating_logo.dart';
+import 'brand_logo.dart';
 import 'bus/bus_home_screen.dart';
 import 'bus/bus_models.dart';
 import 'bus/bus_repo.dart';
@@ -274,7 +274,7 @@ class HomeTab extends StatelessWidget {
               child: _roundButton(const Icon(Icons.menu_rounded, color: kInk, size: 22)),
             ),
           ),
-          const BeatingLogo(size: 52),
+          const BrandLogo(height: 44),
           Align(
             alignment: Alignment.centerRight,
             child: ListenableBuilder(
@@ -992,7 +992,14 @@ class _AppDrawer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset('assets/logo_white.png', height: 62, alignment: Alignment.centerLeft, fit: BoxFit.contain),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                    child: const BrandLogo(height: 40),
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Text(
                   name.isNotEmpty ? app.tr('Hello, $name', 'வணக்கம், $name') : app.tr('Welcome', 'வணக்கம்'),
