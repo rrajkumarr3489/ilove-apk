@@ -20,6 +20,7 @@ import 'shops/shop_widgets.dart' show kShopsRoute;
 import 'shops/shops_home_screen.dart';
 import 'homeservices/home_services_screen.dart';
 import 'rides/rides_screen.dart';
+import 'trains/train_screen.dart';
 import 'home_scene.dart';
 import 'inbox.dart';
 import 'news_submit.dart';
@@ -208,7 +209,7 @@ List<TileInfo> orderedTiles() {
 
 void openTile(BuildContext context, TileInfo t) {
   if (!t.live) {
-    // Coming soon (Food & Hotels, Shops, Train Timings, AI Assistant)
+    // Coming soon (Food & Hotels, Shops, AI Assistant)
     Navigator.push(context, MaterialPageRoute(builder: (_) => UnderConstructionScreen(tile: t)));
     return;
   }
@@ -226,6 +227,8 @@ void openTile(BuildContext context, TileInfo t) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeServicesScreen()));
   } else if (t.key == 'parcel') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const RidesScreen()));
+  } else if (t.key == 'train') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainScreen()));
   } else if (t.live) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const BusHomeScreen()));
   } else {
