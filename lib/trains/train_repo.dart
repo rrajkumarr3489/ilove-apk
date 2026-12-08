@@ -2,8 +2,15 @@ import 'package:flutter/foundation.dart';
 
 import '../app_state.dart';
 import '../bus/bus_api.dart';
+import '../theme.dart';
 
 /// Train Timings: the stations + settings are downloaded once and shared by every Train screen.
+
+/// Tamil letters look bigger than English ones, so (exactly like the Bus screens) they get a size 2 smaller.
+double tz(double v) => app.lang == 'ta' ? v - 2 : v;
+
+/// Same as ts() but with the Tamil size reduction.
+TextStyle tts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) => ts(tz(size), weight: weight, color: color, height: height);
 
 String tS(dynamic v) => (v ?? '').toString();
 List<Map<String, dynamic>> tRows(dynamic v) => [for (final x in (v as List<dynamic>? ?? const <dynamic>[])) if (x is Map) Map<String, dynamic>.from(x)];

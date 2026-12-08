@@ -15,7 +15,7 @@ import 'train_submit.dart';
 /// Home: From / To, Today / Tomorrow / date, Search, recent + popular, quick links. Then: results, station board, find a train, train detail.
 /// Everybody can look. Signed-in users can add their own trains (no approval) from "Add train / timing".
 
-const Color _kBg = Colors.white;
+const Color _kBg = Color(0xFFF5F8FE); // same soft page colour as the Bus screens
 
 Widget _langToggle() => Container(
       padding: const EdgeInsets.all(2),
@@ -61,7 +61,7 @@ class TrainSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-        child: Text(text, style: ts(16.5, weight: FontWeight.w800)),
+        child: Text(text, style: tts(16.5, weight: FontWeight.w800)),
       );
 }
 
@@ -92,7 +92,7 @@ class TrainDateSeg extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon ?? (on ? Icons.check_rounded : Icons.circle_outlined), size: 18, color: on ? Colors.white : kBrand),
               const SizedBox(width: 6),
-              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14, weight: FontWeight.w800, color: on ? Colors.white : kInk))),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(15, weight: FontWeight.w800, color: on ? Colors.white : kInk))),
             ]),
           ),
         ),
@@ -130,7 +130,7 @@ class TrainDaysDots extends StatelessWidget {
         margin: const EdgeInsets.only(right: 3),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: on ? pc.withAlpha(34) : Colors.transparent, borderRadius: BorderRadius.circular(6)),
-        child: Text(tDayShort[i], style: ts(10, weight: FontWeight.w800, color: on ? pc : const Color(0xFFB5BCC6))),
+        child: Text(tDayShort[i], style: tts(10, weight: FontWeight.w800, color: on ? pc : const Color(0xFFB5BCC6))),
       ));
     }
     return Row(mainAxisSize: MainAxisSize.min, children: dots);
@@ -163,16 +163,16 @@ class TrainCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(color: kBrand, borderRadius: BorderRadius.circular(9)),
-                  child: Text(tS(t['trainNo']), style: ts(12.5, weight: FontWeight.w800, color: Colors.white)),
+                  child: Text(tS(t['trainNo']), style: tts(12.5, weight: FontWeight.w800, color: Colors.white)),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Text(tT(t, 'nameEn', 'nameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w800))),
+                Expanded(child: Text(tT(t, 'nameEn', 'nameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(15, weight: FontWeight.w800))),
                 if (type.isNotEmpty)
                   Container(
                     margin: const EdgeInsets.only(left: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(8)),
-                    child: Text(type, style: ts(10.5, weight: FontWeight.w800, color: kChipText)),
+                    child: Text(type, style: tts(10.5, weight: FontWeight.w800, color: kChipText)),
                   ),
               ]),
               const SizedBox(height: 12),
@@ -203,7 +203,7 @@ class TrainEmpty extends StatelessWidget {
         child: Column(children: [
           TrainBubble(icon, color: kMuted, size: 64),
           const SizedBox(height: 14),
-          Text(text, textAlign: TextAlign.center, style: ts(14, color: kMuted, height: 1.45)),
+          Text(text, textAlign: TextAlign.center, style: tts(14, color: kMuted, height: 1.45)),
           if (action != null) ...[const SizedBox(height: 14), action!],
         ]),
       );
@@ -239,7 +239,7 @@ class TrainButton extends StatelessWidget {
                   ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
                   : Row(mainAxisSize: MainAxisSize.min, children: [
                       if (icon != null) ...[Icon(icon, color: Colors.white, size: 22), const SizedBox(width: 10)],
-                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w800, color: Colors.white))),
+                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(16, weight: FontWeight.w800, color: Colors.white))),
                     ]),
             ),
           ),
@@ -263,7 +263,7 @@ Widget _liveBtn(String url) {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.sensors_rounded, size: 19, color: kBrand),
           const SizedBox(width: 8),
-          Text(app.tr('Live running status (NTES)', 'நேரலை ரயில் நிலை (NTES)'), style: ts(13.5, weight: FontWeight.w800, color: kBrand)),
+          Text(app.tr('Live running status (NTES)', 'நேரலை ரயில் நிலை (NTES)'), style: tts(13.5, weight: FontWeight.w800, color: kBrand)),
         ]),
       ),
     ),
@@ -278,7 +278,7 @@ Widget _noticeBox() {
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Icon(Icons.info_outline_rounded, size: 17, color: kMuted),
       const SizedBox(width: 8),
-      Expanded(child: Text(n, style: ts(12, color: kMuted, height: 1.4))),
+      Expanded(child: Text(n, style: tts(12, color: kMuted, height: 1.4))),
     ]),
   );
 }
@@ -378,9 +378,9 @@ class _TrainScreenState extends State<TrainScreen> {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: ts(12, color: kMuted, weight: FontWeight.w700)),
+              Text(label, style: tts(12, color: kMuted)),
               const SizedBox(height: 2),
-              Text(name.isEmpty ? hint : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, weight: FontWeight.w900, color: name.isEmpty ? kMuted : kInk)),
+              Text(name.isEmpty ? hint : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(17, weight: FontWeight.w800, color: name.isEmpty ? kMuted : kInk)),
             ]),
           ),
         ]),
@@ -458,7 +458,7 @@ class _TrainScreenState extends State<TrainScreen> {
       child: Row(children: [
         lead,
         const SizedBox(width: 10),
-        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(text, style: ts(12.5, color: kMuted, weight: FontWeight.w600, height: 1.3)))),
+        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(text, style: tts(13, color: kMuted, weight: FontWeight.w600, height: 1.3)))),
         if (refresh)
           trainRepo.loading
               ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
@@ -493,7 +493,7 @@ class _TrainScreenState extends State<TrainScreen> {
                 _header(app.tr('Train Timings', 'ரயில் நேரங்கள்'), app.tr('Find the next train from and to Aruppukottai', 'அருப்புக்கோட்டைக்கு வரும், செல்லும் ரயில்களைத் தேடுங்கள்')),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                  child: Text(app.tr('Plan your journey', 'பயணத்தைத் திட்டமிடுங்கள்'), style: ts(22, weight: FontWeight.w800)),
+                  child: Text(app.tr('Plan your journey', 'பயணத்தைத் திட்டமிடுங்கள்'), style: tts(19, weight: FontWeight.w800)),
                 ),
                 Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 0), child: _searchCard()),
                 Padding(
@@ -508,7 +508,7 @@ class _TrainScreenState extends State<TrainScreen> {
                             backgroundColor: Colors.white,
                             side: BorderSide(color: kBrand.withAlpha(70)),
                             avatar: const Icon(Icons.history_rounded, size: 17, color: kBrand),
-                            label: Text('${trainRepo.name(r[0])} → ${trainRepo.name(r[1])}', style: ts(13, weight: FontWeight.w700)),
+                            label: Text('${trainRepo.name(r[0])} → ${trainRepo.name(r[1])}', style: tts(14, weight: FontWeight.w700)),
                             onPressed: () => _go(r[0], r[1]),
                           ),
                       ]),
@@ -521,7 +521,7 @@ class _TrainScreenState extends State<TrainScreen> {
                             backgroundColor: kTint,
                             side: BorderSide(color: kBrand.withAlpha(60)),
                             avatar: const Icon(Icons.near_me_rounded, size: 16, color: kBrand),
-                            label: Text(tT(s, 'nameEn', 'nameTa'), style: ts(13, weight: FontWeight.w800, color: kChipText)),
+                            label: Text(tT(s, 'nameEn', 'nameTa'), style: tts(14, weight: FontWeight.w700, color: kChipText)),
                             onPressed: () {
                               final to = tInt(s['stationId']);
                               if (to != null && _fromId != null) _go(_fromId!, to);
@@ -609,7 +609,7 @@ class _QuickTile extends StatelessWidget {
       child: Column(children: [
         TrainBubble(icon, color: color, size: 54),
         const SizedBox(height: 10),
-        Text(label, textAlign: TextAlign.center, style: ts(13.5, weight: FontWeight.w800, height: 1.25)),
+        Text(label, textAlign: TextAlign.center, style: tts(13, weight: FontWeight.w700, height: 1.25)),
       ]),
     );
   }
@@ -686,7 +686,7 @@ class _StationPickerScreenState extends State<StationPickerScreen> {
                 child: Row(children: [
                   HeaderButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.maybePop(context)),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(widget.title, style: ts(20, weight: FontWeight.w800))),
+                  Expanded(child: Text(widget.title, style: tts(20, weight: FontWeight.w800))),
                 ]),
               ),
               Padding(
@@ -694,7 +694,7 @@ class _StationPickerScreenState extends State<StationPickerScreen> {
                 child: TextField(
                   autofocus: false,
                   onChanged: (v) => setState(() => _q = v),
-                  style: ts(15, weight: FontWeight.w600),
+                  style: tts(15, weight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: app.tr('Search station or code', 'நிலையம் அல்லது குறியீடு தேடு'),
                     prefixIcon: const Icon(Icons.search_rounded, color: kBrand),
@@ -737,10 +737,10 @@ class _StationPickerScreenState extends State<StationPickerScreen> {
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(10)),
-                                child: Text(tS(s['code']), style: ts(12, weight: FontWeight.w800, color: kChipText)),
+                                child: Text(tS(s['code']), style: tts(12, weight: FontWeight.w800, color: kChipText)),
                               ),
-                              title: Text(tT(s, 'nameEn', 'nameTa'), style: ts(15, weight: FontWeight.w800)),
-                              subtitle: Text(app.tr('$n trains', '$n ரயில்கள்'), style: ts(12, color: kMuted)),
+                              title: Text(tT(s, 'nameEn', 'nameTa'), style: tts(15, weight: FontWeight.w800)),
+                              subtitle: Text(app.tr('$n trains', '$n ரயில்கள்'), style: tts(12, color: kMuted)),
                               onTap: () => Navigator.pop(context, tInt(s['stationId'])),
                             ),
                           );
@@ -811,23 +811,23 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
     return TrainCard(
       t: t,
       middle: Row(children: [
-        Text(dep.isEmpty ? '--:--' : dep, style: ts(24, weight: FontWeight.w900)),
+        Text(dep.isEmpty ? '--:--' : dep, style: tts(24, weight: FontWeight.w900)),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Column(children: [
-              Text(dur, style: ts(11.5, weight: FontWeight.w700, color: kMuted)),
+              Text(dur, style: tts(11.5, weight: FontWeight.w700, color: kMuted)),
               Row(children: [
                 Expanded(child: Container(height: 1.6, color: kLine)),
                 const Icon(Icons.train_rounded, size: 17, color: kBrand),
                 Expanded(child: Container(height: 1.6, color: kLine)),
               ]),
-              Text(km != null && km > 0 ? '$km km' : ' ', style: ts(10.5, color: kMuted)),
+              Text(km != null && km > 0 ? '$km km' : ' ', style: tts(10.5, color: kMuted)),
             ]),
           ),
         ),
-        Text(arr.isEmpty ? '--:--' : arr, style: ts(24, weight: FontWeight.w900)),
-        if (plus > 0) Padding(padding: const EdgeInsets.only(left: 3, bottom: 10), child: Text('+$plus', style: ts(11, weight: FontWeight.w800, color: kRed))),
+        Text(arr.isEmpty ? '--:--' : arr, style: tts(24, weight: FontWeight.w900)),
+        if (plus > 0) Padding(padding: const EdgeInsets.only(left: 3, bottom: 10), child: Text('+$plus', style: tts(11, weight: FontWeight.w800, color: kRed))),
       ]),
     );
   }
@@ -858,7 +858,7 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
                     child: FilterChip(
                       selected: _allDays,
                       onSelected: (v) => setState(() => _allDays = v),
-                      label: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'), style: ts(12.5, weight: FontWeight.w700)),
+                      label: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'), style: tts(12.5, weight: FontWeight.w700)),
                       selectedColor: kTint,
                       checkmarkColor: kBrand,
                     ),
@@ -879,7 +879,7 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
                       action: TextButton(onPressed: () => setState(() => _allDays = true), child: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'))),
                     ),
                   if (!_loading && shown.isNotEmpty) ...[
-                    Padding(padding: const EdgeInsets.only(left: 4, bottom: 10), child: Text(app.tr('${shown.length} trains', '${shown.length} ரயில்கள்'), style: ts(13.5, weight: FontWeight.w800, color: kMuted))),
+                    Padding(padding: const EdgeInsets.only(left: 4, bottom: 10), child: Text(app.tr('${shown.length} trains', '${shown.length} ரயில்கள்'), style: tts(13.5, weight: FontWeight.w800, color: kMuted))),
                     for (final t in shown) _card(t),
                   ],
                   _noticeBox(),
@@ -959,7 +959,7 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: on ? kBrand : Colors.transparent, borderRadius: BorderRadius.circular(16)),
-          child: Text(label, style: ts(14, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
+          child: Text(label, style: tts(14, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
         ),
       ),
     );
@@ -977,13 +977,13 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
     return TrainCard(
       t: t,
       middle: Row(children: [
-        Text(time.isEmpty ? '--:--' : time, style: ts(26, weight: FontWeight.w900)),
+        Text(time.isEmpty ? '--:--' : time, style: tts(26, weight: FontWeight.w900)),
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(13.5, weight: FontWeight.w700)),
-            if (origin || last) Text(origin ? app.tr('Starts here', 'இங்கிருந்து தொடங்குகிறது') : app.tr('Ends here', 'இங்கு முடிகிறது'), style: ts(11.5, weight: FontWeight.w700, color: kBrand)),
-            if (!origin && !last && dep.isNotEmpty && arr.isNotEmpty && dep != arr) Text(app.tr('Arr $arr • Dep $dep', 'வருகை $arr • புறப்பாடு $dep'), style: ts(11.5, color: kMuted)),
+            Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: tts(13.5, weight: FontWeight.w700)),
+            if (origin || last) Text(origin ? app.tr('Starts here', 'இங்கிருந்து தொடங்குகிறது') : app.tr('Ends here', 'இங்கு முடிகிறது'), style: tts(11.5, weight: FontWeight.w700, color: kBrand)),
+            if (!origin && !last && dep.isNotEmpty && arr.isNotEmpty && dep != arr) Text(app.tr('Arr $arr • Dep $dep', 'வருகை $arr • புறப்பாடு $dep'), style: tts(11.5, color: kMuted)),
           ]),
         ),
       ]),
@@ -1021,8 +1021,8 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(app.tr('Station', 'நிலையம்'), style: ts(12, color: kMuted, weight: FontWeight.w700)),
-                            Text(trainRepo.name(_id), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, weight: FontWeight.w900)),
+                            Text(app.tr('Station', 'நிலையம்'), style: tts(12, color: kMuted, weight: FontWeight.w700)),
+                            Text(trainRepo.name(_id), maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(17, weight: FontWeight.w800)),
                           ]),
                         ),
                         const Icon(Icons.expand_more_rounded, color: kMuted),
@@ -1049,7 +1049,7 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
                     child: FilterChip(
                       selected: _allDays,
                       onSelected: (v) => setState(() => _allDays = v),
-                      label: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'), style: ts(12.5, weight: FontWeight.w700)),
+                      label: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'), style: tts(12.5, weight: FontWeight.w700)),
                       selectedColor: kTint,
                       checkmarkColor: kBrand,
                     ),
@@ -1143,7 +1143,7 @@ class _TrainFindScreenState extends State<TrainFindScreen> {
                   controller: _q,
                   onChanged: _onChanged,
                   textInputAction: TextInputAction.search,
-                  style: ts(16, weight: FontWeight.w700),
+                  style: tts(16, weight: FontWeight.w700),
                   decoration: InputDecoration(
                     hintText: app.tr('Train number or name', 'ரயில் எண் அல்லது பெயர்'),
                     prefixIcon: const Icon(Icons.search_rounded, color: kBrand),
@@ -1161,7 +1161,7 @@ class _TrainFindScreenState extends State<TrainFindScreen> {
                   for (final t in _found)
                     TrainCard(
                       t: t,
-                      middle: Text('${tT(t, 'originEn', 'originTa')}  →  ${tT(t, 'destEn', 'destTa')}', maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(14, weight: FontWeight.w700)),
+                      middle: Text('${tT(t, 'originEn', 'originTa')}  →  ${tT(t, 'destEn', 'destTa')}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tts(14, weight: FontWeight.w700)),
                     ),
               ]),
             ),
@@ -1256,12 +1256,12 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
       SoftCard(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(app.tr('Runs on', 'ஓடும் நாட்கள்'), style: ts(12, weight: FontWeight.w800, color: kMuted)),
+          Text(app.tr('Runs on', 'ஓடும் நாட்கள்'), style: tts(12, weight: FontWeight.w800, color: kMuted)),
           const SizedBox(height: 8),
           TrainDaysDots(rd),
           const SizedBox(height: 8),
-          Text(daily ? app.tr('Daily', 'தினமும்') : days.join(', '), style: ts(14, weight: FontWeight.w700)),
-          if (note.isNotEmpty) ...[const SizedBox(height: 10), Text(note, style: ts(12.5, color: kMuted, height: 1.4))],
+          Text(daily ? app.tr('Daily', 'தினமும்') : days.join(', '), style: tts(14, weight: FontWeight.w700)),
+          if (note.isNotEmpty) ...[const SizedBox(height: 10), Text(note, style: tts(12.5, color: kMuted, height: 1.4))],
         ]),
       ),
       TrainSection(app.tr('Stops (${_stops.length})', 'நிறுத்தங்கள் (${_stops.length})')),
@@ -1306,13 +1306,13 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tT(s, 'nameEn', 'nameTa'), style: ts(14.5, weight: end ? FontWeight.w800 : FontWeight.w600)),
-                  Text(tS(s['code']) + (km != null ? ' • $km km' : ''), style: ts(11, color: kMuted)),
+                  Text(tT(s, 'nameEn', 'nameTa'), style: tts(14.5, weight: end ? FontWeight.w800 : FontWeight.w600)),
+                  Text(tS(s['code']) + (km != null ? ' • $km km' : ''), style: tts(11, color: kMuted)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(times, style: ts(14, weight: FontWeight.w800)),
-                if (day > 1) Text(app.tr('Day $day', 'நாள் $day'), style: ts(10.5, weight: FontWeight.w800, color: kRed)),
+                Text(times, style: tts(14, weight: FontWeight.w800)),
+                if (day > 1) Text(app.tr('Day $day', 'நாள் $day'), style: tts(10.5, weight: FontWeight.w800, color: kRed)),
               ]),
             ]),
           ),

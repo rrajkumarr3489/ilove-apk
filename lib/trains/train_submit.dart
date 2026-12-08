@@ -62,7 +62,7 @@ Widget _topBar(BuildContext context, String title) => SafeArea(
         child: Row(children: [
           HeaderButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.maybePop(context)),
           const SizedBox(width: 12),
-          Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(20, weight: FontWeight.w800))),
+          Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(20, weight: FontWeight.w800))),
         ]),
       ),
     );
@@ -281,8 +281,8 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: ts(10.5, weight: FontWeight.w700, color: kMuted)),
-                Text(has ? _hhmm(v) : '--:--', style: ts(17, weight: FontWeight.w900, color: has ? kInk : kMuted)),
+                Text(label, style: tts(10.5, weight: FontWeight.w700, color: kMuted)),
+                Text(has ? _hhmm(v) : '--:--', style: tts(17, weight: FontWeight.w900, color: has ? kInk : kMuted)),
               ]),
             ),
             if (has) GestureDetector(onTap: onClear, child: const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.close_rounded, size: 17, color: kMuted))),
@@ -308,7 +308,7 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
             height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: first ? kGreen : (last ? kRed : kBrand), shape: BoxShape.circle),
-            child: Text('${i + 1}', style: ts(13, weight: FontWeight.w800, color: Colors.white)),
+            child: Text('${i + 1}', style: tts(13, weight: FontWeight.w800, color: Colors.white)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -324,7 +324,7 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
                       name.isEmpty ? (first ? app.tr('First station', 'முதல் நிலையம்') : last ? app.tr('Last station', 'கடைசி நிலையம்') : app.tr('Choose station', 'நிலையம் தேர்வு')) : name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ts(15, weight: FontWeight.w800, color: name.isEmpty ? kMuted : kInk),
+                      style: tts(15, weight: FontWeight.w800, color: name.isEmpty ? kMuted : kInk),
                     ),
                   ),
                   const Icon(Icons.expand_more_rounded, color: kMuted),
@@ -372,7 +372,7 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
                             child: Text(
                               app.tr('No approval needed: the train shows in the app as soon as you save. Please enter the real timings from the railway timetable.',
                                   'அனுமதி தேவையில்லை: சேமித்தவுடன் ரயில் ஆப்பில் தெரியும். ரயில்வே அட்டவணையில் உள்ள உண்மையான நேரங்களை மட்டும் உள்ளிடவும்.'),
-                              style: ts(12.5, color: kMuted, height: 1.4),
+                              style: tts(12.5, color: kMuted, height: 1.4),
                             ),
                           ),
                         ]),
@@ -387,7 +387,7 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
                       Wrap(spacing: 8, runSpacing: 8, children: [
                         for (final t in _types)
                           ChoiceChip(
-                            label: Text(t, style: ts(12.5, weight: FontWeight.w700, color: _type == t ? Colors.white : kInk)),
+                            label: Text(t, style: tts(12.5, weight: FontWeight.w700, color: _type == t ? Colors.white : kInk)),
                             selected: _type == t,
                             selectedColor: kBrand,
                             showCheckmark: false,
@@ -405,7 +405,7 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
                                 height: 46,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(color: _days[i] ? kBrand : kTintSoft, borderRadius: BorderRadius.circular(14)),
-                                child: Text(tDayLong[i], maxLines: 1, style: ts(app.lang == 'ta' ? 9.5 : 11, weight: FontWeight.w800, color: _days[i] ? Colors.white : kMuted)),
+                                child: Text(tDayLong[i], maxLines: 1, style: tts(app.lang == 'ta' ? 9.5 : 11, weight: FontWeight.w800, color: _days[i] ? Colors.white : kMuted)),
                               ),
                             ),
                           ),
@@ -418,7 +418,7 @@ class _AddTrainScreenState extends State<AddTrainScreen> {
                       Text(
                         app.tr('Add the first and last station, then the stops in between. A train that goes past midnight is handled automatically.',
                             'முதல், கடைசி நிலையங்களைச் சேர்த்து, இடையில் உள்ள நிறுத்தங்களைச் சேர்க்கவும். நள்ளிரவைத் தாண்டினால் தானாகவே கணக்கிடப்படும்.'),
-                        style: ts(12, color: kMuted, height: 1.4),
+                        style: tts(12, color: kMuted, height: 1.4),
                       ),
                       const SizedBox(height: 10),
                       for (var i = 0; i < _stops.length; i++) _stopCard(i),
@@ -549,9 +549,9 @@ class _MyTrainsScreenState extends State<MyTrainsScreen> {
                     t: t,
                     onTap: () => openTrain(context, tInt(t['trainId'])),
                     middle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tS(t['originEn']).isEmpty ? app.tr('No stops yet', 'நிறுத்தங்கள் இல்லை') : '${tT(t, 'originEn', 'originTa')}  →  ${tT(t, 'destEn', 'destTa')}', style: ts(14, weight: FontWeight.w700)),
+                      Text(tS(t['originEn']).isEmpty ? app.tr('No stops yet', 'நிறுத்தங்கள் இல்லை') : '${tT(t, 'originEn', 'originTa')}  →  ${tT(t, 'destEn', 'destTa')}', style: tts(14, weight: FontWeight.w700)),
                       const SizedBox(height: 4),
-                      Text(app.tr('${tInt(t['stopCount']) ?? 0} stops', '${tInt(t['stopCount']) ?? 0} நிறுத்தங்கள்'), style: ts(12, color: kMuted)),
+                      Text(app.tr('${tInt(t['stopCount']) ?? 0} stops', '${tInt(t['stopCount']) ?? 0} நிறுத்தங்கள்'), style: tts(12, color: kMuted)),
                       const SizedBox(height: 8),
                       Row(children: [
                         OutlinedButton.icon(
@@ -566,7 +566,7 @@ class _MyTrainsScreenState extends State<MyTrainsScreen> {
                           label: Text(app.tr('Edit', 'மாற்று')),
                         ),
                         const SizedBox(width: 8),
-                        TextButton.icon(onPressed: () => _delete(t), icon: const Icon(Icons.delete_outline_rounded, size: 18, color: kRed), label: Text(app.tr('Remove', 'நீக்கு'), style: ts(14, weight: FontWeight.w700, color: kRed))),
+                        TextButton.icon(onPressed: () => _delete(t), icon: const Icon(Icons.delete_outline_rounded, size: 18, color: kRed), label: Text(app.tr('Remove', 'நீக்கு'), style: tts(14, weight: FontWeight.w700, color: kRed))),
                       ]),
                     ]),
                   ),
