@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../bus/bus_api.dart';
-import '../theme.dart';
+import '../theme.dart' hide ts;
+import '../theme.dart' as th show ts;
+
+/// Same font rule as Bus Timings: 2 pt smaller in Tamil, and a little lighter weight.
+TextStyle ts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) =>
+    th.ts(app.lang == 'ta' ? size - 2 : size, weight: weight == FontWeight.w800 ? FontWeight.w700 : weight, color: color, height: height);
 
 /// Local Rides: any registered user can add a driver / carrier number. It is saved as "waiting" and shows to everybody after an admin approves it.
 

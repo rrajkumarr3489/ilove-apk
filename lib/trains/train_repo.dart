@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show TextStyle, FontWeight, Color;
 import 'package:flutter/foundation.dart';
 
 import '../app_state.dart';

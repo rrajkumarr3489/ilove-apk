@@ -6,9 +6,17 @@ import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../auth/auth_service.dart';
 import '../bus/bus_api.dart';
-import '../theme.dart';
+import '../screen_header.dart';
+import '../theme.dart' hide ts;
+import '../theme.dart' as th show ts;
+import '../widgets.dart' show LangToggle;
 import 'hs_common.dart';
 import 'hs_sheets.dart';
+
+/// Same font rule as Bus Timings: 2 pt smaller in Tamil, and a little lighter weight.
+TextStyle ts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) =>
+    th.ts(app.lang == 'ta' ? size - 2 : size, weight: weight == FontWeight.w800 ? FontWeight.w700 : weight, color: color, height: height);
+
 
 /// Home Services (design "I Love APK - Home Services (Aruppukottai)"): big service tiles, local technicians with Call / Book,
 /// 2-tap slot booking, a 3-step tracker for my requests, helpdesk call.
@@ -118,46 +126,34 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([app, auth]),
-      builder: (context, _) => hsScale(
-        context,
-        Scaffold(
-          backgroundColor: kHsBg,
-          body: Column(children: [
-            _header(),
-            Expanded(child: RefreshIndicator(onRefresh: _refresh, child: _body())),
-          ]),
-          bottomNavigationBar: _nav(),
-        ),
+      builder: (context, _) => Scaffold(
+        backgroundColor: kHsBg,
+        body: RefreshIndicator(onRefresh: _refresh, child: _body()),
+        bottomNavigationBar: _nav(),
       ),
     );
   }
 
-  // ---------- header ----------
-  Widget _header() {
-    final ta = app.lang == 'ta';
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 8, 16, 12),
-      decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Color(0xFFE0F2FE)))),
-      child: Row(children: [
-        GestureDetector(onTap: () => Navigator.pop(context), child: Container(width: 38, height: 38, decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFBAE6FD))), child: const Icon(Icons.arrow_back_rounded, size: 19, color: kBrand))),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('I ❤️ APK • ${app.tr('Aruppukottai', 'அருப்புக்கோட்டை')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(10.5, weight: FontWeight.w800, color: kBrand)),
-            Text(app.tr('Home Services', 'வீட்டு சேவைகள்'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(18, weight: FontWeight.w800)),
-          ]),
-        ),
-        Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFBAE6FD))),
-          child: Row(children: [
-            GestureDetector(onTap: () => app.setLang('ta'), child: Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: ta ? kBrand : Colors.transparent, borderRadius: BorderRadius.circular(16)), child: Text('தமிழ்', style: ts(11, weight: FontWeight.w800, color: ta ? Colors.white : kMuted)))),
-            GestureDetector(onTap: () => app.setLang('en'), child: Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: !ta ? kBrand : Colors.transparent, borderRadius: BorderRadius.circular(16)), child: Text('English', style: ts(11, weight: FontWeight.w800, color: !ta ? Colors.white : kMuted)))),
-          ]),
-        ),
-      ]),
-    );
-  }
+  // ---------- header (same animated header as Bus Timings, with a house and a turning gear) ----------
+  Widget _hdr() => ScreenHeader(
+        kind: HeaderKind.homeServices,
+        title: app.tr('Home Services', 'வீட்டு சேவைகள்'),
+        subtitle: app.tr('Electrician • Plumber • AC • more', 'எலக்ட்ரீஷியன் • பிளம்பர் • AC • மேலும்'),
+        trailing: [
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(color: Colors.white.withAlpha(235), borderRadius: BorderRadius.circular(24)),
+            child: const LangToggle(),
+          ),
+        ],
+      );
+
+  /// One page = header on top (scrolls with the page) + padded content, exactly like the Bus screens.
+  Widget _page(EdgeInsets pad, List<Widget> children) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        children: [_hdr(), Padding(padding: pad, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))],
+      );
 
   // ---------- bottom nav ----------
   Widget _nav() {
@@ -172,7 +168,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Stack(clipBehavior: Clip.none, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5), decoration: BoxDecoration(color: on ? const Color(0xFFE0F2FE) : Colors.transparent, borderRadius: BorderRadius.circular(18)), child: Icon(icon, size: 22, color: on ? kBrand : kMuted)),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5), decoration: BoxDecoration(color: on ? kTint : Colors.transparent, borderRadius: BorderRadius.circular(18)), child: Icon(icon, size: 22, color: on ? kBrand : kMuted)),
                 if (badge > 0) Positioned(right: 8, top: -2, child: Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: const Color(0xFF10B981), borderRadius: BorderRadius.circular(10)), child: Text('$badge', style: ts(9.5, weight: FontWeight.w800, color: Colors.white)))),
               ]),
               const SizedBox(height: 2),
@@ -185,7 +181,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
 
     return Container(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Color(0xFFE0F2FE)))),
+      decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Color(0xFFE3EAF6)))),
       child: Row(children: [
         item('services', Icons.grid_view_rounded, app.tr('Services', 'சேவைகள்')),
         item('bookings', Icons.assignment_rounded, app.tr('My Bookings', 'என் புக்கிங்'), badge: n),
@@ -195,9 +191,9 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   }
 
   Widget _body() {
-    if (_loading) return ListView(children: const [SizedBox(height: 200), Center(child: CircularProgressIndicator())]);
+    if (_loading) return _page(EdgeInsets.zero, const [SizedBox(height: 80), Center(child: CircularProgressIndicator())]);
     if (_err != null && _cats.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(30), children: [
+      return _page(const EdgeInsets.all(30), [
         const SizedBox(height: 100),
         Text(_err!, textAlign: TextAlign.center, style: ts(13, color: kRed)),
         const SizedBox(height: 12),
@@ -212,7 +208,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   // ---------- services tab ----------
   Widget _servicesTab() {
     final open = _open;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 24), children: [
+    return _page(const EdgeInsets.fromLTRB(16, 14, 16, 24), [
       _helpBanner(),
       const SizedBox(height: 18),
       Row(children: [
@@ -228,7 +224,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       const SizedBox(height: 22),
       Row(children: [
         Expanded(child: Text(app.tr('My Service Requests', 'எனது சேவை கோரிக்கைகள்'), style: ts(16, weight: FontWeight.w800))),
-        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(12)), child: Text('${open.length} ${app.tr('Active', 'செயலில்')}', style: ts(10.5, weight: FontWeight.w800, color: kBrandDark))),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(12)), child: Text('${open.length} ${app.tr('Active', 'செயலில்')}', style: ts(10.5, weight: FontWeight.w800, color: kBrandDark))),
       ]),
       const SizedBox(height: 10),
       if (open.isEmpty)
@@ -247,11 +243,11 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   Widget _helpBanner() {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE0F2FE), Colors.white]), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFBAE6FD))),
+      decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE3EAF6), Colors.white]), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE3EAF6))),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFBAE6FD), borderRadius: BorderRadius.circular(10)), child: Text(app.tr('Elder Support • Free Help', 'மூத்தோர் உதவி • இலவச அழைப்பு'), style: ts(9.5, weight: FontWeight.w800, color: kBrandDark))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFE3EAF6), borderRadius: BorderRadius.circular(10)), child: Text(app.tr('Elder Support • Free Help', 'மூத்தோர் உதவி • இலவச அழைப்பு'), style: ts(9.5, weight: FontWeight.w800, color: kBrandDark))),
             const SizedBox(height: 6),
             Text(app.tr('Not sure which service? Call Aruppukottai Helpdesk', 'எந்த சேவை என்று தெரியவில்லையா? அருப்புக்கோட்டை உதவி மையத்தை அழைக்கவும்'), style: ts(12.5, weight: FontWeight.w700, height: 1.35)),
           ]),
@@ -280,7 +276,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       onTap: () => _openService(cat),
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFBAE6FD)), boxShadow: kSoftShadow),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE3EAF6)), boxShadow: kSoftShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(width: 48, height: 48, decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.line)), child: Icon(hsIcon(hs(cat['iconKey'])), size: 24, color: tone.fg)),
@@ -293,7 +289,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
           Text(hsT(cat, 'descEn', 'descTa'), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(11, weight: FontWeight.w500, color: kMuted, height: 1.3)),
           const SizedBox(height: 10),
           Row(children: [
-            Flexible(child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(12)), child: Text(price, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(10.5, weight: FontWeight.w800, color: kBrandDark)))),
+            Flexible(child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(12)), child: Text(price, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(10.5, weight: FontWeight.w800, color: kBrandDark)))),
             const Spacer(),
             Container(width: 24, height: 24, decoration: const BoxDecoration(color: kHsBg, shape: BoxShape.circle), child: const Icon(Icons.chevron_right_rounded, size: 16, color: kBrand)),
           ]),
@@ -384,10 +380,10 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE0F2FE))),
+          decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE3EAF6))),
           child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.schedule_rounded, size: 13, color: kBrandDark), const SizedBox(width: 4), Text('${app.tr('Slot', 'நேரம்')}: ${hsSlotName(hs(r['slotId']))} ${hsSlotTime(_settings, hs(r['slotId']))}', style: ts(11, weight: FontWeight.w800, color: kBrandDark))]),
-            if (issue.isNotEmpty) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFBAE6FD))), child: Text('• $issue', style: ts(10, weight: FontWeight.w700, color: const Color(0xFF334155)))),
+            if (issue.isNotEmpty) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFE3EAF6))), child: Text('• $issue', style: ts(10, weight: FontWeight.w700, color: const Color(0xFF334155)))),
           ]),
         ),
         const SizedBox(height: 12),
@@ -419,7 +415,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
     final cat = _cats.where((c) => (c['categoryId'] as num?)?.toInt() == (r['categoryId'] as num?)?.toInt()).toList();
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFBAE6FD)), boxShadow: kSoftShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE3EAF6)), boxShadow: kSoftShadow),
       child: Column(children: [
         Row(children: [
           Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(14)), child: Icon(hsIcon(hs(r['iconKey'])), size: 19, color: const Color(0xFF475569))),
@@ -430,7 +426,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
         if (cat.isNotEmpty) ...[
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: _act(app.tr('Book again', 'மீண்டும் புக் செய்'), Icons.replay_rounded, kHsBg, kBrandDark, () => _openService(cat.first), line: const Color(0xFFBAE6FD))),
+            Expanded(child: _act(app.tr('Book again', 'மீண்டும் புக் செய்'), Icons.replay_rounded, kHsBg, kBrandDark, () => _openService(cat.first), line: const Color(0xFFE3EAF6))),
             const SizedBox(width: 10),
             Expanded(child: _act(app.tr('Call', 'அழை'), Icons.phone_rounded, const Color(0xFFECFDF5), const Color(0xFF047857), () => hsCall(hs(r['techPhone'])), line: const Color(0xFFA7F3D0))),
           ]),
@@ -442,7 +438,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   // ---------- my bookings tab ----------
   Widget _bookingsTab() {
     if (!auth.loggedIn) {
-      return ListView(padding: const EdgeInsets.all(28), children: [
+      return _page(const EdgeInsets.all(28), [
         const SizedBox(height: 70),
         const Center(child: Text('🛠️', style: TextStyle(fontSize: 44))),
         const SizedBox(height: 8),
@@ -460,14 +456,14 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       ]);
     }
     if (_mine.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(28), children: [
+      return _page(const EdgeInsets.all(28), [
         const SizedBox(height: 70),
         const Center(child: Text('🔧', style: TextStyle(fontSize: 44))),
         const SizedBox(height: 8),
         Text(app.tr('No requests yet. Pick a service and book a technician!', 'இன்னும் கோரிக்கைகள் இல்லை. சேவையைத் தேர்ந்தெடுத்து புக் செய்யுங்கள்!'), textAlign: TextAlign.center, style: ts(13, color: kMuted, height: 1.4)),
       ]);
     }
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 24), children: [
+    return _page(const EdgeInsets.fromLTRB(16, 14, 16, 24), [
       for (final r in _mine) Padding(padding: const EdgeInsets.only(bottom: 12), child: r['isOpen'] == true ? _openCard(r) : _historyCard(r)),
     ]);
   }
@@ -482,14 +478,14 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
             Expanded(child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(app.tr(en, ta), style: ts(12.5, weight: FontWeight.w600, height: 1.35)))),
           ]),
         );
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 24), children: [
+    return _page(const EdgeInsets.fromLTRB(16, 14, 16, 24), [
       _helpBanner(),
       const SizedBox(height: 18),
       Text(app.tr('How it works', 'எப்படி வேலை செய்கிறது'), style: ts(16, weight: FontWeight.w800)),
       const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFBAE6FD))),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE3EAF6))),
         child: Column(children: [
           step('1', 'Choose a service and see local technicians with their street and experience.', 'சேவையைத் தேர்ந்தெடுத்து உள்ளூர் பணியாளர்களின் தெரு, அனுபவத்தைப் பாருங்கள்.'),
           step('2', 'Tap Call to talk directly, or Book to pick Morning, Afternoon or Evening.', 'நேரடியாக பேச Call தட்டவும், அல்லது காலை, மதியம், மாலை நேரத்தைத் தேர்வு செய்ய Book தட்டவும்.'),

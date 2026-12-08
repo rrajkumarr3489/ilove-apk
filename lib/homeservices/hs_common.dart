@@ -14,14 +14,11 @@ String hsT(Map<String, dynamic> m, String en, String ta) {
   return app.lang == 'ta' && t.isNotEmpty ? t : hs(m[en]);
 }
 
-const Color kHsBg = Color(0xFFF0F9FF);
+const Color kHsBg = Color(0xFFF5F8FE); // same soft page colour as Bus Timings
 
 /// Solid page colour (a see-through one lets the black window show) + a text scale that cannot get huge.
-Widget hsScale(BuildContext context, Widget child) {
-  final sys = MediaQuery.textScalerOf(context).scale(1.0);
-  final base = sys > 1.0 ? 1.0 : sys;
-  return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(base * (app.lang == 'ta' ? 0.9 : 1.0))), child: child);
-}
+/// Kept so old callers still work. Text size now comes from the app-wide text size setting, like Bus Timings.
+Widget hsScale(BuildContext context, Widget child) => child;
 
 IconData hsIcon(String key) {
   switch (key) {
@@ -72,7 +69,7 @@ HsTone hsTone(String key) {
     case 'teal':
       return const HsTone(Color(0xFFF0FDFA), Color(0xFF0D9488), Color(0xFF99F6E4));
     default:
-      return const HsTone(Color(0xFFF0F9FF), Color(0xFF0284C7), Color(0xFFBAE6FD));
+      return const HsTone(Color(0xFFF0F9FF), Color(0xFF0284C7), Color(0xFFE3EAF6));
   }
 }
 

@@ -3,8 +3,14 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../bus/bus_api.dart';
-import '../theme.dart';
+import '../theme.dart' hide ts;
+import '../theme.dart' as th show ts;
 import 'hs_common.dart';
+
+/// Same font rule as Bus Timings: 2 pt smaller in Tamil, and a little lighter weight.
+TextStyle ts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) =>
+    th.ts(app.lang == 'ta' ? size - 2 : size, weight: weight == FontWeight.w800 ? FontWeight.w700 : weight, color: color, height: height);
+
 
 /// Step A (local technicians) and step B (time slot + quick issue) of one service. Returns true when a request was made.
 Future<bool?> showHsSheet(BuildContext context, Map<String, dynamic> cat, Map<String, dynamic> settings) {
@@ -117,7 +123,7 @@ class _HsSheetState extends State<_HsSheet> {
                 Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(15.5, weight: FontWeight.w800)),
                 const SizedBox(height: 3),
                 Row(children: [
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(10)), child: Text(_price, style: ts(10.5, weight: FontWeight.w800, color: kBrandDark))),
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFE3EAF6), borderRadius: BorderRadius.circular(10)), child: Text(_price, style: ts(10.5, weight: FontWeight.w800, color: kBrandDark))),
                   const SizedBox(width: 8),
                   Expanded(child: Text(hsT(cat, 'descEn', 'descTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11, color: kMuted))),
                 ]),
@@ -126,7 +132,7 @@ class _HsSheetState extends State<_HsSheet> {
             GestureDetector(onTap: () => Navigator.pop(context, false), child: Container(width: 36, height: 36, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 18))),
           ]),
         ),
-        const Divider(height: 1, color: Color(0xFFBAE6FD)),
+        const Divider(height: 1, color: Color(0xFFE3EAF6)),
         Flexible(child: _tech == null ? _directory() : _slotStep()),
       ]),
     );
@@ -163,7 +169,7 @@ class _HsSheetState extends State<_HsSheet> {
   Widget _techCard(Map<String, dynamic> t) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFBAE6FD), width: 1.5), boxShadow: kSoftShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE3EAF6), width: 1.5), boxShadow: kSoftShadow),
       child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _avatar(t),
@@ -182,7 +188,7 @@ class _HsSheetState extends State<_HsSheet> {
               ]),
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFBAE6FD))), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.work_rounded, size: 10, color: kBrandDark), const SizedBox(width: 4), Text(_exp(t), style: ts(10, weight: FontWeight.w800, color: kBrandDark))])),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE3EAF6))), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.work_rounded, size: 10, color: kBrandDark), const SizedBox(width: 4), Text(_exp(t), style: ts(10, weight: FontWeight.w800, color: kBrandDark))])),
                 Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)), child: Text(_price, style: ts(10, weight: FontWeight.w800, color: const Color(0xFF334155)))),
               ]),
             ]),
@@ -226,7 +232,7 @@ class _HsSheetState extends State<_HsSheet> {
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFBAE6FD))),
+          decoration: BoxDecoration(color: const Color(0xFFE3EAF6), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE3EAF6))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _avatar(t),
             const SizedBox(width: 10),
@@ -254,7 +260,7 @@ class _HsSheetState extends State<_HsSheet> {
                 child: Container(
                   margin: EdgeInsets.only(right: id == 'evening' ? 0 : 8),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                  decoration: BoxDecoration(color: _slot == id ? const Color(0xFFE0F2FE) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _slot == id ? kBrand : const Color(0xFFBAE6FD), width: 2)),
+                  decoration: BoxDecoration(color: _slot == id ? const Color(0xFFE3EAF6) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _slot == id ? kBrand : const Color(0xFFE3EAF6), width: 2)),
                   child: Column(children: [
                     Icon(hsSlotIcon(id), size: 18, color: _slot == id ? kBrand : const Color(0xFF94A3B8)),
                     const SizedBox(height: 4),
@@ -279,7 +285,7 @@ class _HsSheetState extends State<_HsSheet> {
                 onTap: () => setState(() => _issue = _issue == (i['issueId'] as num).toInt() ? null : (i['issueId'] as num).toInt()),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: _issue == (i['issueId'] as num).toInt() ? kBrand : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _issue == (i['issueId'] as num).toInt() ? kBrand : const Color(0xFFBAE6FD))),
+                  decoration: BoxDecoration(color: _issue == (i['issueId'] as num).toInt() ? kBrand : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _issue == (i['issueId'] as num).toInt() ? kBrand : const Color(0xFFE3EAF6))),
                   child: Text(hsT(i, 'labelEn', 'labelTa'), style: ts(11.5, weight: FontWeight.w800, color: _issue == (i['issueId'] as num).toInt() ? Colors.white : const Color(0xFF334155))),
                 ),
               ),
