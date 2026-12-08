@@ -8,7 +8,7 @@ import 'theme.dart';
 const double kScreenHeaderH = 148;
 
 /// One entry per kind of screen. To add a new screen: add a value here, a colour set in [_look] and a painter in [_art].
-enum HeaderKind { bus, news, jobs, inbox, report, services, favorites, settings, myReports, wallet }
+enum HeaderKind { bus, train, news, jobs, inbox, report, services, favorites, settings, myReports, wallet }
 
 class _Look {
   final Color top;
@@ -21,6 +21,8 @@ class _Look {
 _Look _look(HeaderKind k) {
   switch (k) {
     case HeaderKind.bus:
+      return const _Look(Color(0xFFD2E2FB), Color(0xFFEBF3FF), Color(0xFF173F94), Color(0xFF28509F));
+    case HeaderKind.train:
       return const _Look(Color(0xFFD2E2FB), Color(0xFFEBF3FF), Color(0xFF173F94), Color(0xFF28509F));
     case HeaderKind.news:
       return const _Look(Color(0xFFD3EDDA), Color(0xFFEFF9F1), Color(0xFF166A2E), Color(0xFF1D5B2E));
@@ -122,8 +124,9 @@ class _ScreenHeaderState extends State<ScreenHeader> with SingleTickerProviderSt
     final h = top + kScreenHeaderH;
     final look = _look(widget.kind);
     final w = MediaQuery.of(context).size.width;
-    final textW = widget.kind == HeaderKind.bus ? w * 0.56 : w * 0.54;
-    final bottom = widget.kind == HeaderKind.bus ? 32.0 : 16.0;
+    final isRoad = widget.kind == HeaderKind.bus || widget.kind == HeaderKind.train;
+    final textW = isRoad ? w * 0.56 : w * 0.54;
+    final bottom = isRoad ? 32.0 : 16.0;
     // back button occupies the top 56px; the text block lives strictly below it
     final avail = kScreenHeaderH - 58 - bottom;
     final sub = widget.subtitle ?? '';
@@ -196,6 +199,9 @@ class _ArtPainter extends CustomPainter {
     switch (kind) {
       case HeaderKind.bus:
         _bus(canvas, size, t);
+        break;
+      case HeaderKind.train:
+        _train(canvas, size, t);
         break;
       case HeaderKind.news:
         _ground(canvas, size);
@@ -321,6 +327,124 @@ class _ArtPainter extends CustomPainter {
       for (var i = 0; i < 4; i++) {
         final a = ang + i * math.pi / 2;
         canvas.drawLine(c, c + Offset(math.cos(a), math.sin(a)) * 6, sp);
+      }
+    }
+  }
+
+
+  // ---------------------------------------------------------------- train + track (full width, moving)
+  void _train(Canvas canvas, Size s, double t) {
+    final w = s.width;
+    final h = s.height;
+    const trackH = 26.0;
+    final base = h - trackH;
+
+    void cloud(double x0, double y, double sc) {
+      final span = w + 120;
+      final x = ((x0 - t * span) % span + span) % span - 60;
+      final p = Paint()..color = Colors.white.withAlpha(200);
+      canvas.drawRRect(_rr(x, y + 8 * sc, 44 * sc, 12 * sc, 6 * sc), p);
+      canvas.drawCircle(Offset(x + 14 * sc, y + 8 * sc), 9 * sc, p);
+      canvas.drawCircle(Offset(x + 26 * sc, y + 4 * sc), 11 * sc, p);
+      canvas.drawCircle(Offset(x + 36 * sc, y + 9 * sc), 7 * sc, p);
+    }
+
+    cloud(w * 0.15, top + 58, 0.9);
+    cloud(w * 0.62, top + 30, 0.7);
+
+    // far city (slow)
+    const far = [28.0, 44.0, 34.0, 56.0, 38.0];
+    final farP = Paint()..color = const Color(0xFFC3D7F5);
+    final off1 = -(t * 260) % 130;
+    for (var x = off1 - 130; x < w + 130; x += 130) {
+      for (var i = 0; i < far.length; i++) {
+        canvas.drawRect(Rect.fromLTWH(x + i * 26.0, base - far[i], 22, far[i]), farP);
+      }
+    }
+    // near bushes (faster)
+    final off2 = -(t * 520) % 130;
+    final bush = Paint()..color = Colors.green.shade200;
+    for (var x = off2 - 130; x < w + 130; x += 130) {
+      canvas.drawCircle(Offset(x + 20, base - 3), 8, bush);
+      canvas.drawCircle(Offset(x + 32, base - 6), 6, bush);
+      canvas.drawCircle(Offset(x + 84, base - 3), 9, bush);
+      canvas.drawCircle(Offset(x + 98, base - 5), 6, bush);
+    }
+
+    // track bed, sleepers (moving) and two rails
+    canvas.drawRect(Rect.fromLTWH(0, base, w, trackH), Paint()..color = const Color(0xFF5C6B84));
+    final sleeper = Paint()..color = const Color(0xFF3F4B61);
+    final off3 = -(t * 680) % 24;
+    for (var x = off3 - 24; x < w + 24; x += 24) {
+      canvas.drawRRect(_rr(x, base + 3, 9, trackH - 6, 2), sleeper);
+    }
+    final rail = Paint()..color = Colors.white.withAlpha(230);
+    canvas.drawRect(Rect.fromLTWH(0, base + 7, w, 2.4), rail);
+    canvas.drawRect(Rect.fromLTWH(0, base + trackH - 11, w, 2.4), rail);
+
+    // engine + coach, on the rails
+    const eW = 66.0;
+    const cW = 70.0;
+    const gap = 4.0;
+    const th = 52.0;
+    const total = eW + gap + cW;
+    final x0 = w - total - 14;
+    final bob = math.sin(t * 2 * math.pi * 24) * 0.8;
+    final y0 = base + 12 - th + bob;
+    canvas.drawOval(Rect.fromLTWH(x0 + 6, base + 7, total - 10, 8), Paint()..color = Colors.black.withAlpha(46));
+
+    // coach (behind, left)
+    final coach = _rr(x0, y0, cW, th, 9);
+    canvas.drawRRect(coach, Paint()..color = Colors.white);
+    canvas.save();
+    canvas.clipRRect(coach);
+    canvas.drawRect(Rect.fromLTWH(x0, y0, cW, 5), Paint()..color = const Color(0xFF1A73E8));
+    canvas.drawRect(Rect.fromLTWH(x0, y0 + th * 0.62, cW, 9), Paint()..color = const Color(0xFFFBBC04));
+    canvas.restore();
+    final glass = Paint()..color = const Color(0xFF8DB8F4);
+    for (var k = 0; k < 3; k++) {
+      canvas.drawRRect(_rr(x0 + 7 + k * 21, y0 + 11, 16, 16, 3), glass);
+    }
+
+    // engine (front, right) with a sloped nose
+    final ex = x0 + cW + gap;
+    final nose = Path()
+      ..moveTo(ex, y0)
+      ..lineTo(ex + eW - 20, y0)
+      ..quadraticBezierTo(ex + eW - 2, y0 + 6, ex + eW, y0 + 26)
+      ..lineTo(ex + eW, y0 + th - 8)
+      ..quadraticBezierTo(ex + eW, y0 + th, ex + eW - 8, y0 + th)
+      ..lineTo(ex, y0 + th)
+      ..close();
+    canvas.drawPath(nose, Paint()..color = Colors.white);
+    canvas.save();
+    canvas.clipPath(nose);
+    canvas.drawRect(Rect.fromLTWH(ex, y0, eW, 5), Paint()..color = const Color(0xFF1A73E8));
+    canvas.drawRect(Rect.fromLTWH(ex, y0 + th * 0.62, eW, 9), Paint()..color = const Color(0xFFFBBC04));
+    canvas.restore();
+    final cab = Path()
+      ..moveTo(ex + 8, y0 + 11)
+      ..lineTo(ex + eW - 24, y0 + 11)
+      ..quadraticBezierTo(ex + eW - 12, y0 + 13, ex + eW - 8, y0 + 26)
+      ..lineTo(ex + 8, y0 + 26)
+      ..close();
+    canvas.drawPath(cab, Paint()..color = const Color(0xFF5F9BEF));
+    canvas.drawCircle(Offset(ex + eW - 5, y0 + 38), 3, Paint()..color = const Color(0xFFFFE082));
+    // coupling
+    canvas.drawRect(Rect.fromLTWH(x0 + cW - 1, y0 + th - 14, gap + 2, 4), Paint()..color = const Color(0xFF202124));
+
+    // wheels
+    final ang = t * 2 * math.pi * 20;
+    for (final wx in [x0 + 15, x0 + cW - 15, ex + 13, ex + eW - 18]) {
+      final c = Offset(wx, y0 + th - 1);
+      canvas.drawCircle(c, 8, Paint()..color = const Color(0xFF202124));
+      canvas.drawCircle(c, 4.6, Paint()..color = Colors.white);
+      final sp = Paint()
+        ..color = const Color(0xFF202124)
+        ..strokeWidth = 1.4;
+      for (var i = 0; i < 4; i++) {
+        final a = ang + i * math.pi / 2;
+        canvas.drawLine(c, c + Offset(math.cos(a), math.sin(a)) * 4.6, sp);
       }
     }
   }
