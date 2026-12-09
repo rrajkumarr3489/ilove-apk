@@ -8,7 +8,7 @@ import 'theme.dart';
 const double kScreenHeaderH = 148;
 
 /// One entry per kind of screen. To add a new screen: add a value here, a colour set in [_look] and a painter in [_art].
-enum HeaderKind { bus, train, rides, homeServices, news, jobs, inbox, report, services, favorites, settings, myReports, wallet }
+enum HeaderKind { bus, train, rides, homeServices, news, jobs, inbox, report, services, favorites, settings, myReports, wallet, assistant }
 
 class _Look {
   final Color top;
@@ -44,6 +44,8 @@ _Look _look(HeaderKind k) {
       return const _Look(Color(0xFFD5EEEB), Color(0xFFF0FAF9), Color(0xFF0B5F5A), Color(0xFF14706A));
     case HeaderKind.myReports:
       return const _Look(Color(0xFFE3DAF8), Color(0xFFF5F1FD), Color(0xFF3E2A8C), Color(0xFF4A3A98));
+    case HeaderKind.assistant:
+      return const _Look(Color(0xFFE8D9FB), Color(0xFFF7F0FE), Color(0xFF5B1FA6), Color(0xFF6A2DB5));
     case HeaderKind.wallet:
       return const _Look(Color(0xFFD3EBE6), Color(0xFFEAF6F3), Color(0xFF176355), Color(0xFF1F7A68));
   }
@@ -249,7 +251,104 @@ class _ArtPainter extends CustomPainter {
         _ground(canvas, size);
         _wallet(canvas, size, t);
         break;
+      case HeaderKind.assistant:
+        _ground(canvas, size);
+        _assistant(canvas, size, t);
+        break;
     }
+  }
+
+  // ---------------------------------------------------------------- AI assistant (robot, chat bubbles, stars)
+  void _assistant(Canvas canvas, Size s, double t) {
+    final w = s.width;
+    final h = s.height;
+    const two = 2 * math.pi;
+
+    // twinkling stars
+    void star(double x, double y, double r, int k, double ph) {
+      final a = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(two * k * t + ph));
+      final p = Paint()..color = Colors.white.withAlpha((235 * a).round());
+      final path = Path()
+        ..moveTo(x, y - r)
+        ..lineTo(x + r * 0.3, y - r * 0.3)
+        ..lineTo(x + r, y)
+        ..lineTo(x + r * 0.3, y + r * 0.3)
+        ..lineTo(x, y + r)
+        ..lineTo(x - r * 0.3, y + r * 0.3)
+        ..lineTo(x - r, y)
+        ..lineTo(x - r * 0.3, y - r * 0.3)
+        ..close();
+      canvas.drawPath(path, p);
+    }
+
+    star(w * 0.58, top + 66, 5, 8, 0);
+    star(w * 0.70, h - 40, 4, 6, 1.7);
+    star(w * 0.90, h - 34, 3.5, 12, 3.1);
+    star(w * 0.52, h - 46, 3, 9, 4.4);
+
+    // drifting chat bubbles (rise and fade)
+    void bubble(double x, double phase, double sc, Color c) {
+      final f = ((t * 6 + phase) % 1 + 1) % 1; // 6 cycles in 24 s
+      final y = h - 30 - f * (h - top - 90);
+      final a = f < 0.15 ? f / 0.15 : (f > 0.7 ? (1 - f) / 0.3 : 1.0);
+      final p = Paint()..color = c.withAlpha((170 * a).round());
+      canvas.drawRRect(_rr(x, y, 30 * sc, 18 * sc, 8 * sc), p);
+      canvas.drawPath(
+          Path()
+            ..moveTo(x + 6 * sc, y + 16 * sc)
+            ..lineTo(x + 4 * sc, y + 24 * sc)
+            ..lineTo(x + 14 * sc, y + 17 * sc)
+            ..close(),
+          p);
+      final d = Paint()..color = Colors.white.withAlpha((230 * a).round());
+      for (var i = 0; i < 3; i++) {
+        canvas.drawCircle(Offset(x + (9 + i * 6) * sc, y + 9 * sc), 1.6 * sc, d);
+      }
+    }
+
+    bubble(w * 0.60, 0.0, 0.9, const Color(0xFF9334E6));
+    bubble(w * 0.80, 0.45, 0.75, const Color(0xFFB57BEE));
+
+    // robot
+    final cx = w - 62;
+    final bob = math.sin(two * 6 * t) * 3;
+    final cy = h - 66 + bob;
+    // shadow on the ground
+    canvas.drawOval(Rect.fromCenter(center: Offset(cx, h - 16), width: 46 - bob * 2, height: 6), Paint()..color = Colors.black.withAlpha(22));
+    // the robot is drawn smaller so it stays clear of the buttons at the top right
+    canvas.save();
+    canvas.translate(cx, h - 22);
+    canvas.scale(0.78, 0.78);
+    canvas.translate(-cx, -(cy + 23));
+    // antenna
+    final glow = 0.5 + 0.5 * math.sin(two * 12 * t);
+    canvas.drawLine(Offset(cx, cy - 27), Offset(cx, cy - 38), Paint()..color = const Color(0xFF7B2FC9)..strokeWidth = 3..strokeCap = StrokeCap.round);
+    canvas.drawCircle(Offset(cx, cy - 40), 5 + glow * 1.2, Paint()..color = const Color(0xFFE040FB).withAlpha((120 + 135 * glow).round()));
+    // ears
+    final ear = Paint()..color = const Color(0xFF7B2FC9);
+    canvas.drawRRect(_rr(cx - 36, cy - 6, 8, 18, 4), ear);
+    canvas.drawRRect(_rr(cx + 28, cy - 6, 8, 18, 4), ear);
+    // head
+    canvas.drawRRect(_rr(cx - 29, cy - 27, 58, 50, 16), Paint()..color = const Color(0xFF9334E6));
+    canvas.drawRRect(_rr(cx - 29, cy - 27, 58, 50, 16), Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = Colors.white.withAlpha(150));
+    // face plate
+    canvas.drawRRect(_rr(cx - 23, cy - 20, 46, 33, 11), Paint()..color = const Color(0xFFF3E8FD));
+    // eyes (blink once every 2 seconds)
+    final ph = (t * 12) % 1;
+    final blink = ph > 0.93 ? (1 - (ph - 0.93) / 0.07 * 0.0) * 0.15 : 1.0;
+    final eyeH = 9 * blink;
+    final eye = Paint()..color = const Color(0xFF4A148C);
+    canvas.drawRRect(_rr(cx - 15, cy - 9 + (9 - eyeH) / 2, 9, eyeH, 4), eye);
+    canvas.drawRRect(_rr(cx + 6, cy - 9 + (9 - eyeH) / 2, 9, eyeH, 4), eye);
+    // smile
+    final smile = Path()
+      ..moveTo(cx - 8, cy + 4)
+      ..quadraticBezierTo(cx, cy + 10, cx + 8, cy + 4);
+    canvas.drawPath(smile, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.2..strokeCap = StrokeCap.round..color = const Color(0xFF4A148C));
+    // cheeks
+    canvas.drawCircle(Offset(cx - 18, cy + 5), 3, Paint()..color = const Color(0xFFE1BEE7));
+    canvas.drawCircle(Offset(cx + 18, cy + 5), 3, Paint()..color = const Color(0xFFE1BEE7));
+    canvas.restore();
   }
 
   void _ground(Canvas canvas, Size s) {

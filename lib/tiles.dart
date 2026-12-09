@@ -146,12 +146,12 @@ List<TileInfo> currentTiles() {
   final noRides = (repo.settings['Rides.Enabled'] ?? '1') == '0';
   final noTrain = (repo.settings['Trains.Enabled'] ?? '1') == '0';
   // Food & Hotels and Shops are "Coming soon" until the server switch (App.ShowFood / App.ShowShops = '1') turns them on.
-  // AI Assistant has no module yet, so it stays "Coming soon". Train Timings is live (switch: Trains.Enabled = '0' hides it again).
+  // AI Assistant is live (switch: Assistant.Enabled = '0' puts it back to "Coming soon"). Train Timings is live (switch: Trains.Enabled = '0' hides it again).
   return all.where((t) => !noRides || t.key != 'parcel').map((t) {
     bool live = t.live;
     if (t.key == 'food') live = showFood;
     if (t.key == 'shops') live = showShops;
-    if (t.key == 'ai') live = false;
+    if (t.key == 'ai') live = (repo.settings['Assistant.Enabled'] ?? '1') != '0';
     if (t.key == 'train') live = !noTrain;
     if (live == t.live) return t;
     return TileInfo(key: t.key, title: t.title, titleTa: t.titleTa, icon: t.icon, color: t.color, live: live, tagline: t.tagline, taglineTa: t.taglineTa);
@@ -179,7 +179,7 @@ List<TileInfo> _allTiles() {
       icon: rides ? base!.icon : _iconFor((r['iconName'] ?? '').toString()),
       // colours are fixed in the app (see kTile* in theme.dart): the server colour is not used
       color: base?.color ?? kTileBus,
-      live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food' || key == 'shops' || key == 'services' || key == 'parcel' || key == 'train',
+      live: (r['isLive'] == true && key == 'bus') || key == 'news' || key == 'classifieds' || key == 'report' || key == 'food' || key == 'shops' || key == 'services' || key == 'parcel' || key == 'train' || key == 'ai',
       tagline: rides ? base!.tagline : (r['taglineEn'] ?? '').toString(),
       taglineTa: rides ? base!.taglineTa : (r['taglineTa'] ?? '').toString(),
     ));

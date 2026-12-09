@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_state.dart';
+import 'assistant/assistant_screen.dart';
 import 'art.dart';
 import 'auth/auth_service.dart';
 import 'brand_logo.dart';
@@ -229,6 +230,8 @@ void openTile(BuildContext context, TileInfo t) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const RidesScreen()));
   } else if (t.key == 'train') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainScreen()));
+  } else if (t.key == 'ai') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const AssistantScreen()));
   } else if (t.live) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const BusHomeScreen()));
   } else {
