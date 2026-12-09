@@ -4,12 +4,9 @@ import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../bus/bus_api.dart';
 import '../theme.dart' hide ts;
-import '../theme.dart' as th show ts;
+import '../ui_unify.dart';
 import 'hs_common.dart';
 
-/// Same font rule as Bus Timings: 2 pt smaller in Tamil, and a little lighter weight.
-TextStyle _ts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) =>
-    th.ts(app.lang == 'ta' ? size - 2 : size, weight: weight == FontWeight.w800 ? FontWeight.w700 : weight, color: color, height: height);
 
 
 /// Step A (local technicians) and step B (time slot + quick issue) of one service. Returns true when a request was made.
@@ -120,19 +117,19 @@ class _HsSheetState extends State<_HsSheet> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: _ts(15.5, weight: FontWeight.w800)),
+                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: uts(15.5, weight: FontWeight.w800)),
                 const SizedBox(height: 3),
                 Row(children: [
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFE3EAF6), borderRadius: BorderRadius.circular(10)), child: Text(_price, style: _ts(10.5, weight: FontWeight.w800, color: kBrandDark))),
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFCFDBEF), borderRadius: BorderRadius.circular(10)), child: Text(_price, style: uts(10.5, weight: FontWeight.w800, color: kBrandDark))),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(hsT(cat, 'descEn', 'descTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11, color: kMuted))),
+                  Expanded(child: Text(hsT(cat, 'descEn', 'descTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(11, color: kMuted))),
                 ]),
               ]),
             ),
             GestureDetector(onTap: () => Navigator.pop(context, false), child: Container(width: 36, height: 36, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 18))),
           ]),
         ),
-        const Divider(height: 1, color: Color(0xFFE3EAF6)),
+        const Divider(height: 1, color: Color(0xFFCFDBEF)),
         Flexible(child: _tech == null ? _directory() : _slotStep()),
       ]),
     );
@@ -141,13 +138,13 @@ class _HsSheetState extends State<_HsSheet> {
   // ---------- step A: local technicians ----------
   Widget _directory() {
     if (_loading) return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
-    if (_err != null) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(_err!, textAlign: TextAlign.center, style: _ts(12.5, color: kRed))));
-    if (_techs.isEmpty) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(app.tr('No technicians yet for this service.', 'இந்த சேவைக்கு இன்னும் பணியாளர்கள் இல்லை.'), style: _ts(13, color: kMuted))));
+    if (_err != null) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(_err!, textAlign: TextAlign.center, style: uts(12.5, color: kRed))));
+    if (_techs.isEmpty) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(app.tr('No technicians yet for this service.', 'இந்த சேவைக்கு இன்னும் பணியாளர்கள் இல்லை.'), style: uts(13, color: kMuted))));
     return ListView(
       shrinkWrap: true,
       padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
       children: [
-        Text(app.tr('Tap Call to talk directly or Book to pick a time slot', 'நேரடியாக பேச Call அல்லது நேரம் தேர்வு செய்ய Book தட்டவும்'), style: _ts(11.5, weight: FontWeight.w600, color: kMuted)),
+        Text(app.tr('Tap Call to talk directly or Book to pick a time slot', 'நேரடியாக பேச Call அல்லது நேரம் தேர்வு செய்ய Book தட்டவும்'), style: uts(11.5, weight: FontWeight.w600, color: kMuted)),
         const SizedBox(height: 10),
         for (final t in _techs) Padding(padding: const EdgeInsets.only(bottom: 12), child: _techCard(t)),
       ],
@@ -160,7 +157,7 @@ class _HsSheetState extends State<_HsSheet> {
       width: 52,
       height: 52,
       child: Stack(clipBehavior: Clip.none, children: [
-        Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(gradient: LinearGradient(colors: cols), borderRadius: BorderRadius.circular(16)), child: Text(hs(t['initials']), style: _ts(14, weight: FontWeight.w800, color: Colors.white))),
+        Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(gradient: LinearGradient(colors: cols), borderRadius: BorderRadius.circular(16)), child: Text(hs(t['initials']), style: uts(14, weight: FontWeight.w800, color: Colors.white))),
         if (t['isVerified'] == true) Positioned(right: 0, bottom: 0, child: Container(width: 20, height: 20, decoration: BoxDecoration(color: const Color(0xFF10B981), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: const Icon(Icons.check_rounded, size: 11, color: Colors.white))),
       ]),
     );
@@ -169,7 +166,7 @@ class _HsSheetState extends State<_HsSheet> {
   Widget _techCard(Map<String, dynamic> t) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE3EAF6), width: 1.5), boxShadow: kSoftShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFCFDBEF), width: 1.5), boxShadow: kSoftShadow),
       child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _avatar(t),
@@ -177,19 +174,19 @@ class _HsSheetState extends State<_HsSheet> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text(hsT(t, 'nameEn', 'nameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(15, weight: FontWeight.w800))),
-                if (t['isVerified'] == true) Container(margin: const EdgeInsets.only(left: 6), padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFA7F3D0))), child: Text('✓ ${app.tr('Verified', 'அங்கீகரிக்கப்பட்டவர்')}', style: _ts(9, weight: FontWeight.w800, color: const Color(0xFF047857)))),
+                Expanded(child: Text(hsT(t, 'nameEn', 'nameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(15, weight: FontWeight.w800))),
+                if (t['isVerified'] == true) Container(margin: const EdgeInsets.only(left: 6), padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFA7F3D0))), child: Text('✓ ${app.tr('Verified', 'அங்கீகரிக்கப்பட்டவர்')}', style: uts(9, weight: FontWeight.w800, color: const Color(0xFF047857)))),
               ]),
               const SizedBox(height: 4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.location_on_rounded, size: 13, color: kBrand)),
                 const SizedBox(width: 4),
-                Expanded(child: Text(hsT(t, 'addressEn', 'addressTa'), style: _ts(11.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3))),
+                Expanded(child: Text(hsT(t, 'addressEn', 'addressTa'), style: uts(11.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3))),
               ]),
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE3EAF6))), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.work_rounded, size: 10, color: kBrandDark), const SizedBox(width: 4), Text(_exp(t), style: _ts(10, weight: FontWeight.w800, color: kBrandDark))])),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)), child: Text(_price, style: _ts(10, weight: FontWeight.w800, color: const Color(0xFF334155)))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFCFDBEF))), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.work_rounded, size: 10, color: kBrandDark), const SizedBox(width: 4), Text(_exp(t), style: uts(10, weight: FontWeight.w800, color: kBrandDark))])),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)), child: Text(_price, style: uts(10, weight: FontWeight.w800, color: const Color(0xFF334155)))),
               ]),
             ]),
           ),
@@ -213,7 +210,7 @@ class _HsSheetState extends State<_HsSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
           decoration: BoxDecoration(color: outline ? Colors.white : bg, borderRadius: BorderRadius.circular(16), border: outline ? Border.all(color: bg, width: 1.5) : null),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 15, color: outline ? bg : Colors.white), const SizedBox(width: 6), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12.5, weight: FontWeight.w800, color: outline ? bg : Colors.white)))]),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 15, color: outline ? bg : Colors.white), const SizedBox(width: 6), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(12.5, weight: FontWeight.w800, color: outline ? bg : Colors.white)))]),
         ),
       );
 
@@ -227,30 +224,30 @@ class _HsSheetState extends State<_HsSheet> {
       children: [
         GestureDetector(
           onTap: () => setState(() => _tech = null),
-          child: Row(children: [const Icon(Icons.arrow_back_rounded, size: 15, color: kBrand), const SizedBox(width: 6), Text(app.tr('Change Technician', 'பணியாளரை மாற்று'), style: _ts(12.5, weight: FontWeight.w800, color: kBrand))]),
+          child: Row(children: [const Icon(Icons.arrow_back_rounded, size: 15, color: kBrand), const SizedBox(width: 6), Text(app.tr('Change Technician', 'பணியாளரை மாற்று'), style: uts(12.5, weight: FontWeight.w800, color: kBrand))]),
         ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFFE3EAF6), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE3EAF6))),
+          decoration: BoxDecoration(color: const Color(0xFFCFDBEF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFCFDBEF))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _avatar(t),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${hsT(widget.cat, 'nameEn', 'nameTa')} • ${_exp(t)}', style: _ts(10.5, weight: FontWeight.w800, color: kBrandDark)),
+                Text('${hsT(widget.cat, 'nameEn', 'nameTa')} • ${_exp(t)}', style: uts(10.5, weight: FontWeight.w800, color: kBrandDark)),
                 const SizedBox(height: 3),
-                Text(hsT(t, 'nameEn', 'nameTa'), style: _ts(15, weight: FontWeight.w800)),
+                Text(hsT(t, 'nameEn', 'nameTa'), style: uts(15, weight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text(hsT(t, 'addressEn', 'addressTa'), style: _ts(11.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3)),
+                Text(hsT(t, 'addressEn', 'addressTa'), style: uts(11.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3)),
               ]),
             ),
           ]),
         ),
         const SizedBox(height: 8),
-        Row(children: [const Icon(Icons.info_outline_rounded, size: 13, color: Color(0xFF059669)), const SizedBox(width: 5), Expanded(child: Text(note, style: _ts(11, weight: FontWeight.w700, color: const Color(0xFF047857))))]),
+        Row(children: [const Icon(Icons.info_outline_rounded, size: 13, color: Color(0xFF059669)), const SizedBox(width: 5), Expanded(child: Text(note, style: uts(11, weight: FontWeight.w700, color: const Color(0xFF047857))))]),
         const SizedBox(height: 14),
-        Text(app.tr('Step 1 • Choose Preferred Time Slot', 'படி 1 • விருப்பமான நேரத்தைத் தேர்ந்தெடுக்கவும்'), style: _ts(12.5, weight: FontWeight.w800)),
+        Text(app.tr('Step 1 • Choose Preferred Time Slot', 'படி 1 • விருப்பமான நேரத்தைத் தேர்ந்தெடுக்கவும்'), style: uts(12.5, weight: FontWeight.w800)),
         const SizedBox(height: 8),
         Row(children: [
           for (final id in kHsSlotIds)
@@ -260,13 +257,13 @@ class _HsSheetState extends State<_HsSheet> {
                 child: Container(
                   margin: EdgeInsets.only(right: id == 'evening' ? 0 : 8),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                  decoration: BoxDecoration(color: _slot == id ? const Color(0xFFE3EAF6) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _slot == id ? kBrand : const Color(0xFFE3EAF6), width: 2)),
+                  decoration: BoxDecoration(color: _slot == id ? const Color(0xFFCFDBEF) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _slot == id ? kBrand : const Color(0xFFCFDBEF), width: 2)),
                   child: Column(children: [
                     Icon(hsSlotIcon(id), size: 18, color: _slot == id ? kBrand : const Color(0xFF94A3B8)),
                     const SizedBox(height: 4),
-                    Text(hsSlotName(id), style: _ts(12, weight: FontWeight.w800, color: _slot == id ? kBrandDark : kInk)),
+                    Text(hsSlotName(id), style: uts(12, weight: FontWeight.w800, color: _slot == id ? kBrandDark : kInk)),
                     const SizedBox(height: 2),
-                    Text(hsSlotTime(widget.settings, id), textAlign: TextAlign.center, style: _ts(9.5, weight: FontWeight.w700, color: _slot == id ? kBrandDark : kMuted)),
+                    Text(hsSlotTime(widget.settings, id), textAlign: TextAlign.center, style: uts(9.5, weight: FontWeight.w700, color: _slot == id ? kBrandDark : kMuted)),
                   ]),
                 ),
               ),
@@ -275,8 +272,8 @@ class _HsSheetState extends State<_HsSheet> {
         if (_issues.isNotEmpty) ...[
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: Text(app.tr('Step 2 • Quick Issue (Optional)', 'படி 2 • பிரச்சனை வகை (விருப்பம்)'), style: _ts(12.5, weight: FontWeight.w800))),
-            Text(app.tr('No typing needed', 'டைப் செய்ய தேவையில்லை'), style: _ts(10, weight: FontWeight.w600, color: kMuted)),
+            Expanded(child: Text(app.tr('Step 2 • Quick Issue (Optional)', 'படி 2 • பிரச்சனை வகை (விருப்பம்)'), style: uts(12.5, weight: FontWeight.w800))),
+            Text(app.tr('No typing needed', 'டைப் செய்ய தேவையில்லை'), style: uts(10, weight: FontWeight.w600, color: kMuted)),
           ]),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -285,8 +282,8 @@ class _HsSheetState extends State<_HsSheet> {
                 onTap: () => setState(() => _issue = _issue == (i['issueId'] as num).toInt() ? null : (i['issueId'] as num).toInt()),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: _issue == (i['issueId'] as num).toInt() ? kBrand : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _issue == (i['issueId'] as num).toInt() ? kBrand : const Color(0xFFE3EAF6))),
-                  child: Text(hsT(i, 'labelEn', 'labelTa'), style: _ts(11.5, weight: FontWeight.w800, color: _issue == (i['issueId'] as num).toInt() ? Colors.white : const Color(0xFF334155))),
+                  decoration: BoxDecoration(color: _issue == (i['issueId'] as num).toInt() ? kBrand : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _issue == (i['issueId'] as num).toInt() ? kBrand : const Color(0xFFCFDBEF))),
+                  child: Text(hsT(i, 'labelEn', 'labelTa'), style: uts(11.5, weight: FontWeight.w800, color: _issue == (i['issueId'] as num).toInt() ? Colors.white : const Color(0xFF334155))),
                 ),
               ),
           ]),

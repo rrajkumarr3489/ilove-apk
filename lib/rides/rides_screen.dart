@@ -6,7 +6,7 @@ import '../app_state.dart';
 import '../bus/bus_api.dart';
 import '../screen_header.dart';
 import '../theme.dart' hide ts;
-import '../theme.dart' as th show ts;
+import '../ui_unify.dart';
 import '../widgets.dart' show LangToggle;
 import 'rides_submit.dart';
 
@@ -41,9 +41,6 @@ String _initials(Map<String, dynamic> c) {
 
 const Color _kBg = Color(0xFFF5F8FE); // same soft page colour as Bus Timings
 
-/// Same font rule as Bus Timings: 2 pt smaller in Tamil, and a little lighter weight.
-TextStyle _ts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) =>
-    th.ts(app.lang == 'ta' ? size - 2 : size, weight: weight == FontWeight.w800 ? FontWeight.w700 : weight, color: color, height: height);
 
 class RidesScreen extends StatefulWidget {
   const RidesScreen({super.key});
@@ -185,7 +182,7 @@ class _RidesScreenState extends State<RidesScreen> {
   Widget _hdr() => ScreenHeader(
         kind: HeaderKind.rides,
         title: app.tr('Local Rides & Carriers', 'உள்ளூர் வாகனங்கள்'),
-        subtitle: app.tr('Autos • Load autos • Tri-cycles', 'ஆட்டோ • லோடு ஆட்டோ • முச்சக்கர வண்டி'),
+        subtitle: app.tr('Autos • Load • Tri-cycles', 'ஆட்டோ • லோடு • முச்சக்கரம்'),
         trailing: [
           Container(
             padding: const EdgeInsets.all(2),
@@ -201,7 +198,7 @@ class _RidesScreenState extends State<RidesScreen> {
       return ListView(padding: EdgeInsets.zero, children: [
         _hdr(),
         const SizedBox(height: 60),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 30), child: Text(_err!, textAlign: TextAlign.center, style: _ts(13, color: kRed))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 30), child: Text(_err!, textAlign: TextAlign.center, style: uts(13, color: kRed))),
         const SizedBox(height: 12),
         Center(child: TextButton(onPressed: _load, child: Text(app.tr('Try again', 'மீண்டும் முயற்சி')))),
       ]);
@@ -219,7 +216,7 @@ class _RidesScreenState extends State<RidesScreen> {
       const SizedBox(height: 10),
       _areaChips(pc),
       const SizedBox(height: 16),
-      Text(app.tr('Select Vehicle Type', 'வாகன வகையைத் தேர்ந்தெடுக்கவும்'), style: _ts(13.5, weight: FontWeight.w800)),
+      Text(app.tr('Select Vehicle Type', 'வாகன வகையைத் தேர்ந்தெடுக்கவும்'), style: uts(13.5, weight: FontWeight.w800)),
       const SizedBox(height: 8),
       Row(children: [
         _catCard(pc, 'auto', Icons.electric_rickshaw_rounded, app.tr('Auto', 'ஆட்டோ'), autoTotal),
@@ -279,16 +276,16 @@ class _RidesScreenState extends State<RidesScreen> {
       children.add(const SizedBox(height: 6));
       children.add(Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: kLine)),
+        decoration: uBox(),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline_rounded, size: 17, color: pc),
           const SizedBox(width: 8),
-          Expanded(child: Text(notice, style: _ts(11.5, color: kMuted, height: 1.4))),
+          Expanded(child: Text(notice, style: uts(11.5, color: kMuted, height: 1.4))),
         ]),
       ));
     }
     children.add(const SizedBox(height: 4));
-    children.add(Center(child: Text(app.tr('Tap Call to dial directly • Copy the number in 1 tap', 'நேரடியாக அழைக்க Call தட்டவும் • எண்ணை நகலெடுக்கலாம்'), textAlign: TextAlign.center, style: _ts(10.5, color: kMuted))));
+    children.add(Center(child: Text(app.tr('Tap Call to dial directly • Copy the number in 1 tap', 'நேரடியாக அழைக்க Call தட்டவும் • எண்ணை நகலெடுக்கலாம்'), textAlign: TextAlign.center, style: uts(10.5, color: kMuted))));
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -315,21 +312,21 @@ class _RidesScreenState extends State<RidesScreen> {
   // ---------- search ----------
   Widget _searchBox(Color pc) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(app.tr('Search by Area, Stand or Street', 'பகுதி, ஸ்டாண்ட் அல்லது தெரு பெயரால் தேடுக'), style: _ts(12, weight: FontWeight.w700, color: kMuted)),
+      Text(app.tr('Search by Area, Stand or Street', 'பகுதி, ஸ்டாண்ட் அல்லது தெரு பெயரால் தேடுக'), style: uts(12, weight: FontWeight.w700, color: kMuted)),
       const SizedBox(height: 6),
       Container(
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kLine)),
+        decoration: uBox(),
         child: TextField(
           controller: _search,
           onChanged: _setQuery,
           textInputAction: TextInputAction.search,
-          style: _ts(14, weight: FontWeight.w600),
+          style: uts(14, weight: FontWeight.w600),
           decoration: InputDecoration(
             border: InputBorder.none,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             hintText: app.tr('Type area e.g. Gandhi Nagar, Bus Stand, SBK...', 'எ.கா. காந்தி நகர், பஸ் ஸ்டாண்ட், SBK...'),
-            hintStyle: _ts(13, color: kMuted),
+            hintStyle: uts(13, color: kMuted),
             prefixIcon: Icon(Icons.search_rounded, color: pc),
             suffixIcon: _q.isEmpty
                 ? null
@@ -352,18 +349,11 @@ class _RidesScreenState extends State<RidesScreen> {
       final on = key.toLowerCase() == cur;
       return Padding(
         padding: const EdgeInsets.only(right: 8),
-        child: GestureDetector(
-          onTap: () {
-            _search.text = key;
-            _search.selection = TextSelection.collapsed(offset: key.length);
-            _setQuery(key);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            decoration: BoxDecoration(color: on ? pc : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? pc : kLine)),
-            child: Text(label, style: _ts(12, weight: FontWeight.w700, color: on ? Colors.white : kInk)),
-          ),
-        ),
+        child: uChip(label, on, () {
+          _search.text = key;
+          _search.selection = TextSelection.collapsed(offset: key.length);
+          _setQuery(key);
+        }),
       );
     }
 
@@ -387,17 +377,18 @@ class _RidesScreenState extends State<RidesScreen> {
           decoration: BoxDecoration(
             color: on ? pc : Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: on ? pc : kLine),
+            border: Border.all(color: on ? pc : kBox),
+            boxShadow: on ? [BoxShadow(color: pc.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))] : kBoxShadow,
           ),
           child: Column(children: [
             Icon(icon, size: 26, color: on ? Colors.white : pc),
             const SizedBox(height: 5),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: _ts(12, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: uts(12, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
             const SizedBox(height: 3),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
               decoration: BoxDecoration(color: on ? Colors.white.withAlpha(60) : _kBg, borderRadius: BorderRadius.circular(10)),
-              child: Text('$count', style: _ts(11, weight: FontWeight.w800, color: on ? Colors.white : pc)),
+              child: Text('$count', style: uts(11, weight: FontWeight.w800, color: on ? Colors.white : pc)),
             ),
           ]),
         ),
@@ -407,18 +398,7 @@ class _RidesScreenState extends State<RidesScreen> {
 
   Widget _subTabs(Color pc, int stands, int indiv, int all) {
     Widget tab(String id, String label, int n) {
-      final on = _sub == id;
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: GestureDetector(
-          onTap: () => setState(() => _sub = id),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            decoration: BoxDecoration(color: on ? pc.withAlpha(30) : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? pc : kLine)),
-            child: Text('$label ($n)', style: _ts(12, weight: FontWeight.w800, color: on ? pc : kMuted)),
-          ),
-        ),
-      );
+      return Padding(padding: const EdgeInsets.only(right: 8), child: uChip('$label ($n)', _sub == id, () => setState(() => _sub = id)));
     }
 
     return SingleChildScrollView(
@@ -435,9 +415,9 @@ class _RidesScreenState extends State<RidesScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: _ts(15, weight: FontWeight.w800)),
+        Text(title, style: uts(16, weight: FontWeight.w800)),
         const SizedBox(height: 2),
-        Text(sub, style: _ts(11.5, color: kMuted)),
+        Text(sub, style: uts(11.5, color: kMuted)),
       ]),
     );
   }
@@ -452,7 +432,7 @@ class _RidesScreenState extends State<RidesScreen> {
       height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(gradient: LinearGradient(colors: [pc, dark], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(14)),
-      child: Text(_initials(c), style: _ts(14, weight: FontWeight.w800, color: Colors.white)),
+      child: Text(_initials(c), style: uts(14, weight: FontWeight.w800, color: Colors.white)),
     );
   }
 
@@ -463,7 +443,7 @@ class _RidesScreenState extends State<RidesScreen> {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 13, color: color ?? kMuted)),
         const SizedBox(width: 5),
-        Expanded(child: Text(text, style: _ts(11.5, color: color ?? kMuted, height: 1.35))),
+        Expanded(child: Text(text, style: uts(11.5, color: color ?? kMuted, height: 1.35))),
       ]),
     );
   }
@@ -481,7 +461,7 @@ class _RidesScreenState extends State<RidesScreen> {
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.call_rounded, size: 16, color: Colors.white),
                 const SizedBox(width: 6),
-                Flexible(child: Text('${app.tr('Call', 'அழை')}  ${_fmtPhone(_s(c['phone']))}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12.5, weight: FontWeight.w800, color: Colors.white))),
+                Flexible(child: Text('${app.tr('Call', 'அழை')}  ${_fmtPhone(_s(c['phone']))}', maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(12.5, weight: FontWeight.w800, color: Colors.white))),
               ]),
             ),
           ),
@@ -495,7 +475,7 @@ class _RidesScreenState extends State<RidesScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.copy_rounded, size: 15, color: pc),
               const SizedBox(width: 5),
-              Text(app.tr('Copy', 'நகலெடு'), style: _ts(12, weight: FontWeight.w800, color: pc)),
+              Text(app.tr('Copy', 'நகலெடு'), style: uts(12, weight: FontWeight.w800, color: pc)),
             ]),
           ),
         ),
@@ -509,7 +489,7 @@ class _RidesScreenState extends State<RidesScreen> {
       margin: const EdgeInsets.only(top: 3),
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(color: pc.withAlpha(24), borderRadius: BorderRadius.circular(7)),
-      child: Text(no, style: _ts(10.5, weight: FontWeight.w800, color: pc)),
+      child: Text(no, style: uts(10.5, weight: FontWeight.w800, color: pc)),
     );
   }
 
@@ -524,7 +504,7 @@ class _RidesScreenState extends State<RidesScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_t(c, 'nameEn', 'nameTa'), style: _ts(14, weight: FontWeight.w800)),
+            Text(_t(c, 'nameEn', 'nameTa'), style: uts(14, weight: FontWeight.w800)),
             _vehicleBadge(pc, _s(c['vehicleNo'])),
           ]),
         ),
@@ -532,7 +512,7 @@ class _RidesScreenState extends State<RidesScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(8)),
-            child: Text(app.tr('No Stand • On-Call', 'ஸ்டாண்ட் இல்லை • அழைப்பு'), style: _ts(9.5, weight: FontWeight.w800, color: const Color(0xFFB45309))),
+            child: Text(app.tr('No Stand • On-Call', 'ஸ்டாண்ட் இல்லை • அழைப்பு'), style: uts(9.5, weight: FontWeight.w800, color: const Color(0xFFB45309))),
           ),
       ]),
       _line(Icons.place_rounded, address),
@@ -544,14 +524,14 @@ class _RidesScreenState extends State<RidesScreen> {
       return Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: _kBg, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: _kBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: kBox)),
         child: body,
       );
     }
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: kLine)),
+      decoration: uBox(),
       child: body,
     );
   }
@@ -563,10 +543,10 @@ class _RidesScreenState extends State<RidesScreen> {
     final landmark = _t(st, 'landmarkEn', 'landmarkTa');
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: open ? pc : kLine)),
+      decoration: uBox(sel: open),
       child: Column(children: [
         InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => setState(() {
             if (_open.contains(id)) {
               _open.remove(id);
@@ -586,14 +566,14 @@ class _RidesScreenState extends State<RidesScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_t(st, 'nameEn', 'nameTa'), style: _ts(14, weight: FontWeight.w800)),
+                  Text(_t(st, 'nameEn', 'nameTa'), style: uts(14, weight: FontWeight.w800)),
                   _line(Icons.place_rounded, _t(st, 'areaEn', 'areaTa')),
                   _line(Icons.flag_rounded, landmark, color: pc),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(color: _kBg, borderRadius: BorderRadius.circular(8)),
-                    child: Text('${drivers.length} ${app.tr('Drivers', 'ஓட்டுநர்கள்')}', style: _ts(10.5, weight: FontWeight.w800, color: pc)),
+                    child: Text('${drivers.length} ${app.tr('Drivers', 'ஓட்டுநர்கள்')}', style: uts(10.5, weight: FontWeight.w800, color: pc)),
                   ),
                 ]),
               ),
@@ -614,13 +594,13 @@ class _RidesScreenState extends State<RidesScreen> {
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: kLine)),
+      decoration: uBox(),
       child: Column(children: [
         Icon(Icons.search_off_rounded, size: 40, color: pc),
         const SizedBox(height: 8),
-        Text(app.tr('No matching rides or contacts found', 'பொருத்தமான வாகனத் தொடர்புகள் இல்லை'), textAlign: TextAlign.center, style: _ts(14, weight: FontWeight.w800)),
+        Text(app.tr('No matching rides or contacts found', 'பொருத்தமான வாகனத் தொடர்புகள் இல்லை'), textAlign: TextAlign.center, style: uts(14, weight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text(app.tr('Try another area name like Gandhi Nagar, Bus Stand, SBK, or Palayampatti.', 'காந்தி நகர், பஸ் ஸ்டாண்ட், SBK அல்லது பாளையம்பட்டி போன்ற பகுதியை முயற்சிக்கவும்.'), textAlign: TextAlign.center, style: _ts(11.5, color: kMuted, height: 1.4)),
+        Text(app.tr('Try another area name like Gandhi Nagar, Bus Stand, SBK, or Palayampatti.', 'காந்தி நகர், பஸ் ஸ்டாண்ட், SBK அல்லது பாளையம்பட்டி போன்ற பகுதியை முயற்சிக்கவும்.'), textAlign: TextAlign.center, style: uts(11.5, color: kMuted, height: 1.4)),
         if (_q.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
           TextButton(
@@ -669,8 +649,8 @@ class _BlinkAddBarState extends State<_BlinkAddBar> with SingleTickerProviderSta
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: pc.withAlpha(90 + (140 * t).round()), width: 1.5),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: pc.withAlpha(130 + (110 * t).round()), width: 1.5),
             boxShadow: [BoxShadow(color: pc.withAlpha((30 + 70 * t).round()), blurRadius: 6 + 10 * t, spreadRadius: 0.5 + 1.5 * t)],
           ),
           child: Row(children: [
@@ -683,11 +663,11 @@ class _BlinkAddBarState extends State<_BlinkAddBar> with SingleTickerProviderSta
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(app.tr('Driver / carrier? Add your number', 'ஓட்டுநரா? உங்கள் எண்ணைச் சேர்க்கவும்'), style: _ts(12.5, weight: FontWeight.w800)),
+                Text(app.tr('Driver / carrier? Add your number', 'ஓட்டுநரா? உங்கள் எண்ணைச் சேர்க்கவும்'), style: uts(12.5, weight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 GestureDetector(
                   onTap: widget.onMine,
-                  child: Text(app.tr('My numbers', 'என் எண்கள்'), style: _ts(11.5, weight: FontWeight.w800, color: pc)),
+                  child: Text(app.tr('My numbers', 'என் எண்கள்'), style: uts(11.5, weight: FontWeight.w800, color: pc)),
                 ),
               ]),
             ),
@@ -702,7 +682,7 @@ class _BlinkAddBarState extends State<_BlinkAddBar> with SingleTickerProviderSta
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.add_rounded, size: 16, color: Colors.white),
                     const SizedBox(width: 3),
-                    Text(app.tr('Add', 'சேர்'), style: _ts(12.5, weight: FontWeight.w800, color: Colors.white)),
+                    Text(app.tr('Add', 'சேர்'), style: uts(12.5, weight: FontWeight.w800, color: Colors.white)),
                   ]),
                 ),
               ),

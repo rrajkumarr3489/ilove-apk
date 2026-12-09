@@ -127,8 +127,8 @@ class _ScreenHeaderState extends State<ScreenHeader> with SingleTickerProviderSt
     final h = top + kScreenHeaderH;
     final look = _look(widget.kind);
     final w = MediaQuery.of(context).size.width;
-    final isRoad = widget.kind == HeaderKind.bus || widget.kind == HeaderKind.train || widget.kind == HeaderKind.rides;
-    final textW = isRoad ? w * 0.56 : w * 0.54;
+    final isRoad = widget.kind == HeaderKind.bus || widget.kind == HeaderKind.train || widget.kind == HeaderKind.rides || widget.kind == HeaderKind.homeServices;
+    final textW = widget.kind == HeaderKind.homeServices ? w * 0.5 : (isRoad ? w * 0.56 : w * 0.54);
     final bottom = isRoad ? 32.0 : 16.0;
     // back button occupies the top 56px; the text block lives strictly below it
     final avail = kScreenHeaderH - 58 - bottom;
@@ -210,7 +210,6 @@ class _ArtPainter extends CustomPainter {
         _rides(canvas, size, t);
         break;
       case HeaderKind.homeServices:
-        _ground(canvas, size);
         _homeServices(canvas, size, t);
         break;
       case HeaderKind.news:
@@ -386,50 +385,47 @@ class _ArtPainter extends CustomPainter {
     }
 
     // auto-rickshaw, facing right
-    const aw = 96.0;
-    const ah = 54.0;
-    final ax = w - aw - 18;
+    const aw = 92.0;
+    const ah = 50.0;
+    final ax = w - aw - 16;
     final bob = math.sin(t * 2 * math.pi * 24) * 0.9;
-    final ay = base + 10 - ah + bob;
-    canvas.drawOval(Rect.fromLTWH(ax + 4, base + 7, aw - 8, 8), Paint()..color = Colors.black.withAlpha(46));
-    // roof (dark green canopy)
-    canvas.drawRRect(_rr(ax + 2, ay, aw - 20, 11, 6), Paint()..color = const Color(0xFF1B5E20));
-    // posts + passenger area (see-through)
-    canvas.drawRRect(_rr(ax + 6, ay + 11, aw - 30, 22, 3), Paint()..color = const Color(0xFFCFE6FF));
-    canvas.drawRect(Rect.fromLTWH(ax + 6, ay + 11, 3, 22), Paint()..color = const Color(0xFF1B5E20));
-    canvas.drawRect(Rect.fromLTWH(ax + aw - 27, ay + 11, 3, 22), Paint()..color = const Color(0xFF1B5E20));
-    // body (yellow)
-    final bodyP = Path()
-      ..moveTo(ax, ay + 33)
-      ..lineTo(ax + aw - 24, ay + 33)
-      ..lineTo(ax + aw - 10, ay + 22)
-      ..lineTo(ax + aw - 2, ay + 38)
-      ..lineTo(ax + aw - 4, ay + ah - 12)
-      ..lineTo(ax, ay + ah - 12)
+    final ay = base + 8 - ah + bob;
+    canvas.drawOval(Rect.fromLTWH(ax + 2, base + 5, aw - 4, 8), Paint()..color = Colors.black.withAlpha(46));
+    const green = Color(0xFF1B5E20);
+    const yellow = Color(0xFFFBBC04);
+    // roof
+    canvas.drawRRect(_rr(ax, ay, 64, 9, 4.5), Paint()..color = green);
+    // cabin: yellow lower body with a window band above it
+    canvas.drawRRect(_rr(ax + 3, ay + 9, 58, 14, 2), Paint()..color = const Color(0xFFCFE6FF));
+    canvas.drawRect(Rect.fromLTWH(ax + 3, ay + 9, 3, 14), Paint()..color = green);
+    canvas.drawRect(Rect.fromLTWH(ax + 58, ay + 9, 3, 14), Paint()..color = green);
+    canvas.drawRRect(_rr(ax, ay + 23, 66, 20, 4), Paint()..color = yellow);
+    canvas.drawRect(Rect.fromLTWH(ax, ay + 32, 66, 3), Paint()..color = green);
+    // front: windscreen slope + nose
+    final nose = Path()
+      ..moveTo(ax + 64, ay + 2)
+      ..lineTo(ax + 74, ay + 23)
+      ..lineTo(ax + aw - 2, ay + 30)
+      ..quadraticBezierTo(ax + aw + 1, ay + 34, ax + aw - 1, ay + 42)
+      ..lineTo(ax + 60, ay + 43)
+      ..lineTo(ax + 60, ay + 23)
       ..close();
-    canvas.drawPath(bodyP, Paint()..color = const Color(0xFFFBBC04));
-    canvas.drawRect(Rect.fromLTWH(ax, ay + 40, aw - 4, 3), Paint()..color = const Color(0xFF1B5E20));
-    // windshield + handle
+    canvas.drawPath(nose, Paint()..color = yellow);
     final wsh = Path()
-      ..moveTo(ax + aw - 24, ay + 11)
-      ..lineTo(ax + aw - 12, ay + 22)
-      ..lineTo(ax + aw - 24, ay + 33)
+      ..moveTo(ax + 62, ay + 9)
+      ..lineTo(ax + 64, ay + 4)
+      ..lineTo(ax + 72, ay + 22)
+      ..lineTo(ax + 62, ay + 22)
       ..close();
     canvas.drawPath(wsh, Paint()..color = const Color(0xFF8DB8F4));
-    canvas.drawCircle(Offset(ax + aw - 3, ay + 36), 3, Paint()..color = const Color(0xFFFFE082));
-    // wheels: two at back, one at front
+    canvas.drawCircle(Offset(ax + aw - 4, ay + 34), 2.6, Paint()..color = const Color(0xFFFFF3B0));
+    // wheels: two at the back, one at the front (plain tyres with a turning hub mark)
     final ang = t * 2 * math.pi * 20;
-    for (final wx in [ax + 16, ax + 38, ax + aw - 12]) {
-      final c = Offset(wx, ay + ah - 3);
-      canvas.drawCircle(c, 9, Paint()..color = const Color(0xFF202124));
-      canvas.drawCircle(c, 5, Paint()..color = Colors.white);
-      final sp = Paint()
-        ..color = const Color(0xFF202124)
-        ..strokeWidth = 1.5;
-      for (var i = 0; i < 4; i++) {
-        final a = ang + i * math.pi / 2;
-        canvas.drawLine(c, c + Offset(math.cos(a), math.sin(a)) * 5, sp);
-      }
+    for (final wx in [ax + 14, ax + 36, ax + aw - 16]) {
+      final c = Offset(wx, ay + ah - 5);
+      canvas.drawCircle(c, 8.5, Paint()..color = const Color(0xFF202124));
+      canvas.drawCircle(c, 4.2, Paint()..color = const Color(0xFFDDE3EC));
+      canvas.drawCircle(c + Offset(math.cos(ang), math.sin(ang)) * 2.4, 1.1, Paint()..color = const Color(0xFF202124));
     }
   }
 
@@ -437,7 +433,8 @@ class _ArtPainter extends CustomPainter {
   void _homeServices(Canvas canvas, Size s, double t) {
     final w = s.width;
     final h = s.height;
-    final base = h - 24;
+    const groundH = 26.0;
+    final base = h - groundH;
 
     void cloud(double x0, double y, double sc) {
       final span = w + 120;
@@ -449,50 +446,52 @@ class _ArtPainter extends CustomPainter {
       canvas.drawCircle(Offset(x + 36 * sc, y + 9 * sc), 7 * sc, p);
     }
 
-    cloud(w * 0.12, top + 62, 0.9);
-    cloud(w * 0.6, top + 34, 0.7);
+    cloud(w * 0.15, top + 58, 0.9);
+    cloud(w * 0.62, top + 30, 0.7);
 
-    // house
-    const hw = 104.0;
-    const hh = 52.0;
-    final hx = w - hw - 24;
-    final hy = base - hh;
-    canvas.drawRRect(_rr(hx, hy, hw, hh, 4), Paint()..color = Colors.white);
+    // far houses (slow), like the far city of the bus screen
+    const far = [24.0, 36.0, 28.0, 44.0, 30.0];
+    final farP = Paint()..color = const Color(0xFFC3D7F5);
+    final off1 = -(t * 260) % 130;
+    for (var x = off1 - 130; x < w + 130; x += 130) {
+      for (var i = 0; i < far.length; i++) {
+        canvas.drawRect(Rect.fromLTWH(x + i * 26.0, base - far[i], 22, far[i]), farP);
+      }
+    }
+
+    // pavement strip
+    canvas.drawRect(Rect.fromLTWH(0, base, w, groundH), Paint()..color = const Color(0xFFB9C9E3));
+    canvas.drawRect(Rect.fromLTWH(0, base, w, 3), Paint()..color = const Color(0xFFA8D5A2));
+
+    // house (right side, under the language button)
+    const hw = 92.0;
+    const hh = 38.0;
+    final hx = w - hw - 14;
+    final hy = base - hh + 2;
+    canvas.drawRRect(_rr(hx, hy, hw, hh, 3), Paint()..color = Colors.white);
     final roof = Path()
-      ..moveTo(hx - 10, hy + 2)
-      ..lineTo(hx + hw / 2, hy - 30)
-      ..lineTo(hx + hw + 10, hy + 2)
+      ..moveTo(hx - 8, hy + 2)
+      ..lineTo(hx + hw / 2, hy - 22)
+      ..lineTo(hx + hw + 8, hy + 2)
       ..close();
     canvas.drawPath(roof, Paint()..color = const Color(0xFF1A73E8));
-    canvas.drawRRect(_rr(hx + hw / 2 - 11, hy + 18, 22, hh - 18, 3), Paint()..color = const Color(0xFFFBBC04));
-    canvas.drawRRect(_rr(hx + 12, hy + 14, 22, 20, 3), Paint()..color = const Color(0xFF8DB8F4));
-    canvas.drawRRect(_rr(hx + hw - 34, hy + 14, 22, 20, 3), Paint()..color = const Color(0xFF8DB8F4));
-    canvas.drawCircle(Offset(hx + hw / 2, hy - 10), 6, Paint()..color = Colors.white);
+    canvas.drawRRect(_rr(hx + hw / 2 - 9, hy + 14, 18, hh - 14, 3), Paint()..color = const Color(0xFFFBBC04));
+    canvas.drawRRect(_rr(hx + 10, hy + 11, 18, 16, 3), Paint()..color = const Color(0xFF8DB8F4));
+    canvas.drawRRect(_rr(hx + hw - 28, hy + 11, 18, 16, 3), Paint()..color = const Color(0xFF8DB8F4));
 
-    // gear (turning) to the left of the house
-    final gc = Offset(hx - 30, base - 30);
+    // turning gear on the pavement, left of the house (stays right of the text block)
+    final gc = Offset(hx - 17, base - 14);
     final ga = t * 2 * math.pi * 12;
     final gp = Paint()..color = const Color(0xFF5C6B84);
     for (var i = 0; i < 8; i++) {
-      final a = ga + i * math.pi / 4;
       canvas.save();
       canvas.translate(gc.dx, gc.dy);
-      canvas.rotate(a);
-      canvas.drawRRect(_rr(-3.5, -19, 7, 9, 2), gp);
+      canvas.rotate(ga + i * math.pi / 4);
+      canvas.drawRRect(_rr(-3, -15, 6, 7, 1.5), gp);
       canvas.restore();
     }
-    canvas.drawCircle(gc, 14, gp);
-    canvas.drawCircle(gc, 6, Paint()..color = const Color(0xFFEBF3FF));
-
-    // wrench swinging above the gear
-    canvas.save();
-    canvas.translate(hx - 62, base - 8);
-    canvas.rotate(math.sin(t * 2 * math.pi * 24) * 0.35 - 0.6);
-    final wp = Paint()..color = const Color(0xFFFBBC04);
-    canvas.drawRRect(_rr(-3, -34, 6, 34, 3), wp);
-    canvas.drawCircle(const Offset(0, -36), 7, wp);
-    canvas.drawRect(const Rect.fromLTWH(-2.5, -46, 5, 8), Paint()..color = const Color(0xFFD2E2FB));
-    canvas.restore();
+    canvas.drawCircle(gc, 10.5, gp);
+    canvas.drawCircle(gc, 4.5, Paint()..color = const Color(0xFFEBF3FF));
   }
 
   // ---------------------------------------------------------------- train + track (full width, moving)

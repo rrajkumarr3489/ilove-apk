@@ -4,11 +4,7 @@ import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../bus/bus_api.dart';
 import '../theme.dart' hide ts;
-import '../theme.dart' as th show ts;
-
-/// Same font rule as Bus Timings: 2 pt smaller in Tamil, and a little lighter weight.
-TextStyle _ts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) =>
-    th.ts(app.lang == 'ta' ? size - 2 : size, weight: weight == FontWeight.w800 ? FontWeight.w700 : weight, color: color, height: height);
+import '../ui_unify.dart';
 
 /// Local Rides: any registered user can add a driver / carrier number. It is saved as "waiting" and shows to everybody after an admin approves it.
 
@@ -151,11 +147,11 @@ class _AddRideScreenState extends State<AddRideScreen> {
           child: Container(
             margin: const EdgeInsets.only(right: 8),
             padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(color: on ? pc : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? pc : kLine)),
+            decoration: BoxDecoration(color: on ? pc : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? pc : kBox)),
             child: Column(children: [
               Icon(icon, color: on ? Colors.white : pc),
               const SizedBox(height: 4),
-              Text(label, textAlign: TextAlign.center, style: _ts(11.5, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
+              Text(label, textAlign: TextAlign.center, style: uts(11.5, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
             ]),
           ),
         ),
@@ -165,7 +161,8 @@ class _AddRideScreenState extends State<AddRideScreen> {
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: Text(_id == null ? app.tr('Add your number', 'உங்கள் எண்ணைச் சேர்க்க') : app.tr('Change your number', 'எண்ணை மாற்ற'), style: _ts(16, weight: FontWeight.w800))),
+        backgroundColor: const Color(0xFFF5F8FE),
+        appBar: AppBar(title: Text(_id == null ? app.tr('Add your number', 'உங்கள் எண்ணைச் சேர்க்க') : app.tr('Change your number', 'எண்ணை மாற்ற'), style: uts(16, weight: FontWeight.w800))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Container(
             padding: const EdgeInsets.all(12),
@@ -174,10 +171,10 @@ class _AddRideScreenState extends State<AddRideScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.verified_user_outlined, size: 18, color: pc),
               const SizedBox(width: 8),
-              Expanded(child: Text(app.tr('Your number is checked by our team and shows to everybody after approval.', 'உங்கள் எண் எங்கள் குழுவால் சரிபார்க்கப்பட்டு, அனுமதிக்குப் பிறகு அனைவருக்கும் தெரியும்.'), style: _ts(12, color: kInk, height: 1.4))),
+              Expanded(child: Text(app.tr('Your number is checked by our team and shows to everybody after approval.', 'உங்கள் எண் எங்கள் குழுவால் சரிபார்க்கப்பட்டு, அனுமதிக்குப் பிறகு அனைவருக்கும் தெரியும்.'), style: uts(12, color: kInk, height: 1.4))),
             ]),
           ),
-          Text(app.tr('Vehicle type', 'வாகன வகை'), style: _ts(12.5, weight: FontWeight.w800, color: kMuted)),
+          Text(app.tr('Vehicle type', 'வாகன வகை'), style: uts(12.5, weight: FontWeight.w800, color: kMuted)),
           const SizedBox(height: 6),
           Row(children: [
             catChip('auto', Icons.electric_rickshaw_rounded, app.tr('Auto', 'ஆட்டோ')),
@@ -215,7 +212,7 @@ class _AddRideScreenState extends State<AddRideScreen> {
               style: ElevatedButton.styleFrom(backgroundColor: pc, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
               child: _saving
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(app.tr('Send for approval', 'அனுமதிக்கு அனுப்பு'), style: _ts(14.5, weight: FontWeight.w800, color: Colors.white)),
+                  : Text(app.tr('Send for approval', 'அனுமதிக்கு அனுப்பு'), style: uts(14.5, weight: FontWeight.w800, color: Colors.white)),
             ),
           ),
           const SizedBox(height: 20),
@@ -296,15 +293,16 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: Text(app.tr('My numbers', 'என் எண்கள்'), style: _ts(16, weight: FontWeight.w800))),
+        backgroundColor: const Color(0xFFF5F8FE),
+        appBar: AppBar(title: Text(app.tr('My numbers', 'என் எண்கள்'), style: uts(16, weight: FontWeight.w800))),
         body: RefreshIndicator(
           onRefresh: _load,
           child: _loading
               ? ListView(children: const [SizedBox(height: 200), Center(child: CircularProgressIndicator())])
               : (_err != null && _rows.isEmpty)
-                  ? ListView(padding: const EdgeInsets.all(30), children: [const SizedBox(height: 100), Text(_err!, textAlign: TextAlign.center, style: _ts(13, color: kRed))])
+                  ? ListView(padding: const EdgeInsets.all(30), children: [const SizedBox(height: 100), Text(_err!, textAlign: TextAlign.center, style: uts(13, color: kRed))])
                   : _rows.isEmpty
-                      ? ListView(padding: const EdgeInsets.all(30), children: [const SizedBox(height: 100), Text(app.tr('You have not added any number yet.', 'நீங்கள் இன்னும் எண் எதுவும் சேர்க்கவில்லை.'), textAlign: TextAlign.center, style: _ts(13, color: kMuted))])
+                      ? ListView(padding: const EdgeInsets.all(30), children: [const SizedBox(height: 100), Text(app.tr('You have not added any number yet.', 'நீங்கள் இன்னும் எண் எதுவும் சேர்க்கவில்லை.'), textAlign: TextAlign.center, style: uts(13, color: kMuted))])
                       : ListView(padding: const EdgeInsets.all(16), children: [for (final r in _rows) _card(r)]),
         ),
       ),
@@ -320,19 +318,19 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kLine)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kBox), boxShadow: kBoxShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(_s(r['nameEn']), style: _ts(14, weight: FontWeight.w800))),
+          Expanded(child: Text(_s(r['nameEn']), style: uts(14, weight: FontWeight.w800))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: c.withAlpha(26), borderRadius: BorderRadius.circular(8)),
-            child: Text(label, style: _ts(10.5, weight: FontWeight.w800, color: c)),
+            child: Text(label, style: uts(10.5, weight: FontWeight.w800, color: c)),
           ),
         ]),
         const SizedBox(height: 4),
-        Text('$cat • ${_s(r['phone'])}${_s(r['vehicleNo']).isEmpty ? '' : ' • ${_s(r['vehicleNo'])}'}', style: _ts(12, color: kMuted)),
-        if (st == 'Rejected' && note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${app.tr('Reason', 'காரணம்')}: $note', style: _ts(11.5, color: kRed))),
+        Text('$cat • ${_s(r['phone'])}${_s(r['vehicleNo']).isEmpty ? '' : ' • ${_s(r['vehicleNo'])}'}', style: uts(12, color: kMuted)),
+        if (st == 'Rejected' && note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${app.tr('Reason', 'காரணம்')}: $note', style: uts(11.5, color: kRed))),
         const SizedBox(height: 8),
         Row(children: [
           TextButton.icon(onPressed: () => _edit(r), icon: const Icon(Icons.edit_rounded, size: 16), label: Text(app.tr('Change', 'மாற்று'))),
