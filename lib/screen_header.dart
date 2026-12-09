@@ -23,9 +23,9 @@ _Look _look(HeaderKind k) {
     case HeaderKind.bus:
       return const _Look(Color(0xFFD2E2FB), Color(0xFFEBF3FF), Color(0xFF173F94), Color(0xFF28509F));
     case HeaderKind.train:
-      return const _Look(Color(0xFFCDEEF3), Color(0xFFE8F8FA), Color(0xFF006064), Color(0xFF00747A));
+      return const _Look(Color(0xFFDADEF5), Color(0xFFEFF1FC), Color(0xFF303F9F), Color(0xFF3949AB));
     case HeaderKind.rides:
-      return const _Look(Color(0xFFD3EDDA), Color(0xFFEFF9F1), Color(0xFF166A2E), Color(0xFF1D5B2E));
+      return const _Look(Color(0xFFCDEEF3), Color(0xFFE8F8FA), Color(0xFF006064), Color(0xFF00747A));
     case HeaderKind.homeServices:
       return const _Look(Color(0xFFFDDFC0), Color(0xFFFFF2E3), Color(0xFF8A3B00), Color(0xFF9A4A0C));
     case HeaderKind.news:
@@ -363,7 +363,7 @@ class _ArtPainter extends CustomPainter {
     cloud(w * 0.15, top + 58, 0.9);
     cloud(w * 0.62, top + 30, 0.7);
     const far = [28.0, 44.0, 34.0, 56.0, 38.0];
-    final farP = Paint()..color = const Color(0xFFBFE3C9);
+    final farP = Paint()..color = const Color(0xFFB8E4EB);
     final off1 = -(t * 260) % 130;
     for (var x = off1 - 130; x < w + 130; x += 130) {
       for (var i = 0; i < far.length; i++) {
@@ -517,7 +517,7 @@ class _ArtPainter extends CustomPainter {
 
     // far city (slow)
     const far = [28.0, 44.0, 34.0, 56.0, 38.0];
-    final farP = Paint()..color = const Color(0xFFB8E4EB);
+    final farP = Paint()..color = const Color(0xFFD3D8F1);
     final off1 = -(t * 260) % 130;
     for (var x = off1 - 130; x < w + 130; x += 130) {
       for (var i = 0; i < far.length; i++) {
@@ -561,7 +561,7 @@ class _ArtPainter extends CustomPainter {
     canvas.drawRRect(coach, Paint()..color = Colors.white);
     canvas.save();
     canvas.clipRRect(coach);
-    canvas.drawRect(Rect.fromLTWH(x0, y0, cW, 5), Paint()..color = const Color(0xFF00ACC1));
+    canvas.drawRect(Rect.fromLTWH(x0, y0, cW, 5), Paint()..color = const Color(0xFF7986CB));
     canvas.drawRect(Rect.fromLTWH(x0, y0 + th * 0.62, cW, 9), Paint()..color = const Color(0xFFFBBC04));
     canvas.restore();
     final glass = Paint()..color = const Color(0xFF8DB8F4);
@@ -582,7 +582,7 @@ class _ArtPainter extends CustomPainter {
     canvas.drawPath(nose, Paint()..color = Colors.white);
     canvas.save();
     canvas.clipPath(nose);
-    canvas.drawRect(Rect.fromLTWH(ex, y0, eW, 5), Paint()..color = const Color(0xFF00ACC1));
+    canvas.drawRect(Rect.fromLTWH(ex, y0, eW, 5), Paint()..color = const Color(0xFF7986CB));
     canvas.drawRect(Rect.fromLTWH(ex, y0 + th * 0.62, eW, 9), Paint()..color = const Color(0xFFFBBC04));
     canvas.restore();
     final cab = Path()

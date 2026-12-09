@@ -168,7 +168,7 @@ class _RidesScreenState extends State<RidesScreen> {
   // ---------- build ----------
   @override
   Widget build(BuildContext context) {
-    final pc = kTileParcel; // green, same as the Local Rides icon on the home screen
+    final pc = kTileParcel; // cyan, same as the Local Rides icon on the home screen
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) => Scaffold(
