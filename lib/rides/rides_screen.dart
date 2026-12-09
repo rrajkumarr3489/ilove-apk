@@ -168,7 +168,7 @@ class _RidesScreenState extends State<RidesScreen> {
   // ---------- build ----------
   @override
   Widget build(BuildContext context) {
-    final pc = Theme.of(context).colorScheme.primary;
+    final pc = kTileParcel; // green, same as the Local Rides icon on the home screen
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) => Scaffold(
@@ -353,7 +353,7 @@ class _RidesScreenState extends State<RidesScreen> {
           _search.text = key;
           _search.selection = TextSelection.collapsed(offset: key.length);
           _setQuery(key);
-        }),
+        }, accent: pc),
       );
     }
 
@@ -398,7 +398,7 @@ class _RidesScreenState extends State<RidesScreen> {
 
   Widget _subTabs(Color pc, int stands, int indiv, int all) {
     Widget tab(String id, String label, int n) {
-      return Padding(padding: const EdgeInsets.only(right: 8), child: uChip('$label ($n)', _sub == id, () => setState(() => _sub = id)));
+      return Padding(padding: const EdgeInsets.only(right: 8), child: uChip('$label ($n)', _sub == id, () => setState(() => _sub = id), accent: pc));
     }
 
     return SingleChildScrollView(
@@ -543,7 +543,7 @@ class _RidesScreenState extends State<RidesScreen> {
     final landmark = _t(st, 'landmarkEn', 'landmarkTa');
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: uBox(sel: open),
+      decoration: uBox(sel: open, accent: pc),
       child: Column(children: [
         InkWell(
           borderRadius: BorderRadius.circular(16),

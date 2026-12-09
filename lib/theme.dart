@@ -41,13 +41,13 @@ const Color kGround = Color(0xFF0D3B7A);
 
 // Home service icon colours (Google blue / green / yellow / red / purple)
 const Color kTileBus = Color(0xFF1A73E8);
-const Color kTileNews = Color(0xFF188038);
-const Color kTileTrain = Color(0xFF1A73E8);
+const Color kTileNews = Color(0xFFF9AB00);
+const Color kTileTrain = Color(0xFF00ACC1);
 const Color kTileServices = Color(0xFFE37400);
 const Color kTileParcel = Color(0xFF188038);
-const Color kTileShops = Color(0xFFD93025);
-const Color kTileFood = Color(0xFFE37400);
-const Color kTileJobs = Color(0xFF1A73E8);
+const Color kTileShops = Color(0xFFD81B60);
+const Color kTileFood = Color(0xFF9E9D24);
+const Color kTileJobs = Color(0xFF795548);
 const Color kTileReport = Color(0xFFD93025);
 const Color kTileAi = Color(0xFF9334E6);
 const Color kGreen = Color(0xFF188038);

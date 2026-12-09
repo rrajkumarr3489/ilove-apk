@@ -13,10 +13,10 @@ const Color kBox = Color(0xFFCFDBEF);
 final List<BoxShadow> kBoxShadow = [BoxShadow(color: const Color(0xFF1B3A6B).withAlpha(22), blurRadius: 12, offset: const Offset(0, 4))];
 
 /// White card decoration, radius 16 like the Bus cards. [sel] gives it the brand colour border.
-BoxDecoration uBox({Color color = Colors.white, bool sel = false, double r = 16, bool shadow = true}) => BoxDecoration(
+BoxDecoration uBox({Color color = Colors.white, bool sel = false, double r = 16, bool shadow = true, Color accent = th.kBrand}) => BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(r),
-      border: Border.all(color: sel ? th.kBrand : kBox, width: sel ? 1.6 : 1),
+      border: Border.all(color: sel ? accent : kBox, width: sel ? 1.6 : 1),
       boxShadow: shadow ? kBoxShadow : const [],
     );
 
@@ -27,21 +27,25 @@ TextStyle uts(double size, {FontWeight weight = FontWeight.w500, Color color = t
 }
 
 /// Pill / chip like the Bus day buttons: brand colour + soft shadow when selected, white with a border when not.
-Widget uChip(String label, bool on, VoidCallback onTap, {IconData? icon}) {
+Widget uChip(String label, bool on, VoidCallback onTap, {IconData? icon, Color accent = th.kBrand}) {
   return GestureDetector(
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: on ? th.kBrand : Colors.white,
+        color: on ? accent : Colors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: on ? th.kBrand : kBox),
-        boxShadow: on ? [BoxShadow(color: th.kBrand.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))] : const [],
+        border: Border.all(color: on ? accent : kBox),
+        boxShadow: on ? [BoxShadow(color: accent.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))] : const [],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: on ? Colors.white : th.kBrand), const SizedBox(width: 6)],
+        if (icon != null) ...[Icon(icon, size: 16, color: on ? Colors.white : accent), const SizedBox(width: 6)],
         Text(label, style: uts(13, weight: FontWeight.w800, color: on ? Colors.white : th.kInk)),
       ]),
     ),
   );
 }
+
+/// Orange tones of Home Services (same as its home-screen icon colour).
+const Color kSvcDark = Color(0xFFB45309);
+const Color kSvcTint = Color(0xFFFFF0DD);

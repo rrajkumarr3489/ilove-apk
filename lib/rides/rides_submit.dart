@@ -138,7 +138,7 @@ class _AddRideScreenState extends State<AddRideScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pc = Theme.of(context).colorScheme.primary;
+    final pc = kTileParcel;
     Widget catChip(String id, IconData icon, String label) {
       final on = _cat == id;
       return Expanded(

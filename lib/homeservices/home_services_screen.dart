@@ -152,7 +152,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   // ---------- tabs (same chips as Bus Timings) ----------
   Widget _tabs() {
     final n = _open.length;
-    Widget t(String id, IconData icon, String label) => Padding(padding: const EdgeInsets.only(right: 8), child: uChip(label, _tab == id, () => setState(() => _tab = id), icon: icon));
+    Widget t(String id, IconData icon, String label) => Padding(padding: const EdgeInsets.only(right: 8), child: uChip(label, _tab == id, () => setState(() => _tab = id), icon: icon, accent: kTileServices));
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: SingleChildScrollView(
@@ -207,7 +207,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       const SizedBox(height: 22),
       Row(children: [
         Expanded(child: Text(app.tr('My Service Requests', 'எனது சேவை கோரிக்கைகள்'), style: uts(16, weight: FontWeight.w800))),
-        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(12)), child: Text('${open.length} ${app.tr('Active', 'செயலில்')}', style: uts(10.5, weight: FontWeight.w800, color: kBrandDark))),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: kSvcTint, borderRadius: BorderRadius.circular(12)), child: Text('${open.length} ${app.tr('Active', 'செயலில்')}', style: uts(10.5, weight: FontWeight.w800, color: kSvcDark))),
       ]),
       const SizedBox(height: 10),
       if (open.isEmpty)
@@ -230,7 +230,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(10)), child: Text(app.tr('Elder Support • Free Help', 'மூத்தோர் உதவி • இலவச அழைப்பு'), style: uts(9.5, weight: FontWeight.w800, color: kBrandDark))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kSvcTint, borderRadius: BorderRadius.circular(10)), child: Text(app.tr('Elder Support • Free Help', 'மூத்தோர் உதவி • இலவச அழைப்பு'), style: uts(9.5, weight: FontWeight.w800, color: kSvcDark))),
             const SizedBox(height: 6),
             Text(app.tr('Not sure which service? Call Aruppukottai Helpdesk', 'எந்த சேவை என்று தெரியவில்லையா? அருப்புக்கோட்டை உதவி மையத்தை அழைக்கவும்'), style: uts(12.5, weight: FontWeight.w700, height: 1.35)),
           ]),
@@ -240,7 +240,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
           onTap: () => hsCall(_helpPhone),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: kBrand, borderRadius: BorderRadius.circular(14), boxShadow: [BoxShadow(color: kBrand.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))]),
+            decoration: BoxDecoration(color: kTileServices, borderRadius: BorderRadius.circular(14), boxShadow: [BoxShadow(color: kTileServices.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))]),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.phone_in_talk_rounded, size: 20, color: Colors.white),
               const SizedBox(height: 3),
@@ -273,9 +273,9 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
           const Spacer(),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(10)), child: Text(price, maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(11.5, weight: FontWeight.w800, color: kBrandDark)))),
+            Expanded(child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: kSvcTint, borderRadius: BorderRadius.circular(10)), child: Text(price, maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(11.5, weight: FontWeight.w800, color: kSvcDark)))),
             const SizedBox(width: 6),
-            Container(width: 26, height: 26, decoration: const BoxDecoration(color: kTint, shape: BoxShape.circle), child: const Icon(Icons.chevron_right_rounded, size: 18, color: kBrand)),
+            Container(width: 26, height: 26, decoration: const BoxDecoration(color: kSvcTint, shape: BoxShape.circle), child: const Icon(Icons.chevron_right_rounded, size: 18, color: kTileServices)),
           ]),
         ]),
       ),
@@ -316,9 +316,9 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
           child: Padding(
             padding: EdgeInsets.only(right: i < 2 ? 6 : 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(height: 6, decoration: BoxDecoration(color: i <= step ? (i == 2 ? kBrand : const Color(0xFF10B981)) : const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(6))),
+              Container(height: 6, decoration: BoxDecoration(color: i <= step ? (i == 2 ? kTileServices : const Color(0xFF10B981)) : const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(6))),
               const SizedBox(height: 4),
-              Text('${i < step || (i == step && i < 2) ? '✓' : (i == step ? '●' : '○')} ${labels[i]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(10, weight: FontWeight.w700, color: i < step || (i == step && i < 2) ? const Color(0xFF047857) : (i == step ? kBrand : kMuted))),
+              Text('${i < step || (i == step && i < 2) ? '✓' : (i == step ? '●' : '○')} ${labels[i]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(10, weight: FontWeight.w700, color: i < step || (i == step && i < 2) ? const Color(0xFF047857) : (i == step ? kTileServices : kMuted))),
             ]),
           ),
         ),
@@ -332,7 +332,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
     final canCancel = r['canCancel'] == true;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: uBox(sel: true),
+      decoration: uBox(sel: true, accent: kTileServices),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(width: 44, height: 44, decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(15), border: Border.all(color: tone.line)), child: Icon(hsIcon(hs(r['iconKey'])), size: 21, color: tone.fg)),
@@ -340,14 +340,14 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: kBrand, borderRadius: BorderRadius.circular(6)), child: Text('#${hs(r['requestNo'])}', style: uts(10, weight: FontWeight.w800, color: Colors.white))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: kTileServices, borderRadius: BorderRadius.circular(6)), child: Text('#${hs(r['requestNo'])}', style: uts(10, weight: FontWeight.w800, color: Colors.white))),
                 const SizedBox(width: 6),
                 Expanded(child: Text(hsT(r, 'serviceEn', 'serviceTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(12.5, weight: FontWeight.w800))),
               ]),
               const SizedBox(height: 4),
               Row(children: [const Icon(Icons.how_to_reg_rounded, size: 14, color: Color(0xFF047857)), const SizedBox(width: 4), Expanded(child: Text(hsT(r, 'techNameEn', 'techNameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(13.5, weight: FontWeight.w800, color: const Color(0xFF047857))))]),
               const SizedBox(height: 3),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.location_on_rounded, size: 12, color: kBrand)), const SizedBox(width: 3), Expanded(child: Text(hsT(r, 'techAddressEn', 'techAddressTa'), style: uts(11, weight: FontWeight.w600, color: const Color(0xFF475569), height: 1.3)))]),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.location_on_rounded, size: 12, color: kTileServices)), const SizedBox(width: 3), Expanded(child: Text(hsT(r, 'techAddressEn', 'techAddressTa'), style: uts(11, weight: FontWeight.w600, color: const Color(0xFF475569), height: 1.3)))]),
             ]),
           ),
         ]),
@@ -366,7 +366,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFCFDBEF))),
           child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.schedule_rounded, size: 13, color: kBrandDark), const SizedBox(width: 4), Text('${app.tr('Slot', 'நேரம்')}: ${hsSlotName(hs(r['slotId']))} ${hsSlotTime(_settings, hs(r['slotId']))}', style: uts(11, weight: FontWeight.w800, color: kBrandDark))]),
+            Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.schedule_rounded, size: 13, color: kSvcDark), const SizedBox(width: 4), Text('${app.tr('Slot', 'நேரம்')}: ${hsSlotName(hs(r['slotId']))} ${hsSlotTime(_settings, hs(r['slotId']))}', style: uts(11, weight: FontWeight.w800, color: kSvcDark))]),
             if (issue.isNotEmpty) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFCFDBEF))), child: Text('• $issue', style: uts(10, weight: FontWeight.w700, color: const Color(0xFF334155)))),
           ]),
         ),
@@ -375,7 +375,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
         if (hs(r['adminNote']).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('📝 ${hs(r['adminNote'])}', style: uts(11, weight: FontWeight.w600, color: const Color(0xFF475569)))),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(flex: 3, child: _act(app.tr('Call Technician', 'பணியாளரை அழை'), Icons.phone_in_talk_rounded, kBrand, Colors.white, () => hsCall(hs(r['techPhone'])))),
+          Expanded(flex: 3, child: _act(app.tr('Call Technician', 'பணியாளரை அழை'), Icons.phone_in_talk_rounded, kTileServices, Colors.white, () => hsCall(hs(r['techPhone'])))),
           if (canCancel) ...[
             const SizedBox(width: 10),
             Expanded(flex: 2, child: _act(app.tr('Cancel', 'ரத்து செய்'), Icons.close_rounded, const Color(0xFFFFF1F2), const Color(0xFFBE123C), () => _cancel(r), line: const Color(0xFFFECDD3))),
@@ -410,7 +410,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
         if (cat.isNotEmpty) ...[
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: _act(app.tr('Book again', 'மீண்டும் புக் செய்'), Icons.replay_rounded, kHsBg, kBrandDark, () => _openService(cat.first), line: const Color(0xFFCFDBEF))),
+            Expanded(child: _act(app.tr('Book again', 'மீண்டும் புக் செய்'), Icons.replay_rounded, kHsBg, kSvcDark, () => _openService(cat.first), line: const Color(0xFFCFDBEF))),
             const SizedBox(width: 10),
             Expanded(child: _act(app.tr('Call', 'அழை'), Icons.phone_rounded, const Color(0xFFECFDF5), const Color(0xFF047857), () => hsCall(hs(r['techPhone'])), line: const Color(0xFFA7F3D0))),
           ]),
@@ -430,7 +430,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
         const SizedBox(height: 14),
         Center(
           child: ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: kBrand, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12)),
+            style: ElevatedButton.styleFrom(backgroundColor: kTileServices, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12)),
             onPressed: () async {
               if (await requireLogin(context, whyEn: 'Please login to see your requests.', whyTa: 'கோரிக்கைகளை பார்க்க உள்நுழையவும்.')) _loadMine();
             },
@@ -457,7 +457,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
     Widget step(String n, String en, String ta) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 26, height: 26, alignment: Alignment.center, decoration: const BoxDecoration(color: kBrand, shape: BoxShape.circle), child: Text(n, style: uts(12, weight: FontWeight.w800, color: Colors.white))),
+            Container(width: 26, height: 26, alignment: Alignment.center, decoration: const BoxDecoration(color: kTileServices, shape: BoxShape.circle), child: Text(n, style: uts(12, weight: FontWeight.w800, color: Colors.white))),
             const SizedBox(width: 10),
             Expanded(child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(app.tr(en, ta), style: uts(12.5, weight: FontWeight.w600, height: 1.35)))),
           ]),
