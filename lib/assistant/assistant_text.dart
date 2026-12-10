@@ -70,6 +70,8 @@ bool asHas(String n, List<AsTok> toks, Iterable<String> words) {
     } else {
       for (final t in toks) {
         if (t.t == w || (w.length >= 4 && t.t.startsWith(w))) return true;
+        // spelling mistakes ("electrcian", "electriccccian", "plumbar"): same sound-alike key, only for longer English words
+        if (w.length >= 5 && t.t.length >= 4 && !asIsTamil(t.t) && asKey(w).length >= 4 && asKey(t.t) == asKey(w)) return true;
       }
     }
   }

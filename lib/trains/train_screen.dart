@@ -486,11 +486,8 @@ class _TrainScreenState extends State<TrainScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: () => trainRepo.load(force: true),
-            child: ListView(
-              padding: EdgeInsets.zero,
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                _header(app.tr('Train Timings', 'ரயில் நேரங்கள்'), app.tr('Find the next train from and to Aruppukottai', 'அருப்புக்கோட்டைக்கு வரும், செல்லும் ரயில்களைத் தேடுங்கள்')),
+            child: HeaderList(header: _header(app.tr('Train Timings', 'ரயில் நேரங்கள்'), app.tr('Find the next train from and to Aruppukottai', 'அருப்புக்கோட்டைக்கு வரும், செல்லும் ரயில்களைத் தேடுங்கள்')), padding: EdgeInsets.zero,
+              physics: const AlwaysScrollableScrollPhysics(), children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
                   child: Text(app.tr('Plan your journey', 'பயணத்தைத் திட்டமிடுங்கள்'), style: tts(19, weight: FontWeight.w800)),
@@ -843,8 +840,7 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: _load,
-            child: ListView(padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
-              _header(title, _allDays ? app.tr('All days', 'எல்லா நாட்கள்') : '${tDayLong[_date.weekday - 1]}, ${tFmtDate(_date)}'),
+            child: HeaderList(header: _header(title, _allDays ? app.tr('All days', 'எல்லா நாட்கள்') : '${tDayLong[_date.weekday - 1]}, ${tFmtDate(_date)}'), padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1005,8 +1001,7 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: _load,
-            child: ListView(padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
-              _header(app.tr('Station board', 'நிலைய அட்டவணை'), trainRepo.name(_id)),
+            child: HeaderList(header: _header(app.tr('Station board', 'நிலைய அட்டவணை'), trainRepo.name(_id)), padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1134,8 +1129,7 @@ class _TrainFindScreenState extends State<TrainFindScreen> {
         final short = _q.text.trim().length < 2;
         return Scaffold(
           backgroundColor: _kBg,
-          body: ListView(padding: EdgeInsets.zero, children: [
-            _header(app.tr('Find a train', 'ரயில் தேடு'), app.tr('Search by train number or name', 'ரயில் எண் அல்லது பெயரால் தேடுங்கள்')),
+          body: HeaderList(header: _header(app.tr('Find a train', 'ரயில் தேடு'), app.tr('Search by train number or name', 'ரயில் எண் அல்லது பெயரால் தேடுங்கள்')), padding: EdgeInsets.zero, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1227,8 +1221,7 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: _load,
-            child: ListView(padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
-              _header(t == null ? app.tr('Train', 'ரயில்') : tT(t, 'nameEn', 'nameTa'), t == null ? '' : '${tS(t['trainNo'])} • ${tS(t['trainType'])}'),
+            child: HeaderList(header: _header(t == null ? app.tr('Train', 'ரயில்') : tT(t, 'nameEn', 'nameTa'), t == null ? '' : '${tS(t['trainNo'])} • ${tS(t['trainType'])}'), padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 child: _loading

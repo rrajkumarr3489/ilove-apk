@@ -82,7 +82,13 @@ class HeaderButton extends StatelessWidget {
   }
 }
 
+/// Height of the header when it is collapsed (below the status bar): back button + one-line title + buttons.
+const double kHeaderMinH = 60;
+
 /// Same header on every service screen: back button, language/extra buttons, big title + one line, and a moving picture.
+/// When the page is scrolled it shrinks into a small bar that stays at the top (the status bar never overlaps the content):
+///  - inside a [HeaderList] the header is part of the scroll view and shrinks exactly with the scroll,
+///  - inside a [HeaderColumn] (header on top, list below) it shrinks when the list is scrolled down and opens again at the top.
 class ScreenHeader extends StatefulWidget {
   final HeaderKind kind;
   final String title;
@@ -90,18 +96,36 @@ class ScreenHeader extends StatefulWidget {
   final List<Widget> trailing;
   final bool showBack;
 
-  const ScreenHeader({super.key, required this.kind, required this.title, this.subtitle, this.trailing = const [], this.showBack = true});
+  /// 0 = full header, 1 = small bar. Null = follow the nearest [HeaderColumn] (or stay full).
+  final double? collapse;
+
+  const ScreenHeader({super.key, required this.kind, required this.title, this.subtitle, this.trailing = const [], this.showBack = true, this.collapse});
+
+  ScreenHeader withCollapse(double c) => ScreenHeader(key: key, kind: kind, title: title, subtitle: subtitle, trailing: trailing, showBack: showBack, collapse: c);
 
   @override
   State<ScreenHeader> createState() => _ScreenHeaderState();
 }
 
-class _ScreenHeaderState extends State<ScreenHeader> with SingleTickerProviderStateMixin {
+class _ScreenHeaderState extends State<ScreenHeader> with TickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
+  late final AnimationController _k = AnimationController(vsync: this, duration: const Duration(milliseconds: 240));
+  String _fitKey = '';
+  (double, double) _fitVal = (13, 10);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final n = HeaderScope.of(context);
+    if (widget.collapse == null && n != null) {
+      _k.animateTo(n.value ? 1.0 : 0.0, curve: Curves.easeOutCubic);
+    }
+  }
 
   @override
   void dispose() {
     _c.dispose();
+    _k.dispose();
     super.dispose();
   }
 
@@ -126,8 +150,16 @@ class _ScreenHeaderState extends State<ScreenHeader> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final fixed = widget.collapse;
+    if (fixed != null) return _body(context, fixed.clamp(0.0, 1.0).toDouble());
+    return AnimatedBuilder(animation: _k, builder: (context, _) => _body(context, _k.value));
+  }
+
+  Widget _body(BuildContext context, double t) {
     final top = MediaQuery.of(context).padding.top;
-    final h = top + kScreenHeaderH;
+    final fullH = top + kScreenHeaderH;
+    final minH = top + kHeaderMinH;
+    final h = fullH + (minH - fullH) * t;
     final look = _look(widget.kind);
     final w = MediaQuery.of(context).size.width;
     final isRoad = widget.kind == HeaderKind.bus || widget.kind == HeaderKind.train || widget.kind == HeaderKind.rides || widget.kind == HeaderKind.homeServices;
@@ -136,60 +168,200 @@ class _ScreenHeaderState extends State<ScreenHeader> with SingleTickerProviderSt
     // back button occupies the top 56px; the text block lives strictly below it
     final avail = kScreenHeaderH - 58 - bottom;
     final sub = widget.subtitle ?? '';
-    final (titleSize, subSize) = _fit(widget.title, sub, textW, avail);
+    final key = '${widget.title}|$sub|$textW|$avail';
+    if (key != _fitKey) {
+      _fitVal = _fit(widget.title, sub, textW, avail);
+      _fitKey = key;
+    }
+    final (titleSize, subSize) = _fitVal;
+    final isTa = RegExp(r'[\u0B80-\u0BFF]').hasMatch(widget.title);
+    final full = t < 0.45;
+    final compact = t > 0.5;
     return SizedBox(
       width: double.infinity,
       height: h,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [look.top, look.bottom])),
+      child: ClipRect(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [look.top, look.bottom])),
+              ),
             ),
-          ),
-          Positioned.fill(
-            child: RepaintBoundary(
-              child: CustomPaint(painter: _ArtPainter(widget.kind, _c, top)),
-            ),
-          ),
-          if (widget.showBack)
+            if (t < 0.7)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: fullH,
+                child: Opacity(
+                  opacity: (1 - t * 1.5).clamp(0.0, 1.0).toDouble(),
+                  child: RepaintBoundary(child: CustomPaint(painter: _ArtPainter(widget.kind, _c, top))),
+                ),
+              ),
+            if (full)
+              Positioned(
+                left: 20,
+                bottom: bottom,
+                width: textW,
+                child: Opacity(
+                  opacity: (1 - t * 2.2).clamp(0.0, 1.0).toDouble(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(titleSize, weight: FontWeight.w700, color: look.title, height: 1.3)),
+                      if (sub.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(subSize, color: look.sub, height: 1.3)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            if (t > 0)
+              Positioned(left: 0, right: 0, bottom: 0, height: 1, child: ColoredBox(color: look.title.withAlpha((45 * t).round()))),
+            // back button, (small title), buttons: one row, so the small title never reaches the buttons
             Positioned(
               left: 16,
-              top: top + 10,
-              child: HeaderButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.maybePop(context)),
-            ),
-          Positioned(
-            right: 16,
-            top: top + 10,
-            child: Row(
-              children: [
-                for (var i = 0; i < widget.trailing.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  widget.trailing[i],
+              right: 16,
+              top: top + 10 - 2 * t,
+              height: 44,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.showBack) HeaderButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.maybePop(context)),
+                  Expanded(
+                    child: compact
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: EdgeInsets.only(left: widget.showBack ? 12 : 4, right: 8),
+                              child: Opacity(
+                                opacity: ((t - 0.5) * 2).clamp(0.0, 1.0).toDouble(),
+                                child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(isTa ? 15 : 17, weight: FontWeight.w700, color: look.title)),
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  for (var i = 0; i < widget.trailing.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    widget.trailing[i],
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          Positioned(
-            left: 20,
-            bottom: bottom,
-            width: textW,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(titleSize, weight: FontWeight.w700, color: look.title, height: 1.3)),
-                if (sub.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(subSize, color: look.sub, height: 1.3)),
-                ],
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Lets a [ScreenHeader] know that the list below it was scrolled (see [HeaderColumn]).
+class HeaderScope extends InheritedNotifier<ValueNotifier<bool>> {
+  const HeaderScope({super.key, required ValueNotifier<bool> notifier, required super.child}) : super(notifier: notifier);
+
+  static ValueNotifier<bool>? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<HeaderScope>()?.notifier;
+}
+
+/// Use instead of `Column(children: [ScreenHeader(...), ..., Expanded(list)])`: the header stays on top (never scrolls away),
+/// shrinks into a small bar when the list is scrolled down and opens again when the list is back at the top.
+class HeaderColumn extends StatefulWidget {
+  final List<Widget> children;
+  final CrossAxisAlignment crossAxisAlignment;
+  final MainAxisSize mainAxisSize;
+
+  const HeaderColumn({super.key, required this.children, this.crossAxisAlignment = CrossAxisAlignment.center, this.mainAxisSize = MainAxisSize.max});
+
+  @override
+  State<HeaderColumn> createState() => _HeaderColumnState();
+}
+
+class _HeaderColumnState extends State<HeaderColumn> {
+  final ValueNotifier<bool> _small = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _small.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || n.depth != 0) return false;
+    final px = n.metrics.pixels;
+    if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      final d = n.scrollDelta ?? 0;
+      // collapse only when the list is long enough, so the bigger list area can never pull it back to the top by itself
+      if (!_small.value && d > 0 && px > 24 && n.metrics.maxScrollExtent > 140) {
+        _small.value = true;
+      } else if (_small.value && d < 0 && px <= 8) {
+        _small.value = false;
+      }
+    } else if (n is ScrollEndNotification) {
+      if (_small.value && px <= 8) _small.value = false;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: HeaderScope(
+        notifier: _small,
+        child: Column(crossAxisAlignment: widget.crossAxisAlignment, mainAxisSize: widget.mainAxisSize, children: widget.children),
+      ),
+    );
+  }
+}
+
+/// Use instead of `ListView(children: [ScreenHeader(...), ...])`: the header is pinned at the top and shrinks while the page scrolls.
+class HeaderList extends StatelessWidget {
+  final ScreenHeader header;
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+  final ScrollPhysics? physics;
+  final ScrollController? controller;
+
+  const HeaderList({super.key, required this.header, required this.children, this.padding = EdgeInsets.zero, this.physics, this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return CustomScrollView(
+      controller: controller,
+      physics: physics,
+      slivers: [
+        SliverPersistentHeader(pinned: true, delegate: _HeaderDelegate(header, top + kScreenHeaderH, top + kHeaderMinH)),
+        SliverPadding(padding: padding, sliver: SliverList(delegate: SliverChildListDelegate(children))),
+      ],
+    );
+  }
+}
+
+class _HeaderDelegate extends SliverPersistentHeaderDelegate {
+  final ScreenHeader header;
+  final double max;
+  final double min;
+
+  _HeaderDelegate(this.header, this.max, this.min);
+
+  @override
+  double get maxExtent => max;
+
+  @override
+  double get minExtent => min;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final t = (shrinkOffset / (max - min)).clamp(0.0, 1.0).toDouble();
+    return header.withCollapse(t);
+  }
+
+  @override
+  bool shouldRebuild(covariant _HeaderDelegate oldDelegate) => true;
 }
 
 class _ArtPainter extends CustomPainter {

@@ -429,7 +429,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       builder: (context, _) {
         final all = assistantStore.msgs;
         final List<AsMsg> list = _q.isEmpty ? all : [for (final m in all) if (m.searchText.contains(_q)) m];
-        final items = <Widget>[_header()];
+        final items = <Widget>[];
         if (_searching) items.add(_searchBox());
         if (_q.isEmpty) {
           if (all.isEmpty) items.add(Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: _botBubble(AssistantEngine.instance.welcome(), last: true)));
@@ -474,7 +474,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         return Scaffold(
           backgroundColor: const Color(0xFFF5F8FE),
           body: Column(children: [
-            Expanded(child: ListView(controller: _sc, padding: EdgeInsets.zero, children: items)),
+            Expanded(child: HeaderList(header: _header(), controller: _sc, children: items)),
             _inputBar(),
           ]),
         );

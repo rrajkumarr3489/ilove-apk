@@ -193,10 +193,9 @@ class _RidesScreenState extends State<RidesScreen> {
       );
 
   Widget _body(Color pc) {
-    if (_loading) return ListView(padding: EdgeInsets.zero, children: [_hdr(), const SizedBox(height: 80), const Center(child: CircularProgressIndicator())]);
+    if (_loading) return HeaderList(header: _hdr(), padding: EdgeInsets.zero, children: [ const SizedBox(height: 80), const Center(child: CircularProgressIndicator())]);
     if (_err != null && _contacts.isEmpty && _stands.isEmpty) {
-      return ListView(padding: EdgeInsets.zero, children: [
-        _hdr(),
+      return HeaderList(header: _hdr(), padding: EdgeInsets.zero, children: [
         const SizedBox(height: 60),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 30), child: Text(_err!, textAlign: TextAlign.center, style: uts(13, color: kRed))),
         const SizedBox(height: 12),
@@ -287,11 +286,8 @@ class _RidesScreenState extends State<RidesScreen> {
     children.add(const SizedBox(height: 4));
     children.add(Center(child: Text(app.tr('Tap Call to dial directly • Copy the number in 1 tap', 'நேரடியாக அழைக்க Call தட்டவும் • எண்ணை நகலெடுக்கலாம்'), textAlign: TextAlign.center, style: uts(10.5, color: kMuted))));
 
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      children: [
-        _hdr(),
+    return HeaderList(header: _hdr(), physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.zero, children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
       ],
     );

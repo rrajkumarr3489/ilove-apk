@@ -45,7 +45,7 @@ class FavoritesTab extends StatelessWidget {
         final routes = [for (final id in repo.favRoutes) if (repo.routes[id] != null) repo.routes[id]!];
         final searches = repo.favSearches;
         final trips = [for (final id in repo.favTrips) if (repo.tripById(id) != null && repo.routes[repo.tripById(id)!.routeId] != null) repo.tripById(id)!];
-        return Column(
+        return HeaderColumn(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ScreenHeader(kind: HeaderKind.favorites, showBack: false, title: app.tr('Favorites', 'பிடித்தவை'), subtitle: app.tr('Your saved buses and searches', 'நீங்கள் சேமித்த பேருந்துகள், தேடல்கள்')),
@@ -414,7 +414,7 @@ class _SettingsTabState extends State<SettingsTab> {
       listenable: Listenable.merge([app, auth, repo]),
       builder: (context, _) {
         final disc = app.tr(repo.settings['Bus.DisclaimerEn'] ?? '', repo.settings['Bus.DisclaimerTa'] ?? '');
-        return Column(
+        return HeaderColumn(
           children: [
             ScreenHeader(kind: HeaderKind.settings, showBack: false, title: app.tr('Settings', 'அமைப்புகள்'), subtitle: app.tr('Language, account and about', 'மொழி, கணக்கு, தகவல்கள்')),
             Expanded(

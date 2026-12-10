@@ -72,7 +72,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         final r = repo.routes[widget.routeId];
         if (r == null) {
           return Scaffold(
-            body: Column(
+            body: HeaderColumn(
               children: [
                 BusHeader(title: app.tr('Bus details', 'பேருந்து விவரம்')),
                 Expanded(
@@ -108,7 +108,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         }
 
         return Scaffold(
-          body: Column(
+          body: HeaderColumn(
             children: [
               BusHeader(
                 title: app.tr('Bus details', 'பேருந்து விவரம்'),

@@ -143,10 +143,8 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       );
 
   /// One page = header on top (scrolls with the page) + padded content, exactly like the Bus screens.
-  Widget _page(EdgeInsets pad, List<Widget> children) => ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        children: [_hdr(), Padding(padding: pad, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_tabs(), ...children]))],
+  Widget _page(EdgeInsets pad, List<Widget> children) => HeaderList(header: _hdr(), physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.zero, children: [ Padding(padding: pad, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_tabs(), ...children]))],
       );
 
   // ---------- tabs (same chips as Bus Timings) ----------

@@ -155,7 +155,7 @@ class _WalletScreenState extends State<WalletScreen> {
       builder: (context, _) {
         return Scaffold(
           backgroundColor: kWBg,
-          body: Column(
+          body: HeaderColumn(
             children: [
               ScreenHeader(
                 kind: HeaderKind.wallet,

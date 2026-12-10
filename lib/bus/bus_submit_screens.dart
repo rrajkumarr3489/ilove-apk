@@ -8,6 +8,7 @@ import '../theme.dart';
 import 'bus_api.dart';
 import 'bus_models.dart';
 import 'bus_repo.dart';
+import '../screen_header.dart';
 import 'bus_widgets.dart';
 import 'place_picker_screen.dart';
 
@@ -375,8 +376,10 @@ class _AddBusScreenState extends State<AddBusScreen> {
   Widget build(BuildContext context) {
     final types = repo.types.values.where((t) => t.active).toList()..sort((a, b) => a.sort.compareTo(b.sort));
     return Scaffold(
-      appBar: PreferredSize(preferredSize: Size.fromHeight(MediaQuery.of(context).padding.top + BusHeader.sceneHeight), child: BusHeader(title: app.tr('Add a new bus', 'புதிய பேருந்தைச் சேர்'))),
-      body: ListView(
+      body: HeaderColumn(
+        children: [
+          BusHeader(title: app.tr('Add a new bus', 'புதிய பேருந்தைச் சேர்')),
+          Expanded(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 30),
         children: [
           SoftCard(
@@ -532,6 +535,8 @@ class _AddBusScreenState extends State<AddBusScreen> {
             ),
           ),
         ],
+      )),
+        ],
       ),
     );
   }
@@ -593,8 +598,10 @@ class _AddTimingScreenState extends State<AddTimingScreen> {
     final existing = [...(repo.tripsByRoute[widget.routeId] ?? const <Trip>[])]
       ..sort((a, b) => a.departMin.compareTo(b.departMin));
     return Scaffold(
-      appBar: PreferredSize(preferredSize: Size.fromHeight(MediaQuery.of(context).padding.top + BusHeader.sceneHeight), child: BusHeader(title: app.tr('Add a timing', 'நேரத்தைச் சேர்'))),
-      body: ListView(
+      body: HeaderColumn(
+        children: [
+          BusHeader(title: app.tr('Add a timing', 'நேரத்தைச் சேர்')),
+          Expanded(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 30),
         children: [
           if (r != null)
@@ -640,6 +647,8 @@ class _AddTimingScreenState extends State<AddTimingScreen> {
               label: Text(app.tr('Send', 'அனுப்பு'), style: ts(16, weight: FontWeight.w800, color: Colors.white)),
             ),
           ),
+        ],
+      )),
         ],
       ),
     );
@@ -753,8 +762,12 @@ class _MySubmissionsScreenState extends State<MySubmissionsScreen> {
       );
     }
     return Scaffold(
-      appBar: PreferredSize(preferredSize: Size.fromHeight(MediaQuery.of(context).padding.top + BusHeader.sceneHeight), child: BusHeader(title: app.tr('My entries', 'என் பதிவுகள்'))),
-      body: body,
+      body: HeaderColumn(
+        children: [
+          BusHeader(title: app.tr('My entries', 'என் பதிவுகள்')),
+          Expanded(child: body),
+        ],
+      ),
     );
   }
 }

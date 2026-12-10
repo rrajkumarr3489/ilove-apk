@@ -10,8 +10,7 @@ final Uint8List _wideHeart = base64Decode(kWideHeartB64.replaceAll(RegExp(r'\s')
 final Uint8List _iconBase = base64Decode(kIconBaseB64.replaceAll(RegExp(r'\s'), ''));
 final Uint8List _iconHeart = base64Decode(kIconHeartB64.replaceAll(RegExp(r'\s'), ''));
 
-/// The heart's movement - the same soft pulse as on the website:
-/// 0% scale 1 / opacity 1  ->  35% scale 1.15  ->  65% scale 0.95 / opacity 0.78  ->  100% back to normal.
+/// The heart's movement - a soft, cute "lub-dub" heartbeat: two small pulses, then a calm pause. No flashing / fading.
 class _HeartBeat extends StatefulWidget {
   final Widget child;
   final bool animate;
@@ -28,7 +27,7 @@ class _HeartBeatState extends State<_HeartBeat> with SingleTickerProviderStateMi
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1350));
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700));
     if (widget.animate) _c.repeat();
   }
 
@@ -50,18 +49,17 @@ class _HeartBeatState extends State<_HeartBeat> with SingleTickerProviderStateMi
       animation: _c,
       builder: (context, child) {
         final t = _c.value;
-        double scale, opacity;
-        if (t < 0.35) {
-          scale = _seg(t, 0, 0.35, 1, 1.15);
-          opacity = 1;
-        } else if (t < 0.65) {
-          scale = _seg(t, 0.35, 0.65, 1.15, 0.95);
-          opacity = _seg(t, 0.35, 0.65, 1, 0.78);
-        } else {
-          scale = _seg(t, 0.65, 1, 0.95, 1);
-          opacity = _seg(t, 0.65, 1, 0.78, 1);
+        double scale = 1;
+        if (t < 0.14) {
+          scale = _seg(t, 0, 0.14, 1, 1.09); // lub
+        } else if (t < 0.28) {
+          scale = _seg(t, 0.14, 0.28, 1.09, 1);
+        } else if (t < 0.40) {
+          scale = _seg(t, 0.28, 0.40, 1, 1.05); // dub
+        } else if (t < 0.54) {
+          scale = _seg(t, 0.40, 0.54, 1.05, 1);
         }
-        return Opacity(opacity: opacity, child: Transform.scale(scale: scale, child: child));
+        return Transform.scale(scale: scale, child: child);
       },
       child: widget.child,
     );

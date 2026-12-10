@@ -203,7 +203,7 @@ class _ClassifiedsScreenState extends State<ClassifiedsScreen> {
           body: SafeArea(
             top: false,
             bottom: false,
-            child: Column(
+            child: HeaderColumn(
             children: [
               ScreenHeader(
                 kind: HeaderKind.jobs,

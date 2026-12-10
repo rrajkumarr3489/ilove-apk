@@ -8,6 +8,7 @@ import 'bus_models.dart';
 import 'bus_repo.dart';
 import 'bus_submit_screens.dart';
 import 'bus_results_screen.dart';
+import '../screen_header.dart';
 import 'bus_widgets.dart';
 import 'departures_screen.dart';
 import 'notices_screen.dart';
@@ -451,14 +452,12 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
         final popular = _popular();
         return Scaffold(
           backgroundColor: kBusBg,
-          body: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              BusHeader(
+          body: HeaderList(header: ScreenHeader(
+                kind: HeaderKind.bus,
                 title: app.tr('Bus Timings', 'பேருந்து நேரங்கள்'),
                 subtitle: app.tr('Find the next bus from and to Aruppukottai', 'அருப்புக்கோட்டைக்கு வரும், செல்லும் பேருந்துகளைத் தேடுங்கள்'),
-                actions: const [LangToggle()],
-              ),
+                trailing: const [LangToggle()],
+              ), children: [
               const SizedBox(height: 18),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _searchCard()),
               Padding(

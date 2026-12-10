@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
-    final size = (w * 0.52).clamp(160.0, 240.0);   // size of the blue icon
+    final size = (w * 0.38).clamp(120.0, 180.0);   // size of the blue icon
     final pop = CurvedAnimation(parent: _in, curve: Curves.easeOutBack);
     final fade = CurvedAnimation(parent: _in, curve: const Interval(0.0, 0.6, curve: Curves.easeOut));
     final tag = CurvedAnimation(parent: _in, curve: const Interval(0.5, 1.0, curve: Curves.easeOut));

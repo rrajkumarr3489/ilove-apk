@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../ui.dart';
 import 'bus_models.dart';
 import 'bus_repo.dart';
+import '../screen_header.dart';
 import 'bus_widgets.dart';
 import 'maps_util.dart';
 
@@ -178,7 +179,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
       builder: (context, _) {
         final places = repo.servedPlaces(_q.text, all: widget.allPlaces);
         return Scaffold(
-          body: Column(
+          body: HeaderColumn(
             children: [
               BusHeader(
                 title: widget.title,

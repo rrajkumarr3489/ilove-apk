@@ -64,7 +64,7 @@ class _BusResultsScreenState extends State<BusResultsScreen> {
         final canNext = _date.isBefore(today.add(Duration(days: _maxDays)));
         return Scaffold(
           backgroundColor: kBusBg,
-          body: Column(
+          body: HeaderColumn(
             children: [
               BusHeader(
                 title: '${repo.placeName(widget.fromId)} → ${repo.placeName(widget.toId)}',

@@ -820,15 +820,12 @@ class AllServicesTab extends StatelessWidget {
         final soon = tiles.where((t) => !t.live).toList();
         return Container(
           color: Colors.white,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              ScreenHeader(
+          child: HeaderList(header: ScreenHeader(
                 kind: HeaderKind.services,
                 showBack: false,
                 title: app.tr('All services', 'அனைத்து சேவைகள்'),
                 subtitle: app.tr('Everything in Aruppukottai, one place', 'அருப்புக்கோட்டை முழுவதும் ஒரே இடத்தில்'),
-              ),
+              ), padding: const EdgeInsets.only(bottom: 24), children: [
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1238,7 +1235,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
         icon: const Icon(Icons.add),
         label: Text(app.tr('Add news', 'செய்தி சேர்க்க')),
       ),
-      body: Column(
+      body: HeaderColumn(
         children: [
           ScreenHeader(
             kind: HeaderKind.news,

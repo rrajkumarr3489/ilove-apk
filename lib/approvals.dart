@@ -424,7 +424,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _kCream,
-      body: Column(
+      body: HeaderColumn(
         children: [
           ScreenHeader(
             kind: HeaderKind.myReports,

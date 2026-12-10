@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../ui.dart';
 import 'bus_models.dart';
 import 'bus_repo.dart';
+import '../screen_header.dart';
 import 'bus_widgets.dart';
 import 'place_picker_screen.dart';
 import 'route_detail_screen.dart';
@@ -56,7 +57,7 @@ class _DeparturesScreenState extends State<DeparturesScreen> {
         final canNext = _date.isBefore(today.add(Duration(days: _maxDays)));
         return Scaffold(
           backgroundColor: kBusBg,
-          body: Column(
+          body: HeaderColumn(
             children: [
               BusHeader(
                 title: app.tr('Bus stand board', 'பேருந்து நிலைய பலகை'),

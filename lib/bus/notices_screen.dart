@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import 'bus_repo.dart';
+import '../screen_header.dart';
 import 'bus_widgets.dart';
 import 'route_detail_screen.dart';
 
@@ -14,7 +15,7 @@ class NoticesScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: busListen,
       builder: (context, _) => Scaffold(
-        body: Column(
+        body: HeaderColumn(
           children: [
             BusHeader(title: app.tr('Bus notices', 'பேருந்து அறிவிப்புகள்')),
             const Expanded(child: NoticeList()),
