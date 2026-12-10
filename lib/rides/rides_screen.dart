@@ -179,7 +179,7 @@ class _RidesScreenState extends State<RidesScreen> {
   }
 
   /// The same animated header as Bus Timings (here with a moving auto).
-  Widget _hdr() => ScreenHeader(
+  ScreenHeader _hdr() => ScreenHeader(
         kind: HeaderKind.rides,
         title: app.tr('Local Rides & Carriers', 'உள்ளூர் வாகனங்கள்'),
         subtitle: app.tr('Autos • Load • Tri-cycles', 'ஆட்டோ • லோடு • முச்சக்கரம்'),

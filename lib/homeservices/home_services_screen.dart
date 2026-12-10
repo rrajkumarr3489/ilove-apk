@@ -129,7 +129,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   }
 
   // ---------- header (same animated header as Bus Timings, with a house and a turning gear) ----------
-  Widget _hdr() => ScreenHeader(
+  ScreenHeader _hdr() => ScreenHeader(
         kind: HeaderKind.homeServices,
         title: app.tr('Home Services', 'வீட்டு சேவைகள்'),
         subtitle: app.tr('Electrician • Plumber • AC', 'எலக்ட்ரீஷியன் • பிளம்பர் • AC'),

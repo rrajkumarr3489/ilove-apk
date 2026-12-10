@@ -24,7 +24,7 @@ Widget _langToggle() => Container(
     );
 
 /// The same animated header as Bus Timings (here with a moving train).
-Widget _header(String title, String subtitle, {bool showLang = true}) => ScreenHeader(
+ScreenHeader _header(String title, String subtitle, {bool showLang = true}) => ScreenHeader(
       kind: HeaderKind.train,
       title: title,
       subtitle: subtitle,

@@ -179,7 +179,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return Icons.info_outline_rounded;
   }
 
-  Widget _header() => ScreenHeader(
+  ScreenHeader _header() => ScreenHeader(
         kind: HeaderKind.assistant,
         title: app.tr('AI Assistant', 'AI உதவியாளர்'),
         subtitle: app.tr('Bus • Train • Autos • Services • Jobs • News', 'பஸ் • ரயில் • ஆட்டோ • சேவை • வேலை • செய்தி'),
