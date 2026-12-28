@@ -306,7 +306,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ],
                 ),
                 const SizedBox(height: 2),
-                const Center(child: BrandLogo(height: 62)),
+                Center(child: Image.asset('assets/icons/home/logo_lockup.png', height: 62, fit: BoxFit.contain, errorBuilder: (c, e, s) => const BrandLogo(height: 62))),
                 const SizedBox(height: 8),
                 Center(child: Text('நம் ஊர் • நம் மக்கள் • நம் ஆப்', style: ts(_s(13.5), color: kInk))),
                 const SizedBox(height: 18),

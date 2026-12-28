@@ -4,7 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../app_state.dart';
-import '../screen_header.dart';
+import '../new_header.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'bus_models.dart';
@@ -72,9 +72,10 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         final r = repo.routes[widget.routeId];
         if (r == null) {
           return Scaffold(
-            body: HeaderColumn(
+            backgroundColor: kNxBg,
+            body: Column(
               children: [
-                BusHeader(title: app.tr('Bus details', 'பேருந்து விவரம்')),
+                const NxTopBar(),
                 Expanded(
                   child: EmptyState(
                     icon: Icons.directions_bus_outlined,
@@ -108,72 +109,70 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         }
 
         return Scaffold(
-          body: HeaderColumn(
+          backgroundColor: kNxBg,
+          body: Column(
             children: [
-              BusHeader(
-                title: app.tr('Bus details', 'பேருந்து விவரம்'),
-                actions: [
-                  HeaderButton(
-                    tooltip: app.tr('Copy', 'நகலெடு'),
-                    icon: Icons.share_rounded,
-                    onTap: () async {
-                      await Clipboard.setData(ClipboardData(text: _copyText(r, stops, sel)));
-                      if (context.mounted) showMsg(context, app.tr('Copied. You can paste it in WhatsApp.', 'நகலெடுக்கப்பட்டது. WhatsApp-ல் ஒட்டலாம்.'));
-                    },
-                  ),
-                  HeaderButton(
-                    tooltip: app.tr('Save', 'சேமி'),
-                    icon: fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    color: fav ? kRed : kInk,
-                    onTap: () => repo.toggleFavRoute(r.id),
-                  ),
-                ],
-              ),
+              const NxTopBar(),
               Expanded(
                 child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-            children: [
-              _header(r),
-              const SizedBox(height: 12),
-              for (final n in notices) NoticeTile(n),
-              SectionTitle(app.tr('Departure from ${repo.placeName(r.fromId)}', '${repo.placeName(r.fromId)} புறப்பாடு')),
-              _tripChips(running, all, sel),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(20)),
-                child: Row(
+                  padding: const EdgeInsets.only(bottom: 28),
                   children: [
-                    _toggleBtn(Icons.timeline_rounded, app.tr('Stops', 'நிறுத்தங்கள்'), !_map, () => setState(() => _map = false)),
-                    _toggleBtn(Icons.map_rounded, app.tr('Map', 'வரைபடம்'), _map, () => setState(() => _map = true)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              if (_map) _mapView(stops) else _timeline(stops, sel, bi, ai),
-              Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: OutlinedButton.icon(
-                  onPressed: () => openAddTiming(context, r.id),
-                  icon: const Icon(Icons.add_alarm_rounded),
-                  label: Text(app.tr('Add a timing for this bus', 'இந்த பேருந்துக்கு நேரம் சேர்')),
-                ),
-              ),
-              if (r.notes(app.lang).isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: SoftCard(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.info_rounded, color: kBrand, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(r.notes(app.lang), style: ts(13.5, height: 1.4))),
-                      ],
+                    NxHero(
+                      eyebrow: app.tr('Local travel', 'உள்ளூர் பயணம்'),
+                      title: app.tr('Bus details', 'பேருந்து விவரம்'),
+                      subtitle: routeTitle(r),
+                      place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                      asset: 'bus',
                     ),
-                  ),
-                ),
-            ],
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _header(r, sel, fav, () async {
+                            await Clipboard.setData(ClipboardData(text: _copyText(r, stops, sel)));
+                            if (context.mounted) showMsg(context, app.tr('Copied. You can paste it in WhatsApp.', 'நகலெடுக்கப்பட்டது. WhatsApp-ல் ஒட்டலாம்.'));
+                          }),
+                          if (notices.isNotEmpty) const SizedBox(height: 12),
+                          for (final n in notices) NoticeTile(n),
+                          _tripChips(running, all, sel, r),
+                          NxSectionHead(app.tr('Journey stops', 'பயண நிறுத்தங்கள்'), padding: const EdgeInsets.fromLTRB(0, 22, 0, 12)),
+                          Row(
+                            children: [
+                              NxChip(app.tr('Stops', 'நிறுத்தங்கள்'), selected: !_map, onTap: () => setState(() => _map = false)),
+                              const SizedBox(width: 12),
+                              NxChip(app.tr('Map', 'வரைபடம்'), selected: _map, onTap: () => setState(() => _map = true)),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          if (_map) _mapView(stops) else _timeline(stops, sel, bi, ai),
+                          const SizedBox(height: 14),
+                          NxButton(app.tr('Add a timing for this bus', 'நேரம் சேர்க்க'), onTap: () => openAddTiming(context, r.id)),
+                          if (r.notes(app.lang).isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.5)),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Icon(Icons.info_outline_rounded, color: kNxNavy, size: 22),
+                                    const SizedBox(width: 10),
+                                    Expanded(child: Text(r.notes(app.lang), style: ts(bs(14.5), color: kNxMuted, height: 1.4))),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if ((repo.settings['Bus.DisclaimerEn'] ?? '').isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Text(app.tr(repo.settings['Bus.DisclaimerEn'] ?? '', repo.settings['Bus.DisclaimerTa'] ?? ''), style: ts(12.5, color: kNxMuted, height: 1.4)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -183,131 +182,90 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
     );
   }
 
-  Widget _toggleBtn(IconData icon, String label, bool on, VoidCallback onTap) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          decoration: BoxDecoration(
-            gradient: on ? kButtonGradient : null,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: on ? [BoxShadow(color: kBrand.withAlpha(70), blurRadius: 10, offset: const Offset(0, 4))] : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 19, color: on ? Colors.white : kMuted),
-              const SizedBox(width: 7),
-              Text(label, style: ts(14.5, weight: FontWeight.w900, color: on ? Colors.white : kMuted)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _header(BusRoute r) {
+  /// Big card: route number + type, save and share buttons, departure time, and the small facts.
+  Widget _header(BusRoute r, Trip? sel, bool fav, VoidCallback onShare) {
     final operatorName = r.operatorName(app.lang);
+    final title = [r.routeNo, typeName(r.typeId)].where((e) => e.isNotEmpty).join(' ');
+    final facts = <Widget>[
+      if (r.duration > 0) Pill(fmtDur(r.duration), color: kNxMuted, icon: Icons.schedule_rounded),
+      if (r.fareTotal != null) Pill(fmtFare(r.fareTotal), color: kGreen, icon: Icons.payments_outlined),
+      if (r.distanceKm != null) Pill('${r.distanceKm!.toStringAsFixed(0)} km', color: kNxMuted, icon: Icons.route_rounded),
+      if (operatorName.isNotEmpty) Pill(operatorName, color: kNxMuted),
+    ];
     return Container(
-      padding: const EdgeInsets.all(18),
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.fromLTRB(20, 14, 10, 18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: kHeaderGradient,
-        boxShadow: const [BoxShadow(color: kBrandShadow, blurRadius: 18, offset: Offset(0, 8))],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: kNxBorder, width: 1.5),
+        boxShadow: const [BoxShadow(color: Color(0x0F1D5282), blurRadius: 10, offset: Offset(0, 3))],
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -40,
-            top: -50,
-            child: Container(width: 140, height: 140, decoration: BoxDecoration(color: Colors.white.withAlpha(26), shape: BoxShape.circle)),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(color: Colors.white.withAlpha(50), shape: BoxShape.circle),
-                    child: const Icon(Icons.directions_bus_rounded, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(routeTitle(r), style: ts(20, weight: FontWeight.w900, color: Colors.white, height: 1.2))),
-                ],
+              Expanded(child: Text(title.isEmpty ? routeTitle(r) : title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(bs(27), weight: FontWeight.w700, color: kNxInk, height: 1.2))),
+              IconButton(
+                icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: fav ? kRed : kNxGold, size: 30),
+                tooltip: app.tr('Save', 'சேமி'),
+                onPressed: () => repo.toggleFavRoute(r.id),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  if (r.typeId != null) Pill(typeName(r.typeId), color: Colors.white, icon: Icons.directions_bus_filled_rounded),
-                  if (r.routeNo.isNotEmpty) Pill(r.routeNo, color: Colors.white, icon: Icons.tag),
-                  if (operatorName.isNotEmpty) Pill(operatorName, color: Colors.white),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                decoration: BoxDecoration(color: Colors.white.withAlpha(36), borderRadius: BorderRadius.circular(16)),
-                child: Row(
-                  children: [
-                    _metric(Icons.schedule_rounded, fmtDur(r.duration)),
-                    if (r.fareTotal != null) _metric(Icons.payments_rounded, fmtFare(r.fareTotal)),
-                    if (r.distanceKm != null) _metric(Icons.route_rounded, '${r.distanceKm!.toStringAsFixed(0)} km'),
-                  ],
-                ),
-              ),
+              IconButton(icon: const Icon(Icons.share_outlined, color: kNxInk, size: 27), tooltip: app.tr('Copy', 'நகலெடு'), onPressed: onShare),
             ],
           ),
+          if (sel != null) ...[
+            const SizedBox(height: 4),
+            Text(app.tr('Departure time', 'புறப்படும் நேரம்'), style: ts(bs(16), color: kNxMuted)),
+            const SizedBox(height: 2),
+            Text(fmtClock(sel.departMin), style: ts(42, weight: FontWeight.w700, color: kNxInk, height: 1.15)),
+          ],
+          if (facts.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Padding(padding: const EdgeInsets.only(right: 10), child: Wrap(spacing: 6, runSpacing: 6, children: facts)),
+          ],
         ],
       ),
     );
   }
 
-  Widget _metric(IconData icon, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 20),
-      child: Row(
-        children: [
-          Icon(icon, size: 17, color: kOnBrandSoft),
-          const SizedBox(width: 6),
-          Text(text, style: ts(14, weight: FontWeight.w800, color: Colors.white)),
-        ],
-      ),
-    );
-  }
-
-  Widget _tripChips(List<Trip> running, List<Trip> all, Trip? sel) {
+  /// Other departures of this bus: small time choices (shown only when there is more than one).
+  Widget _tripChips(List<Trip> running, List<Trip> all, Trip? sel, BusRoute r) {
     final list = running.isNotEmpty ? running : all;
     if (list.isEmpty) {
-      return Text(app.tr('No trips are listed for this route.', 'இந்தப் பாதைக்கு நேரங்கள் பட்டியலில் இல்லை.'),
-          style: ts(14, color: kMuted));
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Text(app.tr('No trips are listed for this route.', 'இந்தப் பாதைக்கு நேரங்கள் பட்டியலில் இல்லை.'), style: ts(14, color: kNxMuted)),
+      );
     }
+    if (list.length < 2 && running.isNotEmpty) return const SizedBox.shrink();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        NxSectionHead(app.tr('Departure from ${repo.placeName(r.fromId)}', '${repo.placeName(r.fromId)} புறப்பாடு'), size: 17, padding: const EdgeInsets.fromLTRB(0, 20, 0, 10)),
         if (running.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-                app.tr('No bus on ${fmtDate(widget.date)}. These are the other days\' timings.',
-                    '${fmtDate(widget.date)} அன்று பேருந்து இல்லை. மற்ற நாட்களின் நேரங்கள் இவை.'),
-                style: ts(12.5, color: kMuted)),
+                app.tr('No bus on ${fmtDate(widget.date)}. These are the other days\' timings.', '${fmtDate(widget.date)} அன்று பேருந்து இல்லை. மற்ற நாட்களின் நேரங்கள் இவை.'),
+                style: ts(13, color: kNxMuted)),
           ),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 10,
+          runSpacing: 10,
           children: [
             for (final t in list)
-              ChoicePill(
-                fmtClock(t.departMin),
-                on: sel != null && sel.id == t.id,
-                icon: Icons.schedule_rounded,
+              GestureDetector(
                 onTap: () => setState(() => _tripId = t.id),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: sel != null && sel.id == t.id ? kNxSoft : Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: sel != null && sel.id == t.id ? kNxNavy.withAlpha(90) : kNxBorder, width: 1.5),
+                  ),
+                  child: Text(fmtClock(t.departMin), style: ts(16, weight: sel != null && sel.id == t.id ? FontWeight.w800 : FontWeight.w600, color: kNxNavy)),
+                ),
               ),
           ],
         ),
@@ -316,8 +274,9 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
   }
 
   Widget _timeline(List<RouteStop> stops, Trip? t, int bi, int ai) {
-    return SoftCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 14, 6),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), border: Border.all(color: kNxBorder, width: 1.5)),
       child: Column(
         children: [
           for (var i = 0; i < stops.length; i++) _stopRow(stops, i, t, bi, ai),
@@ -333,16 +292,15 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
     final isBoard = i == bi;
     final isAlight = i == ai;
     final dim = bi >= 0 && ai >= 0 && (i < bi || i > ai);
-    final Color dot = first ? kGreen : (last ? kRed : (isBoard || isAlight ? kBrand : kBrandMid));
+    final strong = first || last || isBoard || isAlight;
+    final Color dot = last ? kNxGold : kNxNavy;
     String time = '--';
     if (t != null) {
       final m = t.departMin + s.offset;
       time = fmtClock(m);
       if (m >= 1440) time = '$time +${m ~/ 1440}';
     }
-    final kind = first
-        ? app.tr('Start', 'தொடக்கம்')
-        : (last ? app.tr('End', 'முடிவு') : app.tr('Via', 'வழி'));
+    final kind = first ? app.tr('Start', 'தொடக்கம்') : (last ? app.tr('End', 'முடிவு') : app.tr('Via', 'வழி'));
     final fare = (s.fare != null && !first && s.fare! > 0) ? '  ·  ${fmtFare(s.fare)}' : '';
     return Opacity(
       opacity: dim ? 0.5 : 1,
@@ -351,45 +309,48 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              width: 92,
+              width: 86,
               child: Padding(
                 padding: const EdgeInsets.only(top: 1),
-                child: Text(time, style: ts(13.5, weight: FontWeight.w800)),
+                child: Text(time, style: ts(bs(16), weight: FontWeight.w800, color: kNxInk)),
               ),
             ),
             SizedBox(
-              width: 22,
+              width: 26,
               child: Column(
                 children: [
                   Container(
-                    width: 14,
-                    height: 14,
-                    margin: const EdgeInsets.only(top: 2),
+                    width: 18,
+                    height: 18,
+                    margin: const EdgeInsets.only(top: 1),
                     decoration: BoxDecoration(
-                      color: (isBoard || isAlight) ? dot : Colors.white,
+                      color: strong ? dot : Colors.white,
                       shape: BoxShape.circle,
                       border: Border.all(color: dot, width: 3),
                     ),
                   ),
-                  if (!last) Expanded(child: Container(width: 2, color: kBrand.withAlpha(50))),
+                  if (!last)
+                    Expanded(
+                      child: Container(width: 2.5, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [kNxNavy, Color(0xFFD9B35A)]))),
+                    ),
                 ],
               ),
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(left: 8, bottom: 16),
+                padding: const EdgeInsets.only(left: 10, bottom: 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(repo.placeName(s.placeId), style: ts(15, weight: FontWeight.w700)),
+                    Text(repo.placeName(s.placeId), style: ts(bs(19), weight: FontWeight.w700, color: kNxInk, height: 1.2)),
                     const SizedBox(height: 2),
                     Wrap(
                       spacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text('$kind$fare', style: ts(12.5, color: kMuted)),
-                        if (isBoard) Pill(app.tr('Board here', 'இங்கு ஏறவும்'), color: kBrand, filled: true),
-                        if (isAlight) Pill(app.tr('Get down here', 'இங்கு இறங்கவும்'), color: kBrand, filled: true),
+                        Text('$kind$fare', style: ts(bs(14), color: kNxMuted)),
+                        if (isBoard) Pill(app.tr('Board here', 'இங்கு ஏறவும்'), color: kNxNavy, filled: true),
+                        if (isAlight) Pill(app.tr('Get down here', 'இங்கு இறங்கவும்'), color: kNxNavy, filled: true),
                       ],
                     ),
                   ],
@@ -417,7 +378,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         height: 30,
         child: Container(
           decoration: BoxDecoration(
-            color: first ? kGreen : (last ? kRed : kBrand),
+            color: first ? kNxNavy : (last ? kNxGold : kNxNavy),
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white, width: 2),
           ),
@@ -462,7 +423,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
                   ),
                   children: [
                     TileLayer(urlTemplate: kTileUrl, userAgentPackageName: kTileAgent),
-                    PolylineLayer(polylines: [Polyline(points: points, strokeWidth: 4, color: kBrand)]),
+                    PolylineLayer(polylines: [Polyline(points: points, strokeWidth: 4, color: kNxNavy)]),
                     MarkerLayer(markers: markers),
                   ],
                 ),
@@ -483,9 +444,10 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: kNxNavy, side: const BorderSide(color: kNxBorder, width: 1.5), padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))),
             onPressed: () => openDirections(context, points),
-            icon: const Icon(Icons.map, size: 18),
-            label: Text(app.tr('Open in Google Maps', 'Google Maps-ல் திற')),
+            icon: const Icon(Icons.map, size: 20),
+            label: Text(app.tr('Open in Google Maps', 'Google Maps-ல் திற'), style: ts(15, weight: FontWeight.w700)),
           ),
         ),
       ],

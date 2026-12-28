@@ -8,7 +8,7 @@ import 'bus_models.dart';
 import 'bus_repo.dart';
 import 'bus_submit_screens.dart';
 import 'bus_results_screen.dart';
-import '../screen_header.dart';
+import '../new_header.dart';
 import 'bus_widgets.dart';
 import 'departures_screen.dart';
 import 'notices_screen.dart';
@@ -136,82 +136,71 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
     repo.sync();
   }
 
-  Widget _field({
+  /// One place row of the planner: round soft icon, small label, big name.
+  Widget _place({
     required String label,
     required int? id,
     required String hint,
     required IconData icon,
-    required Color color,
     required VoidCallback onTap,
-    required bool active,
-    Widget? trailing,
+    VoidCallback? onIconTap,
   }) {
     final name = id == null ? '' : repo.placeName(id);
-    return Container(
-      decoration: BoxDecoration(
-        color: active ? Colors.white : const Color(0xFFEFF2F7),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: active ? kBrand : Colors.transparent, width: 1.5),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: color.withAlpha(30), shape: BoxShape.circle),
-                child: Icon(icon, color: color, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: ts(bs(12), color: kMuted)),
-                    Text(
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: onIconTap ?? onTap,
+          child: Container(
+            width: 54,
+            height: 54,
+            decoration: const BoxDecoration(color: kNxSoft, shape: BoxShape.circle),
+            child: Icon(icon, color: icon == Icons.location_on_outlined ? kNxGold : kNxNavy, size: 27),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: ts(bs(15), color: kNxMuted, height: 1.2)),
+                  const SizedBox(height: 2),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 54),
+                    child: Text(
                       name.isEmpty ? hint : name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ts(bs(17), weight: FontWeight.w800, color: name.isEmpty ? kMuted : kInk),
+                      style: ts(bs(23), weight: FontWeight.w800, color: name.isEmpty ? kMuted : kNxInk, height: 1.2),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              if (trailing != null) trailing,
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _day(String label, IconData icon, bool on, VoidCallback onTap) {
+  Widget _day(String label, bool on, VoidCallback onTap) {
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          height: 44,
+          height: 46,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? kBrand : Colors.transparent,
-            borderRadius: BorderRadius.circular(13),
-            boxShadow: on ? [BoxShadow(color: kBrand.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))] : const [],
+            color: on ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: on ? const [BoxShadow(color: Color(0x1A1D5282), blurRadius: 6, offset: Offset(0, 2))] : const [],
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: on ? Colors.white : kBrand),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(bs(15), weight: FontWeight.w800, color: on ? Colors.white : kInk)),
-              ),
-            ],
-          ),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(bs(17), weight: FontWeight.w800, color: kNxNavy)),
         ),
       ),
     );
@@ -222,130 +211,136 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
     final tomorrow = today.add(const Duration(days: 1));
     final isToday = sameDay(_date, today);
     final isTomorrow = sameDay(_date, tomorrow);
+    final custom = !isToday && !isTomorrow;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(app.tr('Plan your trip', 'பயணத்தைத் திட்டமிடுங்கள்'), style: ts(bs(19), weight: FontWeight.w800)),
-        const SizedBox(height: 14),
-        Stack(
-          children: [
-            Column(
-              children: [
-                _field(
-                  label: app.tr('From', 'எங்கிருந்து'),
-                  id: _fromId,
-                  hint: app.tr('Choose starting place', 'தொடங்கும் இடம்'),
-                  icon: Icons.trip_origin,
-                  color: kGreen,
-                  active: false,
-                  onTap: _pickFrom,
-                  trailing: IconButton(
-                    tooltip: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
-                    icon: const Icon(Icons.my_location_rounded, color: kBrand, size: 22),
-                    onPressed: () => setState(() => _fromId = repo.placeByName('Aruppukottai')?.id ?? _fromId),
+        NxSectionHead(app.tr('Plan your trip', 'பயணத்தைத் திட்டமிடுங்கள்'), size: app.lang == 'ta' ? 21 : 22),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 10, 14, 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: kNxBorder, width: 1.5),
+            boxShadow: const [BoxShadow(color: Color(0x0F1D5282), blurRadius: 12, offset: Offset(0, 4))],
+          ),
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  _place(
+                    label: app.tr('From', 'இருந்து'),
+                    id: _fromId,
+                    hint: app.tr('Choose starting place', 'தொடங்கும் இடம்'),
+                    icon: Icons.my_location_rounded,
+                    onTap: _pickFrom,
+                    onIconTap: () => setState(() => _fromId = repo.placeByName('Aruppukottai')?.id ?? _fromId),
                   ),
-                ),
-                SizedBox(
-                  height: 20,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 30),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (var i = 0; i < 3; i++)
-                            Container(width: 2.5, height: 2.5, margin: const EdgeInsets.symmetric(vertical: 1.2), decoration: const BoxDecoration(color: Color(0xFFB8C6E0), shape: BoxShape.circle)),
-                        ],
-                      ),
+                  const NxFadeLine(margin: EdgeInsets.only(left: 70, right: 62)),
+                  _place(
+                    label: app.tr('To', 'செல்லும் இடம்'),
+                    id: _toId,
+                    hint: app.tr('Choose destination', 'சேருமிடம்'),
+                    icon: Icons.location_on_outlined,
+                    onTap: _pickTo,
+                  ),
+                ],
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: _swap,
+                    child: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: kNxBorder)),
+                      child: const Icon(Icons.swap_vert_rounded, color: kNxNavy, size: 25),
                     ),
                   ),
                 ),
-                _field(
-                  label: app.tr('To', 'எங்கு'),
-                  id: _toId,
-                  hint: app.tr('Choose destination', 'சேருமிடம்'),
-                  icon: Icons.location_on,
-                  color: kRed,
-                  active: true,
-                  onTap: _pickTo,
-                ),
-              ],
-            ),
-            Positioned(
-              right: 16,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Material(
-                  color: Colors.white,
-                  elevation: 3,
-                  shadowColor: kBrand.withAlpha(90),
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    tooltip: app.tr('Swap', 'மாற்று'),
-                    icon: const Icon(Icons.swap_vert_rounded, color: kBrand),
-                    onPressed: _swap,
-                  ),
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         if (_viaId == null)
-          DashedBox(
+          InkWell(
             onTap: _pickVia,
+            borderRadius: BorderRadius.circular(14),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.add_circle_outline_rounded, size: 19, color: kBrand),
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(app.tr('Add a via stop (optional)', 'வழியில் உள்ள இடம் சேர் (விருப்பம்)'), style: ts(bs(14), weight: FontWeight.w700, color: kBrand))),
+                  const Icon(Icons.add_circle_outline_rounded, size: 24, color: kNxNavy),
+                  const SizedBox(width: 10),
+                  Flexible(child: Text(app.tr('Add a via stop', 'வழி நிறுத்தம் சேர்க்கவும்'), style: ts(bs(18), weight: FontWeight.w600, color: kNxNavy))),
                 ],
               ),
             ),
           )
         else
           Container(
-            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-            decoration: BoxDecoration(color: kBrand.withAlpha(20), borderRadius: BorderRadius.circular(14)),
+            padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+            decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: kNxBorder)),
             child: Row(
               children: [
-                const Icon(Icons.alt_route, color: kBrand, size: 20),
+                const Icon(Icons.alt_route, color: kNxNavy, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: GestureDetector(
                     onTap: _pickVia,
-                    child: Text(
-                      '${app.tr('Via', 'வழி')}: ${repo.placeName(_viaId!)}',
-                      style: ts(bs(15), weight: FontWeight.w800),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text('${app.tr('Via', 'வழி')}: ${repo.placeName(_viaId!)}', style: ts(bs(17), weight: FontWeight.w800, color: kNxInk), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
-                IconButton(icon: const Icon(Icons.close_rounded, size: 20), onPressed: () => setState(() => _viaId = null)),
+                IconButton(icon: const Icon(Icons.close_rounded, size: 21, color: kNxInk), onPressed: () => setState(() => _viaId = null)),
               ],
             ),
           ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: const Color(0xFFE8EDF6), borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(color: const Color(0xFFE8EEF7), borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder)),
           child: Row(
             children: [
-              _day(app.tr('Today', 'இன்று'), isToday ? Icons.check_rounded : Icons.radio_button_unchecked, isToday, () => setState(() => _date = today)),
-              _day(app.tr('Tomorrow', 'நாளை'), isTomorrow ? Icons.check_rounded : Icons.radio_button_unchecked, isTomorrow, () => setState(() => _date = tomorrow)),
-              _day(!isToday && !isTomorrow ? fmtDate(_date) : app.tr('Pick date', 'தேதி'), Icons.calendar_month_rounded, !isToday && !isTomorrow, _pickDate),
+              _day(app.tr('Today', 'இன்று'), isToday, () => setState(() => _date = today)),
+              _day(app.tr('Tomorrow', 'நாளை'), isTomorrow, () => setState(() => _date = tomorrow)),
+              _day(custom ? fmtDate(_date) : app.tr('Pick date', 'தேதி'), custom, _pickDate),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        BusPrimaryButton(label: app.tr('Search buses', 'பேருந்துகளைத் தேடு'), icon: Icons.search_rounded, onTap: _search),
+        const SizedBox(height: 14),
+        _searchButton(),
       ],
+    );
+  }
+
+  Widget _searchButton() {
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        height: 62,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+          boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 12, offset: Offset(0, 5))],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: _search,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.search_rounded, color: Color(0xFFFFD275), size: 30),
+              const SizedBox(width: 12),
+              Text(app.tr('Search buses', 'பேருந்துகளைத் தேடு'), style: ts(bs(21), weight: FontWeight.w800, color: Colors.white)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -417,27 +412,30 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
       );
     }
     final ok = repo.lastError == null;
-    return Row(
-      children: [
-        Container(width: 9, height: 9, decoration: BoxDecoration(color: ok ? kGreen : const Color(0xFFB26A00), shape: BoxShape.circle)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            ok
-                ? app.tr('Timetable updated ${agoText(repo.lastSync)}', 'நேரங்கள் புதுப்பிக்கப்பட்டது: ${agoText(repo.lastSync)}')
-                : '${repo.lastError} ${app.tr('Showing the last saved timetable.', 'கடைசியாகச் சேமித்த நேரங்கள் காட்டப்படுகின்றன.')}',
-            style: ts(bs(13), color: kMuted, weight: FontWeight.w600),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 6, 8),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.5)),
+      child: Row(
+        children: [
+          Icon(ok ? Icons.info_outline_rounded : Icons.warning_amber_rounded, size: 24, color: ok ? kNxNavy : const Color(0xFFB26A00)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              ok
+                  ? app.tr('Timetable updated ${agoText(repo.lastSync)}', 'நேரங்கள் புதுப்பிக்கப்பட்டது: ${agoText(repo.lastSync)}')
+                  : '${repo.lastError} ${app.tr('Showing the last saved timetable.', 'கடைசியாகச் சேமித்த நேரங்கள் காட்டப்படுகின்றன.')}',
+              style: ts(bs(15), color: kNxMuted, weight: FontWeight.w600, height: 1.3),
+            ),
           ),
-        ),
-        repo.syncing
-            ? const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
-            : IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: app.tr('Refresh', 'புதுப்பி'),
-                icon: const Icon(Icons.refresh_rounded, size: 22, color: kInk),
-                onPressed: () => repo.sync(),
-              ),
-      ],
+          repo.syncing
+              ? const Padding(padding: EdgeInsets.all(14), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+              : IconButton(
+                  tooltip: app.tr('Refresh', 'புதுப்பி'),
+                  icon: const Icon(Icons.refresh_rounded, size: 26, color: kNxInk),
+                  onPressed: () => repo.sync(),
+                ),
+        ],
+      ),
     );
   }
 
@@ -451,106 +449,65 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
         final recents = repo.recents.where((s) => repo.places[s.fromId] != null && repo.places[s.toId] != null).toList();
         final popular = _popular();
         return Scaffold(
-          backgroundColor: kBusBg,
-          body: HeaderList(header: ScreenHeader(
-                kind: HeaderKind.bus,
-                title: app.tr('Bus Timings', 'பேருந்து நேரங்கள்'),
-                subtitle: app.tr('Find the next bus from and to Aruppukottai', 'அருப்புக்கோட்டைக்கு வரும், செல்லும் பேருந்துகளைத் தேடுங்கள்'),
-                trailing: const [LangToggle()],
-              ), children: [
-              const SizedBox(height: 18),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _searchCard()),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          backgroundColor: kNxBg,
+          body: Column(
+            children: [
+              const NxTopBar(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 24),
                   children: [
-                    _statusCard(),
-                    if (notices.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      SoftCard(
-                        color: const Color(0xFFFFF1D6),
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NoticesScreen())),
-                        child: Row(children: [
-                          const IconBubble(Icons.campaign_rounded, color: Color(0xFFB26A00), size: 40),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              app.tr('${notices.length} notice(s) for today', 'இன்று ${notices.length} அறிவிப்பு(கள்)'),
-                              style: ts(14.5, weight: FontWeight.w800),
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right_rounded),
-                        ]),
-                      ),
-                    ],
-                    if (recents.isNotEmpty) ...[
-                      SectionTitle(app.tr('Recent searches', 'சமீபத்திய தேடல்கள்')),
-                      for (final s in recents)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE3EAF6))),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () => _go(s),
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(10)),
-                                    child: const Icon(Icons.history_rounded, size: 20, color: kBrand),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text('${repo.placeName(s.fromId)} → ${repo.placeName(s.toId)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(bs(14.5), weight: FontWeight.w700)),
-                                  ),
-                                  const Icon(Icons.chevron_right_rounded, color: kMuted),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                    if (popular.isNotEmpty) ...[
-                      SectionTitle(app.tr('Popular from Aruppukottai', 'அருப்புக்கோட்டையிலிருந்து பிரபலமானவை')),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                    NxHero(
+                      eyebrow: app.tr('Local travel', 'உள்ளூர் பயணம்'),
+                      title: app.tr('Bus Timings', 'பேருந்து நேரங்கள்'),
+                      subtitle: app.tr('Buses coming to our town', 'நம் ஊருக்கு வரும் பேருந்துகள்'),
+                      place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                      asset: 'bus',
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final p in popular)
-                            InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () {
-                                setState(() => _toId = p.id);
-                                _search();
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD5E2F7))),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.near_me_rounded, size: 16, color: kBrand),
-                                    const SizedBox(width: 7),
-                                    Text(p.name(app.lang), style: ts(bs(14), weight: FontWeight.w700)),
-                                  ],
-                                ),
+                          _searchCard(),
+                          const SizedBox(height: 16),
+                          _statusCard(),
+                          if (recents.isNotEmpty) ...[
+                            NxSectionHead(app.tr('Recent searches', 'சமீப தேடல்கள்')),
+                            for (var i = 0; i < recents.length; i++)
+                              NxLinkRow(
+                                icon: Icons.history_rounded,
+                                label: '${repo.placeName(recents[i].fromId)} → ${repo.placeName(recents[i].toId)}',
+                                last: i == recents.length - 1,
+                                onTap: () => _go(recents[i]),
                               ),
+                          ],
+                          if (popular.isNotEmpty) ...[
+                            NxSectionHead(app.tr('Popular places', 'பிரபல இடங்கள்')),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                for (final p in popular)
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(26),
+                                    onTap: () {
+                                      setState(() => _toId = p.id);
+                                      _search();
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: kNxBorder, width: 1.5)),
+                                      child: Text(p.name(app.lang), style: ts(bs(18), weight: FontWeight.w700, color: kNxNavy)),
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
-                    ],
-                    SectionTitle(app.tr('Quick links', 'விரைவு இணைப்புகள்')),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _QuickTile(
-                            color: kBrand,
+                          ],
+                          NxSectionHead(app.tr('Quick links', 'விரைவு இணைப்புகள்')),
+                          NxLinkRow(
                             icon: Icons.departure_board_rounded,
-                            label: app.tr('Bus stand board', 'பேருந்து நிலைய பலகை'),
+                            label: app.tr('Bus stand board', 'பேருந்து நிலையம்'),
                             onTap: () {
                               final id = _fromId ?? repo.placeByName('Aruppukottai')?.id;
                               if (id == null) {
@@ -560,49 +517,34 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
                               Navigator.push(context, MaterialPageRoute(builder: (_) => DeparturesScreen(placeId: id)));
                             },
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _QuickTile(
-                            color: kBrandLight,
+                          NxLinkRow(
                             icon: Icons.campaign_rounded,
                             label: app.tr('Notices', 'அறிவிப்புகள்'),
+                            badge: notices.isEmpty ? null : '${notices.length}',
                             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NoticesScreen())),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _QuickTile(
-                            color: const Color(0xFF2E7D32),
-                            icon: Icons.add_road_rounded,
-                            label: app.tr('Add bus / timing', 'பேருந்து / நேரம் சேர்'),
+                          NxLinkRow(
+                            icon: Icons.more_time_rounded,
+                            label: app.tr('Add bus / timing', 'நேரம் சேர்க்க'),
                             onTap: () => openAddBus(context),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _QuickTile(
-                            color: const Color(0xFF6A1B9A),
-                            icon: Icons.history_edu_rounded,
+                          NxLinkRow(
+                            icon: Icons.fact_check_outlined,
                             label: app.tr('My entries', 'என் பதிவுகள்'),
+                            last: true,
                             onTap: () => openMyEntries(context),
                           ),
-                        ),
-                      ],
-                    ),
-                    if ((repo.settings['Bus.DisclaimerEn'] ?? '').isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 18),
-                        child: Text(
-                          app.tr(repo.settings['Bus.DisclaimerEn'] ?? '', repo.settings['Bus.DisclaimerTa'] ?? ''),
-                          textAlign: TextAlign.center,
-                          style: ts(12, color: kMuted, height: 1.4),
-                        ),
+                          if ((repo.settings['Bus.DisclaimerEn'] ?? '').isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 18),
+                              child: Text(
+                                app.tr(repo.settings['Bus.DisclaimerEn'] ?? '', repo.settings['Bus.DisclaimerTa'] ?? ''),
+                                style: ts(12.5, color: kNxMuted, height: 1.4),
+                              ),
+                            ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),
@@ -610,30 +552,6 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-class _QuickTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickTile({required this.icon, required this.color, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return SoftCard(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      child: Column(
-        children: [
-          IconBubble(icon, color: color, size: 54),
-          const SizedBox(height: 10),
-          Text(label, textAlign: TextAlign.center, style: ts(13, weight: FontWeight.w700, height: 1.25)),
-        ],
-      ),
     );
   }
 }

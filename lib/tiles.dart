@@ -73,8 +73,8 @@ const List<TileInfo> kTiles = [
       live: true),
   TileInfo(
       key: 'food',
-      title: 'Food & Hotels',
-      titleTa: 'உணவகங்கள்',
+      title: 'Food Delivery',
+      titleTa: 'உணவு டெலிவரி',
       icon: Icons.restaurant_rounded,
       color: kTileFood,
       live: true),
@@ -102,7 +102,52 @@ const List<TileInfo> kTiles = [
       titleTa: 'AI உதவியாளர்',
       icon: Icons.smart_toy_rounded,
       color: kTileAi),
+  TileInfo(
+      key: 'hospitals',
+      title: 'Hospitals',
+      titleTa: 'மருத்துவமனைகள்',
+      icon: Icons.local_hospital_rounded,
+      color: kTileHospital),
+  TileInfo(
+      key: 'radio',
+      title: 'FM Radio',
+      titleTa: 'FM ரேடியோ',
+      icon: Icons.radio_rounded,
+      color: kTileRadio),
 ];
+
+const Color kTileHospital = Color(0xFFD93025);
+const Color kTileRadio = Color(0xFF1A73E8);
+
+/// The 3D home-screen pictures (assets/icons/home/<name>.webp). Without the picture the plain icon is shown.
+const Map<String, String> _tileAssets = {
+  'bus': 'bus',
+  'train': 'train',
+  'news': 'news',
+  'classifieds': 'jobs',
+  'parcel': 'rides',
+  'services': 'services',
+  'hospitals': 'hospitals',
+  'food': 'food',
+  'shops': 'shops',
+  'radio': 'radio',
+  'report': 'report',
+  'ai': 'ai',
+};
+
+Widget tileImage(TileInfo t, double size) {
+  final plain = SizedBox(width: size, height: size, child: Center(child: Icon(t.icon, color: t.color, size: size * 0.6)));
+  final name = _tileAssets[t.key];
+  if (name == null) return plain;
+  return Image.asset(
+    'assets/icons/home/$name.webp',
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+    filterQuality: FilterQuality.medium,
+    errorBuilder: (c, e, s) => plain,
+  );
+}
 
 IconData _iconFor(String name) {
   switch (name) {
@@ -149,8 +194,9 @@ List<TileInfo> currentTiles() {
   // AI Assistant is live (switch: Assistant.Enabled = '0' puts it back to "Coming soon"). Train Timings is live (switch: Trains.Enabled = '0' hides it again).
   return all.where((t) => !noRides || t.key != 'parcel').map((t) {
     bool live = t.live;
-    if (t.key == 'food') live = showFood;
-    if (t.key == 'shops') live = showShops;
+    // Food Delivery and Local shops stay "Coming soon" for now. Set kFoodShopsComingSoon = false to go back to the App.ShowFood / App.ShowShops server switches.
+    if (t.key == 'food') live = kFoodShopsComingSoon ? false : showFood;
+    if (t.key == 'shops') live = kFoodShopsComingSoon ? false : showShops;
     if (t.key == 'ai') live = (repo.settings['Assistant.Enabled'] ?? '1') != '0';
     if (t.key == 'train') live = !noTrain;
     if (live == t.live) return t;
@@ -159,7 +205,10 @@ List<TileInfo> currentTiles() {
 }
 
 /// The home screen hides Food & Hotels and Shops completely until they are switched on (they still show as "Coming soon" in All services).
-bool showOnHome(TileInfo t) => (t.key != 'food' || showFood) && (t.key != 'shops' || showShops);
+bool showOnHome(TileInfo t) => kFoodShopsComingSoon || ((t.key != 'food' || showFood) && (t.key != 'shops' || showShops));
+
+/// true = Food Delivery and Local shops show on Home as "Coming soon" (the modules stay in the app, hidden behind this switch).
+const bool kFoodShopsComingSoon = true;
 
 List<TileInfo> _allTiles() {
   if (repo.sections.isEmpty) return kTiles;
@@ -172,10 +221,12 @@ List<TileInfo> _allTiles() {
     final base = fallback.isEmpty ? null : fallback.first;
     // "parcel" is now Local Rides (the name, icon and line are fixed in the app)
     final rides = key == 'parcel' && base != null;
+    // "food" is Food Delivery (the name is fixed in the app)
+    final food = key == 'food' && base != null;
     list.add(TileInfo(
       key: key,
-      title: rides ? base!.title : (r['nameEn'] ?? '').toString(),
-      titleTa: rides ? base!.titleTa : (r['nameTa'] ?? '').toString(),
+      title: (rides || food) ? base!.title : (r['nameEn'] ?? '').toString(),
+      titleTa: (rides || food) ? base!.titleTa : (r['nameTa'] ?? '').toString(),
       icon: rides ? base!.icon : _iconFor((r['iconName'] ?? '').toString()),
       // colours are fixed in the app (see kTile* in theme.dart): the server colour is not used
       color: base?.color ?? kTileBus,
@@ -183,6 +234,10 @@ List<TileInfo> _allTiles() {
       tagline: rides ? base!.tagline : (r['taglineEn'] ?? '').toString(),
       taglineTa: rides ? base!.taglineTa : (r['taglineTa'] ?? '').toString(),
     ));
+  }
+  // built-in tiles the server list does not have yet (Hospitals, FM Radio)
+  for (final b in kTiles) {
+    if (!list.any((x) => x.key == b.key)) list.add(b);
   }
   return list;
 }

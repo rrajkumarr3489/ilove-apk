@@ -23,6 +23,7 @@ import 'homeservices/home_services_screen.dart';
 import 'rides/rides_screen.dart';
 import 'trains/train_screen.dart';
 import 'home_scene.dart';
+import 'home_video.dart';
 import 'inbox.dart';
 import 'news_submit.dart';
 import 'report_issue.dart';
@@ -196,7 +197,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 }
 
 /// One order everywhere (home, side menu, all services): the order of the design.
-const List<String> kTileOrder = ['bus', 'news', 'food', 'shops', 'parcel', 'services', 'train', 'classifieds', 'report', 'ai'];
+const List<String> kTileOrder = ['bus', 'train', 'news', 'classifieds', 'parcel', 'services', 'hospitals', 'food', 'shops', 'radio', 'report', 'ai'];
 
 List<TileInfo> orderedTiles() {
   final list = List<TileInfo>.of(currentTiles());
@@ -267,50 +268,123 @@ class HomeTab extends StatelessWidget {
         child: child,
       );
 
+  Widget _langToggle() {
+    final ta = app.lang == 'ta';
+    Widget seg(String label, bool on, String code) => GestureDetector(
+          onTap: () => app.setLang(code),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            decoration: BoxDecoration(
+              color: on ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: on ? const [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 1))] : null,
+            ),
+            child: Text(label, style: ts(13, weight: on ? FontWeight.w800 : FontWeight.w600, color: on ? brandDarkNow : kMuted, height: 1.1)),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: kTintSoft, borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [seg('EN', !ta, 'en'), seg('தமிழ்', ta, 'ta')]),
+    );
+  }
+
   Widget _topBar(BuildContext context, int noticeCount) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Stack(
-        alignment: Alignment.center,
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
+      child: Row(
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GestureDetector(
-              onTap: () => Scaffold.of(context).openDrawer(),
-              child: _roundButton(const Icon(Icons.menu_rounded, color: kInk, size: 22)),
+          GestureDetector(
+            onTap: () => Scaffold.of(context).openDrawer(),
+            child: _roundButton(const Icon(Icons.menu_rounded, color: kInk, size: 22)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Image.asset(
+                'assets/icons/home/logo_lockup.png',
+                height: 42,
+                fit: BoxFit.contain,
+                errorBuilder: (c, e, s) => const BrandLogo(height: 40),
+              ),
             ),
           ),
-          const BrandLogo(height: 44),
-          Align(
-            alignment: Alignment.centerRight,
-            child: ListenableBuilder(
-              listenable: inbox,
-              builder: (context, _) {
-                final loggedIn = (app.token ?? '').isNotEmpty;
-                final count = loggedIn ? inbox.unread : noticeCount;
-                return GestureDetector(
-                  onTap: loggedIn ? () => openNotifications(context) : onOpenUpdates,
-                  child: _roundButton(Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      const Icon(Icons.notifications_none_rounded, color: kInk, size: 24),
-                      if (count > 0)
-                        Positioned(
-                          top: -3,
-                          right: -3,
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
-                            child: Text(count > 99 ? '99+' : '$count', style: ts(10.5, weight: FontWeight.w800, color: Colors.white, height: 1.1)),
-                          ),
+          _langToggle(),
+          const SizedBox(width: 8),
+          ListenableBuilder(
+            listenable: inbox,
+            builder: (context, _) {
+              final loggedIn = (app.token ?? '').isNotEmpty;
+              final count = loggedIn ? inbox.unread : noticeCount;
+              return GestureDetector(
+                onTap: loggedIn ? () => openNotifications(context) : onOpenUpdates,
+                child: _roundButton(Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    const Icon(Icons.notifications_none_rounded, color: kInk, size: 24),
+                    if (count > 0)
+                      Positioned(
+                        top: -3,
+                        right: -3,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
+                          child: Text(count > 99 ? '99+' : '$count', style: ts(10.5, weight: FontWeight.w800, color: Colors.white, height: 1.1)),
                         ),
-                    ],
-                  )),
-                );
-              },
+                      ),
+                  ],
+                )),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The home services: two columns, a 3D picture on the left, name + one line on the right.
+  /// Only very light lines that fade out at the ends (one in the middle, one under each row).
+  Widget _iconGrid(BuildContext context, List<TileInfo> list) {
+    final rows = <Widget>[];
+    final lastRow = ((list.length + 1) ~/ 2) - 1;
+    for (var i = 0; i < list.length; i += 2) {
+      final a = list[i];
+      final b = i + 1 < list.length ? list[i + 1] : null;
+      final isLast = (i ~/ 2) == lastRow;
+      rows.add(SizedBox(
+        height: 84,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _HomeRow(tile: a, last: isLast, onTap: () => openTile(context, a))),
+            const SizedBox(width: 1),
+            Expanded(child: b == null ? const SizedBox() : _HomeRow(tile: b, last: isLast, onTap: () => openTile(context, b))),
+          ],
+        ),
+      ));
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Stack(
+        children: [
+          Column(children: rows),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Align(
+                alignment: Alignment.center,
+                child: Container(
+                  width: 1,
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00B8C4D6), Color(0x66B8C4D6), Color(0x66B8C4D6), Color(0x00B8C4D6)], stops: [0, .15, .85, 1]),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -318,31 +392,18 @@ class HomeTab extends StatelessWidget {
     );
   }
 
-  Widget _iconGrid(BuildContext context, List<TileInfo> list) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: GridView.count(
-        padding: EdgeInsets.zero,
-        crossAxisCount: 4,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 6,
-        crossAxisSpacing: 0,
-        childAspectRatio: 0.82,
-        children: [for (final t in list) _ServiceTile(tile: t, onTap: () => openTile(context, t))],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final banners = _banners();
+    // Top banner video: <media folder>/home_video.mp4 (file name can be changed with the setting Home.Video; Home.Video = 0 turns the video off)
+    final vName = (repo.settings['Home.Video'] ?? 'home_video.mp4').trim();
+    final videoUrl = (vName.isEmpty || vName == '0') ? null : repo.mediaUrl(vName);
     final noticeCount = repo.activeNotices(DateTime.now()).length;
     final all = orderedTiles();
-    // Home shows 8 services as 4 + 4. Food & Hotels and Shops are hidden here; Train Timings and AI Assistant show a "Coming soon" tag.
-    final home = all.where(showOnHome).take(8).toList();
+    // Home shows all 12 services (2 columns x 6). Services that are not switched on yet (Food & Hotels, Shops, Hospitals, FM Radio) show a "Soon" tag.
+    final home = all.take(12).toList();
     final top = MediaQuery.of(context).padding.top;
-    const bannerH = 200.0;
+    const bannerH = 190.0;
     return Container(
       color: kBg,
       child: ListView(
@@ -353,17 +414,42 @@ class HomeTab extends StatelessWidget {
             padding: EdgeInsets.only(top: top + 6, bottom: 8),
             child: _topBar(context, noticeCount),
           ),
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.only(bottom: 10),
+            alignment: Alignment.center,
+            child: Text(app.tr('Aruppukottai, in our hands', 'அருப்புக்கோட்டை, நம் கைக்குள்'), style: ts(13.5, weight: FontWeight.w600, color: const Color(0xFF9A7424))),
+          ),
           const SizedBox(height: 10),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              height: bannerH,
-              child: banners.isEmpty
-                  ? ClipRRect(borderRadius: BorderRadius.circular(18), child: const CustomPaint(painter: HomeScenePainter(), size: Size.infinite))
-                  : BannerCarousel(key: ValueKey(banners.map((e) => e.url).join(',')), items: banners, height: bannerH, radius: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(21),
+                boxShadow: const [BoxShadow(color: Color(0x1F1D5282), blurRadius: 10, offset: Offset(0, 3))],
+              ),
+              child: HomeVideoBanner(
+                key: ValueKey(videoUrl ?? ''),
+                url: videoUrl,
+                height: bannerH,
+                radius: 18,
+                fallback: SizedBox(
+                  height: bannerH,
+                  child: banners.isEmpty
+                      ? ClipRRect(borderRadius: BorderRadius.circular(18), child: const CustomPaint(painter: HomeScenePainter(), size: Size.infinite))
+                      : BannerCarousel(key: ValueKey(banners.map((e) => e.url).join(',')), items: banners, height: bannerH, radius: 18),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
+          Container(
+            height: 2,
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF2A6AA8), Color(0xFFD9B35A)])),
+          ),
+          _sectionHead(app.tr('Know our town', 'நம் ஊரை அறிய'), app.tr('List', 'பட்டியல்') + ' ›', onAllServices),
           _iconGrid(context, home),
           _NewsSection(onMore: onAllServices),
         ],
@@ -371,6 +457,116 @@ class HomeTab extends StatelessWidget {
     );
   }
 }
+
+/// Section heading of the home page: a small blue-gold bar, the title, and a link on the right.
+Widget _sectionHead(String title, String link, VoidCallback onTap, {EdgeInsets pad = const EdgeInsets.fromLTRB(16, 16, 16, 4)}) {
+  return Padding(
+    padding: pad,
+    child: Row(
+      children: [
+        Container(
+          width: 4,
+          height: 22,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1D5282), Color(0xFFD9B35A)])),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(19, weight: FontWeight.w800, color: kInk))),
+        GestureDetector(onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(link, style: ts(13, weight: FontWeight.w600, color: brandNow)))),
+      ],
+    ),
+  );
+}
+
+/// The one line under each service name on the home page (English, Tamil).
+const Map<String, List<String>> _homeSubs = {
+  'bus': ['Bus routes', 'பேருந்து வழித்தடங்கள்'],
+  'train': ['Train routes', 'ரயில் வழித்தடங்கள்'],
+  'news': ['Our town news', 'நம் ஊர் செய்திகள்'],
+  'classifieds': ['Local jobs', 'உள்ளூர் வேலைகள்'],
+  'parcel': ['Auto · Load', 'ஆட்டோ · சரக்கு'],
+  'services': ['Local help', 'உள்ளூர் உதவி'],
+  'hospitals': ['Govt · Private', 'அரசு · தனியார்'],
+  'food': ['Order · Delivery', 'ஆர்டர் · டெலிவரி'],
+  'shops': ['Local shops', 'உள்ளூர் கடைகள்'],
+  'radio': ['Live songs', 'நேரலை பாடல்கள்'],
+  'report': ['Town problems', 'ஊர் பிரச்சினைகள்'],
+  'ai': ['Ask anything', 'கேள்வி கேளுங்கள்'],
+};
+
+/// One service on the home page.
+class _HomeRow extends StatelessWidget {
+  final TileInfo tile;
+  final VoidCallback onTap;
+  final bool last;
+
+  const _HomeRow({required this.tile, required this.onTap, this.last = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final ta = app.lang == 'ta';
+    final title = ta ? tile.titleTa : tile.title;
+    final sub = _homeSubs[tile.key];
+    final line = sub != null ? (ta ? sub[1] : sub[0]) : _tileTag(tile);
+    return InkWell(
+      onTap: onTap,
+      child: Stack(
+        children: [
+          Container(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+        child: Row(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Opacity(opacity: tile.live ? 1 : 0.6, child: tileImage(tile, 54)),
+                if (!tile.live)
+                  Positioned(
+                    top: -2,
+                    left: -2,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(color: kMuted, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 1.2)),
+                      child: Text(app.tr('Soon', 'விரைவில்'), style: ts(8.5, weight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(ta ? 14 : 14.5, weight: FontWeight.w700, color: kInk, height: 1.2)),
+                  if (line.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(ta ? 11 : 11.5, color: const Color(0xFF5D6B82), height: 1.2)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+          ),
+          if (!last)
+            Positioned(
+              left: 70,
+              right: 14,
+              bottom: 0,
+              child: Container(
+                height: 1,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: [Color(0x00B8C4D6), Color(0x66B8C4D6), Color(0x00B8C4D6)], stops: [0, .5, 1]),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 
 class _BannerItem {
   final String url;
@@ -555,16 +751,11 @@ class _NewsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Row(
-              children: [
-                Expanded(child: Text(app.tr("Today's news", 'இன்றைய செய்திகள்'), style: ts(16, weight: FontWeight.w700))),
-                GestureDetector(onTap: onMore, child: Text(app.tr('See all', 'அனைத்தும்'), style: ts(13, weight: FontWeight.w600, color: brandNow))),
-              ],
-            ),
+          Transform.translate(
+            offset: const Offset(-4, 0),
+            child: _sectionHead(app.tr("Today's news", 'இன்றைய செய்திகள்'), app.tr('See all', 'அனைத்தும்'), onMore, pad: const EdgeInsets.fromLTRB(0, 0, 0, 6)),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -820,12 +1011,15 @@ class AllServicesTab extends StatelessWidget {
         final soon = tiles.where((t) => !t.live).toList();
         return Container(
           color: Colors.white,
-          child: HeaderList(header: ScreenHeader(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              ScreenHeader(
                 kind: HeaderKind.services,
                 showBack: false,
                 title: app.tr('All services', 'அனைத்து சேவைகள்'),
                 subtitle: app.tr('Everything in Aruppukottai, one place', 'அருப்புக்கோட்டை முழுவதும் ஒரே இடத்தில்'),
-              ), padding: const EdgeInsets.only(bottom: 24), children: [
+              ),
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -886,8 +1080,6 @@ class _ServiceCard extends StatelessWidget {
     final title = app.lang == 'ta' ? tile.titleTa : tile.title;
     final tag = _tileTag(tile);
     final color = soon ? kMuted : tile.color;
-    final url = repo.mediaUrl('tile_${tile.key}.png');
-    final glyph = Icon(tile.icon, color: color, size: 26);
     return Material(
       color: Color.alphaBlend(color.withAlpha(soon ? 18 : 28), Colors.white),
       borderRadius: BorderRadius.circular(20),
@@ -911,11 +1103,9 @@ class _ServiceCard extends StatelessWidget {
                       Container(
                         width: 46,
                         height: 46,
-                        padding: EdgeInsets.all(url == null ? 0 : 8),
+                        padding: const EdgeInsets.all(5),
                         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                        child: url == null
-                            ? glyph
-                            : CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, placeholder: (c, u) => glyph, errorWidget: (c, u, e) => glyph),
+                        child: Opacity(opacity: soon ? 0.6 : 1, child: tileImage(tile, 36)),
                       ),
                       const Spacer(),
                       if (soon)
@@ -1000,7 +1190,7 @@ class _AppDrawer extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                    child: const BrandLogo(height: 40),
+                    child: Image.asset('assets/icons/home/logo_lockup.png', height: 40, fit: BoxFit.contain, errorBuilder: (c, e, s) => const BrandLogo(height: 40)),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1235,7 +1425,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
         icon: const Icon(Icons.add),
         label: Text(app.tr('Add news', 'செய்தி சேர்க்க')),
       ),
-      body: HeaderColumn(
+      body: Column(
         children: [
           ScreenHeader(
             kind: HeaderKind.news,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'brand_logo.dart';
 import 'theme.dart';
 import 'theme_color.dart';
 
@@ -12,19 +11,47 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
   late final AnimationController _in;
+  late final AnimationController _beat;
 
   @override
   void initState() {
     super.initState();
     _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+    _beat = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700))..repeat();
   }
 
   @override
   void dispose() {
     _in.dispose();
+    _beat.dispose();
     super.dispose();
+  }
+
+  /// The blue icon with the gold heart; only the heart beats ("lub-dub"), softly.
+  Widget _logoIcon(double size) {
+    final scale = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.14).chain(CurveTween(curve: Curves.easeOut)), weight: 12),
+      TweenSequenceItem(tween: Tween(begin: 1.14, end: 1.0).chain(CurveTween(curve: Curves.easeIn)), weight: 12),
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.09).chain(CurveTween(curve: Curves.easeOut)), weight: 10),
+      TweenSequenceItem(tween: Tween(begin: 1.09, end: 1.0).chain(CurveTween(curve: Curves.easeIn)), weight: 12),
+      TweenSequenceItem(tween: ConstantTween(1.0), weight: 54),
+    ]).animate(_beat);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/icons/home/logo_icon_base.png', fit: BoxFit.contain, errorBuilder: (c, e, s) => Container(decoration: BoxDecoration(color: brandNow, borderRadius: BorderRadius.circular(size * 0.23)))),
+          ScaleTransition(
+            scale: scale,
+            child: Image.asset('assets/icons/home/logo_heart.png', fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.favorite_border_rounded, color: const Color(0xFFFFD275), size: size * 0.5)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -42,7 +69,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           children: [
             FadeTransition(
               opacity: fade,
-              child: ScaleTransition(scale: Tween<double>(begin: 0.6, end: 1.0).animate(pop), child: BrandIcon(size: size)),
+              child: ScaleTransition(scale: Tween<double>(begin: 0.6, end: 1.0).animate(pop), child: _logoIcon(size)),
             ),
             const SizedBox(height: 26),
             FadeTransition(
