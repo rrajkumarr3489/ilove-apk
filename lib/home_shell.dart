@@ -499,6 +499,26 @@ const Map<String, List<String>> _homeSubs = {
   'ai': ['Ask anything', 'கேள்வி கேளுங்கள்'],
 };
 
+/// Service name: two words may use two lines, but one long word (for example "மருத்துவமனைகள்") is shrunk to fit one line instead of breaking in the middle.
+Widget _fitTitle(String text, TextStyle style) {
+  if (text.contains(' ')) return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
+  return FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(text, maxLines: 1, style: style));
+}
+
+/// News without a picture: the news 3D icon on a soft background.
+Widget _newsNoPic() => Container(
+      color: const Color(0xFFEAF1FA),
+      child: Center(
+        child: Image.asset(
+          'assets/icons/home/news.webp',
+          width: 62,
+          height: 62,
+          fit: BoxFit.contain,
+          errorBuilder: (c, e, s) => const Icon(Icons.newspaper_rounded, color: kMuted, size: 34),
+        ),
+      ),
+    );
+
 /// One service on the home page.
 class _HomeRow extends StatelessWidget {
   final TileInfo tile;
@@ -544,7 +564,7 @@ class _HomeRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(ta ? 14 : 14.5, weight: FontWeight.w700, color: kInk, height: 1.2)),
+                  _fitTitle(title, ts(ta ? 14 : 14.5, weight: FontWeight.w700, color: kInk, height: 1.2)),
                   if (line.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(ta ? 11 : 11.5, color: const Color(0xFF5D6B82), height: 1.2)),
@@ -815,12 +835,12 @@ class _NewsCard extends StatelessWidget {
               width: 110,
               height: 78,
               child: img == null
-                  ? Container(color: kLine, child: const Icon(Icons.image_outlined, color: kMuted))
+                  ? _newsNoPic()
                   : CachedNetworkImage(
                       imageUrl: img,
                       fit: BoxFit.cover,
                       placeholder: (c, u) => Container(color: kLine),
-                      errorWidget: (c, u, e) => Container(color: kLine, child: const Icon(Icons.image_outlined, color: kMuted)),
+                      errorWidget: (c, u, e) => _newsNoPic(),
                     ),
             ),
           ),
