@@ -20,6 +20,7 @@ import 'food/food_home_screen.dart';
 import 'shops/shop_widgets.dart' show kShopsRoute;
 import 'shops/shops_home_screen.dart';
 import 'homeservices/home_services_screen.dart';
+import 'radio/radio_screen.dart' show RadioScreen;
 import 'rides/rides_screen.dart';
 import 'trains/train_screen.dart';
 import 'home_scene.dart';
@@ -229,6 +230,8 @@ void openTile(BuildContext context, TileInfo t) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeServicesScreen()));
   } else if (t.key == 'parcel') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const RidesScreen()));
+  } else if (t.key == 'radio') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const RadioScreen()));
   } else if (t.key == 'train') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainScreen()));
   } else if (t.key == 'ai') {
