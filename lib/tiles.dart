@@ -197,6 +197,7 @@ List<TileInfo> currentTiles() {
     // Food Delivery and Local shops stay "Coming soon" for now. Set kFoodShopsComingSoon = false to go back to the App.ShowFood / App.ShowShops server switches.
     if (t.key == 'food') live = kFoodShopsComingSoon ? false : showFood;
     if (t.key == 'shops') live = kFoodShopsComingSoon ? false : showShops;
+    if (t.key == 'hospitals') live = (repo.settings['Hospitals.Enabled'] ?? '0') == '1';
     if (t.key == 'radio') live = (repo.settings['Radio.Enabled'] ?? '0') == '1';
     if (t.key == 'ai') live = (repo.settings['Assistant.Enabled'] ?? '1') != '0';
     if (t.key == 'train') live = !noTrain;
