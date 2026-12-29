@@ -500,11 +500,8 @@ const Map<String, List<String>> _homeSubs = {
   'ai': ['Ask anything', 'கேள்வி கேளுங்கள்'],
 };
 
-/// Service name: two words may use two lines, but one long word (for example "மருத்துவமனைகள்") is shrunk to fit one line instead of breaking in the middle.
-Widget _fitTitle(String text, TextStyle style) {
-  if (text.contains(' ')) return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
-  return FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(text, maxLines: 1, style: style));
-}
+/// Service name: same font size for every tile; long names use up to two lines.
+Widget _fitTitle(String text, TextStyle style) => Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
 
 /// News without a picture: the news 3D icon on a soft background.
 Widget _newsNoPic() => Container(

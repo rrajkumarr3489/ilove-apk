@@ -4,10 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../bus/bus_api.dart';
-import '../screen_header.dart';
-import '../theme.dart' hide ts;
-import '../ui_unify.dart';
-import '../widgets.dart' show LangToggle;
+import '../new_header.dart';
+import '../theme.dart';
 import 'rides_submit.dart';
 
 /// Local Rides & Carriers (உள்ளூர் வாகனங்கள்): a call-only directory of auto stands, individual autos, load autos and tri-cycles.
@@ -39,7 +37,8 @@ String _initials(Map<String, dynamic> c) {
   return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
 }
 
-const Color _kBg = Color(0xFFF5F8FE); // same soft page colour as Bus Timings
+const Color _kRed = Color(0xFFB3261E);
+const Color _kCardSoft = Color(0xFFF1F6FC);
 
 
 class RidesScreen extends StatefulWidget {
@@ -168,36 +167,37 @@ class _RidesScreenState extends State<RidesScreen> {
   // ---------- build ----------
   @override
   Widget build(BuildContext context) {
-    final pc = kTileParcel; // cyan, same as the Local Rides icon on the home screen
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) => Scaffold(
-        backgroundColor: _kBg,
-        body: RefreshIndicator(onRefresh: _load, child: _body(pc)),
+        backgroundColor: kNxBg,
+        body: Column(
+          children: [
+            const NxTopBar(),
+            Expanded(child: RefreshIndicator(onRefresh: _load, child: _body())),
+          ],
+        ),
       ),
     );
   }
 
-  /// The same animated header as Bus Timings (here with a moving auto).
-  ScreenHeader _hdr() => ScreenHeader(
-        kind: HeaderKind.rides,
-        title: app.tr('Local Rides & Carriers', 'உள்ளூர் வாகனங்கள்'),
-        subtitle: app.tr('Autos • Load • Tri-cycles', 'ஆட்டோ • லோடு • முச்சக்கரம்'),
-        trailing: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(color: Colors.white.withAlpha(235), borderRadius: BorderRadius.circular(24)),
-            child: const LangToggle(),
-          ),
-        ],
+  Widget _hero() => NxHero(
+        eyebrow: app.tr('Local vehicles', 'உள்ளூர் வாகனங்கள்'),
+        title: app.tr('Local Rides', 'உள்ளூர் வாகனங்கள்'),
+        subtitle: app.tr('Autos, load autos and tri-cycles for trips and goods', 'பயணத்திற்கும் பொருட்களை எடுத்துச் செல்லவும்'),
+        place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+        asset: 'rides',
       );
 
-  Widget _body(Color pc) {
-    if (_loading) return HeaderList(header: _hdr(), padding: EdgeInsets.zero, children: [ const SizedBox(height: 80), const Center(child: CircularProgressIndicator())]);
+  Widget _body() {
+    if (_loading) {
+      return ListView(physics: const AlwaysScrollableScrollPhysics(), children: [_hero(), const SizedBox(height: 60), const Center(child: CircularProgressIndicator())]);
+    }
     if (_err != null && _contacts.isEmpty && _stands.isEmpty) {
-      return HeaderList(header: _hdr(), padding: EdgeInsets.zero, children: [
-        const SizedBox(height: 60),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 30), child: Text(_err!, textAlign: TextAlign.center, style: uts(13, color: kRed))),
+      return ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
+        _hero(),
+        const SizedBox(height: 40),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 30), child: Text(_err!, textAlign: TextAlign.center, style: ts(14, color: _kRed))),
         const SizedBox(height: 12),
         Center(child: TextButton(onPressed: _load, child: Text(app.tr('Try again', 'மீண்டும் முயற்சி')))),
       ]);
@@ -210,160 +210,260 @@ class _RidesScreenState extends State<RidesScreen> {
     final hasQuery = _q.trim().isNotEmpty;
 
     final children = <Widget>[
-      if (_s(_settings['Rides.AllowSubmit']) != '0') _addCard(pc),
-      _searchBox(pc),
+      if (_s(_settings['Rides.AllowSubmit']) != '0') _addRow(),
+      NxSectionHead(app.tr('Search by area', 'பகுதி வாரியாகத் தேடுங்கள்'), padding: const EdgeInsets.fromLTRB(0, 20, 0, 12)),
+      _areaPicker(),
       const SizedBox(height: 10),
-      _areaChips(pc),
-      const SizedBox(height: 16),
-      Text(app.tr('Select Vehicle Type', 'வாகன வகையைத் தேர்ந்தெடுக்கவும்'), style: uts(13.5, weight: FontWeight.w800)),
-      const SizedBox(height: 8),
+      _searchBox(),
+      NxSectionHead(app.tr('Choose vehicle', 'வாகனத்தைத் தேர்ந்தெடுக்கவும்')),
       Row(children: [
-        _catCard(pc, 'auto', Icons.electric_rickshaw_rounded, app.tr('Auto', 'ஆட்டோ'), autoTotal),
-        const SizedBox(width: 8),
-        _catCard(pc, 'load', Icons.local_shipping_rounded, app.tr('Load Auto', 'லோடு ஆட்டோ'), loads.length),
-        const SizedBox(width: 8),
-        _catCard(pc, 'tricycle', Icons.pedal_bike_rounded, app.tr('Tri Cycle', 'முச்சக்கர வண்டி'), tris.length),
+        _catCard('auto', Icons.electric_rickshaw_rounded, app.tr('Auto', 'ஆட்டோ'), autoTotal, asset: 'rides'),
+        const SizedBox(width: 10),
+        _catCard('load', Icons.local_shipping_rounded, app.tr('Load Auto', 'லோடு ஆட்டோ'), loads.length),
+        const SizedBox(width: 10),
+        _catCard('tricycle', Icons.pedal_bike_rounded, app.tr('Tri Cycle', 'முச்சக்கர வண்டி'), tris.length),
       ]),
       const SizedBox(height: 14),
     ];
 
     int shown = 0;
     if (_cat == 'auto') {
-      children.add(_subTabs(pc, stands.length, indiv.length, autoTotal));
-      children.add(const SizedBox(height: 12));
+      children.add(_subTabs(stands.length, indiv.length, autoTotal));
       if (_sub == 'stands' || _sub == 'all') {
         if (stands.isNotEmpty) {
-          children.add(_sectionHead(pc, app.tr('Auto Stands in Aruppukottai', 'அருப்புக்கோட்டை ஆட்டோ ஸ்டாண்டுகள்'), app.tr('Tap a stand to view & call its drivers easily', 'ஸ்டாண்டைத் தட்டி ஓட்டுநர்களின் விவரம் & அழைப்பைப் பாருங்கள்')));
+          children.add(_sectionHead(app.tr('Auto Stands in Aruppukottai', 'ஆட்டோ நிறுத்தங்கள்'), app.tr('Tap a stand to see its drivers and call.', 'ஓட்டுநர்களைக் காண நிறுத்தத்தைத் தேர்ந்தெடுக்கவும்.')));
           for (final st in stands) {
-            children.add(_standCard(pc, st, hasQuery));
+            children.add(_standCard(st, hasQuery));
           }
           shown += stands.length;
         }
       }
       if (_sub == 'individual' || _sub == 'all') {
         if (indiv.isNotEmpty) {
-          children.add(_sectionHead(pc, app.tr('Individual Autos (No Stand)', 'தனிப்பட்ட ஆட்டோக்கள் (ஸ்டாண்ட் இல்லாதவை)'), app.tr('Independent on-call auto drivers by street/area', 'தெரு / பகுதி வாரியான தனிப்பட்ட ஆட்டோ ஓட்டுநர்கள்')));
+          children.add(_sectionHead(app.tr('Individual Autos (No Stand)', 'தனிப்பட்ட ஆட்டோக்கள்'), app.tr('Independent on-call auto drivers by street/area', 'தெரு / பகுதி வாரியான தனிப்பட்ட ஓட்டுநர்கள்')));
           for (final c in indiv) {
-            children.add(_contactCard(pc, c, individual: true));
+            children.add(_contactCard(c, individual: true));
           }
           shown += indiv.length;
         }
       }
     } else if (_cat == 'load') {
       if (loads.isNotEmpty) {
-        children.add(_sectionHead(pc, app.tr('Load Auto Contacts', 'லோடு ஆட்டோ தொடர்புகள்'), app.tr('Mini-load & goods autos across Aruppukottai', 'அருப்புக்கோட்டை சரக்கு & மினி லோடு ஆட்டோக்கள்')));
+        children.add(_sectionHead(app.tr('Load Auto Contacts', 'லோடு ஆட்டோ தொடர்புகள்'), app.tr('Mini-load & goods autos across Aruppukottai', 'அழைக்கவும் அல்லது எண்ணை நகலெடுக்கவும்.')));
         for (final c in loads) {
-          children.add(_contactCard(pc, c));
+          children.add(_contactCard(c));
         }
         shown += loads.length;
       }
     } else {
       if (tris.isNotEmpty) {
-        children.add(_sectionHead(pc, app.tr('Tri-Cycle Carrier Contacts', 'முச்சக்கர வண்டி தொடர்புகள்'), app.tr('Local pedal-cart & narrow-lane carriers', 'உள்ளூர் சரக்கு & குறுகிய தெரு வண்டிகள்')));
+        children.add(_sectionHead(app.tr('Tri-Cycle Carrier Contacts', 'முச்சக்கர வண்டி தொடர்புகள்'), app.tr('Call or copy the number.', 'அழைக்கவும் அல்லது எண்ணை நகலெடுக்கவும்.')));
         for (final c in tris) {
-          children.add(_contactCard(pc, c));
+          children.add(_contactCard(c));
         }
         shown += tris.length;
       }
     }
 
-    if (shown == 0) children.add(_empty(pc));
-
+    if (shown == 0) children.add(_empty());
 
     final notice = app.lang == 'ta' && _s(_settings['Rides.NoticeTa']).isNotEmpty ? _s(_settings['Rides.NoticeTa']) : _s(_settings['Rides.NoticeEn']);
     if (notice.isNotEmpty) {
       children.add(const SizedBox(height: 6));
       children.add(Container(
-        padding: const EdgeInsets.all(12),
-        decoration: uBox(),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: const Color(0xFFFBF3E4), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFF0E2C6))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, size: 17, color: pc),
-          const SizedBox(width: 8),
-          Expanded(child: Text(notice, style: uts(11.5, color: kMuted, height: 1.4))),
+          const Icon(Icons.info_outline_rounded, size: 20, color: kNxGoldDark),
+          const SizedBox(width: 10),
+          Expanded(child: Text(notice, style: ts(13.5, color: const Color(0xFF6B4F1D), height: 1.4))),
         ]),
       ));
     }
-    children.add(const SizedBox(height: 4));
-    children.add(Center(child: Text(app.tr('Tap Call to dial directly • Copy the number in 1 tap', 'நேரடியாக அழைக்க Call தட்டவும் • எண்ணை நகலெடுக்கலாம்'), textAlign: TextAlign.center, style: uts(10.5, color: kMuted))));
+    children.add(Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Text(app.tr('Tap Call to dial directly. You can copy the number in one tap.', 'நேரடியாக அழைக்க "அழை" தட்டவும். எண்ணையும் நகலெடுக்கலாம்.'), style: ts(13, color: kNxMuted, height: 1.4)),
+    ));
 
-    return HeaderList(header: _hdr(), physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.zero, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 30),
+      children: [
+        _hero(),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
       ],
     );
   }
 
-  // ---------- add your number (top of the page, blinking) ----------
-  Widget _addCard(Color pc) {
-    return _BlinkAddBar(
-      color: pc,
-      onAdd: () async {
-        final sent = await openAddRide(context, _stands);
-        if (sent && mounted) _load();
-      },
-      onMine: () => openMyRides(context, _stands),
-    );
-  }
-
-  // ---------- search ----------
-  Widget _searchBox(Color pc) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(app.tr('Search by Area, Stand or Street', 'பகுதி, ஸ்டாண்ட் அல்லது தெரு பெயரால் தேடுக'), style: uts(12, weight: FontWeight.w700, color: kMuted)),
-      const SizedBox(height: 6),
-      Container(
-        decoration: uBox(),
-        child: TextField(
-          controller: _search,
-          onChanged: _setQuery,
-          textInputAction: TextInputAction.search,
-          style: uts(14, weight: FontWeight.w600),
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            hintText: app.tr('Type area e.g. Gandhi Nagar, Bus Stand, SBK...', 'எ.கா. காந்தி நகர், பஸ் ஸ்டாண்ட், SBK...'),
-            hintStyle: uts(13, color: kMuted),
-            prefixIcon: Icon(Icons.search_rounded, color: pc),
-            suffixIcon: _q.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    onPressed: () {
-                      _search.clear();
-                      _setQuery('');
-                    },
-                  ),
+  // ---------- add / my numbers ----------
+  Widget _btn(String label, IconData icon, bool primary, VoidCallback onTap) {
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        height: 58,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: primary ? const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]) : null,
+          color: primary ? null : Colors.white,
+          border: primary ? null : Border.all(color: kNxBorder, width: 1.5),
+          boxShadow: primary ? const [BoxShadow(color: Color(0x401D5282), blurRadius: 10, offset: Offset(0, 4))] : null,
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 23, color: primary ? Colors.white : kNxNavy),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16, weight: FontWeight.w800, color: primary ? Colors.white : kNxNavy))),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _addRow() {
+    return Row(children: [
+      Expanded(
+        flex: 11,
+        child: _btn(app.tr('Add number', 'எண்ணைச் சேர்க்க'), Icons.person_add_alt_1_rounded, true, () async {
+          final sent = await openAddRide(context, _stands);
+          if (sent && mounted) _load();
+        }),
+      ),
+      const SizedBox(width: 12),
+      Expanded(flex: 10, child: _btn(app.tr('My numbers', 'எனது எண்கள்'), Icons.fact_check_outlined, false, () => openMyRides(context, _stands))),
     ]);
   }
 
-  Widget _areaChips(Color pc) {
+  // ---------- area + search ----------
+  String get _areaLabel {
     final cur = _q.trim().toLowerCase();
-    Widget chip(String label, String key) {
-      final on = key.toLowerCase() == cur;
-      return Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: uChip(label, on, () {
-          _search.text = key;
-          _search.selection = TextSelection.collapsed(offset: key.length);
-          _setQuery(key);
-        }, accent: pc),
-      );
+    if (cur.isEmpty) return app.tr('All areas', 'அனைத்துப் பகுதிகள்');
+    for (final a in _areas) {
+      if (_s(a['searchKey']).toLowerCase() == cur) return _t(a, 'labelEn', 'labelTa');
     }
+    return _q.trim();
+  }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: [
-        chip(app.tr('All Areas', 'அனைத்து பகுதி'), ''),
-        for (final a in _areas) chip(_t(a, 'labelEn', 'labelTa'), _s(a['searchKey'])),
-      ]),
+  void _pickArea(String key) {
+    _search.text = key;
+    _search.selection = TextSelection.collapsed(offset: key.length);
+    _setQuery(key);
+  }
+
+  Future<void> _openAreaSheet() async {
+    final cur = _q.trim().toLowerCase();
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) {
+        Widget item(String label, String key) {
+          final on = key.toLowerCase() == cur;
+          return InkWell(
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickArea(key);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(14)),
+                  child: const Icon(Icons.location_on_outlined, color: kNxNavy),
+                ),
+                const SizedBox(width: 14),
+                Expanded(child: Text(label, style: ts(16.5, weight: FontWeight.w700, color: kNxInk))),
+                Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: on ? kNxNavy : kNxBorder, size: 26),
+              ]),
+            ),
+          );
+        }
+
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.75),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.only(bottom: 14),
+              children: [
+                Center(child: Container(margin: const EdgeInsets.only(top: 10), width: 44, height: 4, decoration: BoxDecoration(color: kNxBorder, borderRadius: BorderRadius.circular(2)))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                  child: Text(app.tr('Choose an area', 'பகுதியைத் தேர்வு செய்யுங்கள்'), style: ts(20, weight: FontWeight.w800, color: kNxInk)),
+                ),
+                item(app.tr('All areas', 'அனைத்துப் பகுதிகள்'), ''),
+                for (final a in _areas) item(_t(a, 'labelEn', 'labelTa'), _s(a['searchKey'])),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _areaPicker() {
+    return GestureDetector(
+      onTap: _openAreaSheet,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+        child: Row(children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.location_on_outlined, color: kNxNavy),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(app.tr('Area', 'பகுதி'), style: ts(13, color: kNxMuted, weight: FontWeight.w600)),
+              Text(_areaLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w700, color: kNxInk)),
+            ]),
+          ),
+          const Icon(Icons.keyboard_arrow_down_rounded, color: kNxNavy, size: 28),
+        ]),
+      ),
+    );
+  }
+
+  Widget _searchBox() {
+    return Container(
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+      child: TextField(
+        controller: _search,
+        onChanged: _setQuery,
+        textInputAction: TextInputAction.search,
+        style: ts(16, color: kNxInk),
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          hintText: app.tr('Area, stand or street', 'பகுதி, நிறுத்தம் அல்லது தெரு'),
+          hintStyle: ts(16, color: kNxMuted),
+          prefixIcon: const Icon(Icons.search_rounded, color: kNxNavy),
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+          suffixIcon: _q.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 20, color: kNxMuted),
+                  onPressed: () {
+                    _search.clear();
+                    _setQuery('');
+                  },
+                ),
+        ),
+      ),
     );
   }
 
   // ---------- vehicle type + sub tabs ----------
-  Widget _catCard(Color pc, String id, IconData icon, String label, int count) {
+  Widget _catCard(String id, IconData icon, String label, int count, {String? asset}) {
     final on = _cat == id;
     return Expanded(
       child: GestureDetector(
@@ -371,178 +471,183 @@ class _RidesScreenState extends State<RidesScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           decoration: BoxDecoration(
-            color: on ? pc : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: on ? pc : kBox),
-            boxShadow: on ? [BoxShadow(color: pc.withAlpha(60), blurRadius: 8, offset: const Offset(0, 3))] : kBoxShadow,
+            color: on ? kNxSoft : Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: on ? kNxNavy : kNxBorder, width: on ? 1.8 : 1.4),
           ),
           child: Column(children: [
-            Icon(icon, size: 26, color: on ? Colors.white : pc),
-            const SizedBox(height: 5),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: uts(12, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
-            const SizedBox(height: 3),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
-              decoration: BoxDecoration(color: on ? Colors.white.withAlpha(60) : _kBg, borderRadius: BorderRadius.circular(10)),
-              child: Text('$count', style: uts(11, weight: FontWeight.w800, color: on ? Colors.white : pc)),
+            SizedBox(
+              height: 38,
+              child: asset != null
+                  ? Image.asset('assets/icons/home/$asset.webp', height: 38, fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(icon, size: 32, color: kNxNavy))
+                  : Icon(icon, size: 32, color: kNxNavy),
             ),
+            const SizedBox(height: 6),
+            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: ts(14, weight: FontWeight.w700, color: kNxInk, height: 1.15)),
+            const SizedBox(height: 3),
+            Text('$count', style: ts(14, weight: FontWeight.w800, color: kNxGoldDark)),
           ]),
         ),
       ),
     );
   }
 
-  Widget _subTabs(Color pc, int stands, int indiv, int all) {
+  Widget _subTabs(int stands, int indiv, int all) {
     Widget tab(String id, String label, int n) {
-      return Padding(padding: const EdgeInsets.only(right: 8), child: uChip('$label ($n)', _sub == id, () => setState(() => _sub = id), accent: pc));
+      return Padding(padding: const EdgeInsets.only(right: 8), child: NxChip('$label ($n)', selected: _sub == id, onTap: () => setState(() => _sub = id)));
     }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(children: [
-        tab('stands', app.tr('Auto Stands', 'ஆட்டோ ஸ்டாண்ட்'), stands),
-        tab('individual', app.tr('Individual Autos', 'தனிப்பட்ட ஆட்டோ'), indiv),
+        tab('stands', app.tr('Auto Stands', 'ஆட்டோ நிறுத்தங்கள்'), stands),
+        tab('individual', app.tr('Individual Autos', 'தனி ஆட்டோக்கள்'), indiv),
         tab('all', app.tr('All Autos', 'அனைத்து ஆட்டோ'), all),
       ]),
     );
   }
 
-  Widget _sectionHead(Color pc, String title, String sub) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: uts(16, weight: FontWeight.w800)),
-        const SizedBox(height: 2),
-        Text(sub, style: uts(11.5, color: kMuted)),
-      ]),
-    );
+  Widget _sectionHead(String title, String sub) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      NxSectionHead(title),
+      Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(sub, style: ts(13.5, color: kNxMuted, height: 1.35))),
+    ]);
   }
 
   // ---------- cards ----------
-  Widget _avatar(Map<String, dynamic> c, Color pc) {
-    final id = _int(c['contactId']) ?? 0;
-    final shades = <Color>[pc, Color.alphaBlend(Colors.black.withAlpha(40), pc), Color.alphaBlend(Colors.black.withAlpha(80), pc)];
-    final dark = shades[id.abs() % shades.length];
+  Widget _avatar(Map<String, dynamic> c) {
     return Container(
-      width: 44,
-      height: 44,
+      width: 52,
+      height: 52,
       alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: LinearGradient(colors: [pc, dark], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(14)),
-      child: Text(_initials(c), style: uts(14, weight: FontWeight.w800, color: Colors.white)),
+      decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(16)),
+      child: Text(_initials(c), style: ts(16, weight: FontWeight.w800, color: Colors.white)),
     );
   }
 
   Widget _line(IconData icon, String text, {Color? color}) {
     if (text.trim().isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 13, color: color ?? kMuted)),
-        const SizedBox(width: 5),
-        Expanded(child: Text(text, style: uts(11.5, color: color ?? kMuted, height: 1.35))),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 16, color: color ?? kNxMuted)),
+        const SizedBox(width: 7),
+        Expanded(child: Text(text, style: ts(14, color: color ?? kNxMuted, height: 1.35))),
       ]),
     );
   }
 
-  Widget _callRow(Color pc, Map<String, dynamic> c) {
+  Widget _callRow(Map<String, dynamic> c) {
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: 12),
       child: Row(children: [
         Expanded(
-          child: GestureDetector(
-            onTap: () => _call(c),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(12)),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.call_rounded, size: 16, color: Colors.white),
-                const SizedBox(width: 6),
-                Flexible(child: Text('${app.tr('Call', 'அழை')}  ${_fmtPhone(_s(c['phone']))}', maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(12.5, weight: FontWeight.w800, color: Colors.white))),
-              ]),
+          flex: 6,
+          child: Material(
+            color: Colors.transparent,
+            child: Ink(
+              height: 50,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)])),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => _call(c),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.call_rounded, size: 20, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(app.tr('Call', 'அழை'), style: ts(16, weight: FontWeight.w800, color: Colors.white)),
+                ]),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: () => _copy(c),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: pc)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.copy_rounded, size: 15, color: pc),
-              const SizedBox(width: 5),
-              Text(app.tr('Copy', 'நகலெடு'), style: uts(12, weight: FontWeight.w800, color: pc)),
-            ]),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 6,
+          child: Material(
+            color: Colors.transparent,
+            child: Ink(
+              height: 50,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: Colors.white, border: Border.all(color: kNxBorder, width: 1.5)),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => _copy(c),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.copy_rounded, size: 18, color: kNxNavy),
+                  const SizedBox(width: 8),
+                  Text(app.tr('Copy', 'நகலெடு'), style: ts(16, weight: FontWeight.w800, color: kNxNavy)),
+                ]),
+              ),
+            ),
           ),
         ),
       ]),
     );
   }
 
-  Widget _vehicleBadge(Color pc, String no) {
+  Widget _vehicleBadge(String no) {
     if (no.trim().isEmpty) return const SizedBox.shrink();
     return Container(
-      margin: const EdgeInsets.only(top: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: pc.withAlpha(24), borderRadius: BorderRadius.circular(7)),
-      child: Text(no, style: uts(10.5, weight: FontWeight.w800, color: pc)),
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(10)),
+      child: Text(no, style: ts(12.5, weight: FontWeight.w700, color: kNxNavy)),
     );
   }
 
   /// One driver / carrier. [individual] = an auto without a stand (shows the "No Stand" badge).
-  Widget _contactCard(Color pc, Map<String, dynamic> c, {bool individual = false, bool inStand = false}) {
+  Widget _contactCard(Map<String, dynamic> c, {bool individual = false, bool inStand = false}) {
     final address = _t(c, 'addressEn', 'addressTa');
     final areaTag = _t(c, 'areaTagEn', 'areaTagTa');
     final note = _t(c, 'noteEn', 'noteTa');
+    final phone = _fmtPhone(_s(c['phone']));
     final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _avatar(c, pc),
-        const SizedBox(width: 10),
+        _avatar(c),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_t(c, 'nameEn', 'nameTa'), style: uts(14, weight: FontWeight.w800)),
-            _vehicleBadge(pc, _s(c['vehicleNo'])),
+            Text(_t(c, 'nameEn', 'nameTa'), style: ts(17, weight: FontWeight.w800, color: kNxInk, height: 1.2)),
+            _vehicleBadge(_s(c['vehicleNo'])),
           ]),
         ),
-        if (individual)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(8)),
-            child: Text(app.tr('No Stand • On-Call', 'ஸ்டாண்ட் இல்லை • அழைப்பு'), style: uts(9.5, weight: FontWeight.w800, color: const Color(0xFFB45309))),
-          ),
       ]),
-      _line(Icons.place_rounded, address),
-      _line(Icons.near_me_rounded, areaTag, color: pc),
+      if (individual)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: const Color(0xFFFBF3E4), borderRadius: BorderRadius.circular(10)),
+              child: Text(app.tr('No stand • On call', 'நிறுத்தம் இல்லை • அழைப்பு'), style: ts(12, weight: FontWeight.w700, color: kNxGoldDark)),
+            ),
+          ),
+        ),
+      _line(Icons.near_me_outlined, areaTag.isNotEmpty ? areaTag : address),
+      if (areaTag.isNotEmpty) _line(Icons.place_outlined, address),
       _line(Icons.info_outline_rounded, note),
-      _callRow(pc, c),
+      _line(Icons.call_outlined, phone, color: kNxInk),
+      _callRow(c),
     ]);
-    if (inStand) {
-      return Container(
-        margin: const EdgeInsets.only(top: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: _kBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: kBox)),
-        child: body,
-      );
-    }
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: uBox(),
+      margin: EdgeInsets.only(bottom: inStand ? 0 : 12, top: inStand ? 10 : 0),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: _kCardSoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.3)),
       child: body,
     );
   }
 
-  Widget _standCard(Color pc, Map<String, dynamic> st, bool forceOpen) {
+  Widget _standCard(Map<String, dynamic> st, bool forceOpen) {
     final id = _int(st['standId']) ?? 0;
     final open = forceOpen || _open.contains(id);
     final drivers = (st['drivers'] as List).cast<Map<String, dynamic>>();
     final landmark = _t(st, 'landmarkEn', 'landmarkTa');
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: uBox(sel: open, accent: pc),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(color: open ? kNxSoft : Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: open ? kNxNavy.withAlpha(90) : kNxBorder, width: 1.4)),
       child: Column(children: [
         InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(26),
           onTap: () => setState(() {
             if (_open.contains(id)) {
               _open.remove(id);
@@ -551,52 +656,46 @@ class _RidesScreenState extends State<RidesScreen> {
             }
           }),
           child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: pc.withAlpha(26), borderRadius: BorderRadius.circular(14)),
-                child: Icon(Icons.local_taxi_rounded, color: pc, size: 24),
+            padding: const EdgeInsets.all(16),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              SizedBox(
+                width: 46,
+                child: Image.asset('assets/icons/home/rides.webp', width: 44, height: 44, fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.local_taxi_rounded, color: kNxNavy, size: 30)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_t(st, 'nameEn', 'nameTa'), style: uts(14, weight: FontWeight.w800)),
-                  _line(Icons.place_rounded, _t(st, 'areaEn', 'areaTa')),
-                  _line(Icons.flag_rounded, landmark, color: pc),
+                  Text(_t(st, 'nameEn', 'nameTa'), style: ts(17, weight: FontWeight.w800, color: kNxInk, height: 1.2)),
+                  _line(Icons.place_outlined, _t(st, 'areaEn', 'areaTa')),
+                  _line(Icons.flag_outlined, landmark),
                   const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: _kBg, borderRadius: BorderRadius.circular(8)),
-                    child: Text('${drivers.length} ${app.tr('Drivers', 'ஓட்டுநர்கள்')}', style: uts(10.5, weight: FontWeight.w800, color: pc)),
-                  ),
+                  Text('${drivers.length} ${app.tr('Drivers', 'ஓட்டுநர்கள்')}', style: ts(13.5, weight: FontWeight.w700, color: kNxGoldDark)),
                 ]),
               ),
-              Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: kMuted),
+              Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: kNxNavy, size: 28),
             ]),
           ),
         ),
         if (open)
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-            child: Column(children: [for (final d in drivers) _contactCard(pc, d, inStand: true)]),
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 14),
+            child: Column(children: [for (final d in drivers) _contactCard(d, inStand: true)]),
           ),
       ]),
     );
   }
 
-  Widget _empty(Color pc) {
+  Widget _empty() {
     return Container(
-      margin: const EdgeInsets.only(top: 10),
+      margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.all(22),
-      decoration: uBox(),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: kNxBorder, width: 1.4)),
       child: Column(children: [
-        Icon(Icons.search_off_rounded, size: 40, color: pc),
+        const Icon(Icons.search_off_rounded, size: 42, color: kNxNavy),
         const SizedBox(height: 8),
-        Text(app.tr('No matching rides or contacts found', 'பொருத்தமான வாகனத் தொடர்புகள் இல்லை'), textAlign: TextAlign.center, style: uts(14, weight: FontWeight.w800)),
+        Text(app.tr('No matching rides or contacts found', 'பொருத்தமான வாகனத் தொடர்புகள் இல்லை'), textAlign: TextAlign.center, style: ts(16, weight: FontWeight.w800, color: kNxInk)),
         const SizedBox(height: 4),
-        Text(app.tr('Try another area name like Gandhi Nagar, Bus Stand, SBK, or Palayampatti.', 'காந்தி நகர், பஸ் ஸ்டாண்ட், SBK அல்லது பாளையம்பட்டி போன்ற பகுதியை முயற்சிக்கவும்.'), textAlign: TextAlign.center, style: uts(11.5, color: kMuted, height: 1.4)),
+        Text(app.tr('Try another area name like Gandhi Nagar, Bus Stand, SBK, or Palayampatti.', 'காந்தி நகர், பஸ் ஸ்டாண்ட், SBK அல்லது பாளையம்பட்டி போன்ற பகுதியை முயற்சிக்கவும்.'), textAlign: TextAlign.center, style: ts(13.5, color: kNxMuted, height: 1.4)),
         if (_q.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
           TextButton(
@@ -604,88 +703,10 @@ class _RidesScreenState extends State<RidesScreen> {
               _search.clear();
               _setQuery('');
             },
-            child: Text(app.tr('Reset Area Filter', 'தேடலை மீட்டமை')),
+            child: Text(app.tr('Reset area filter', 'தேடலை மீட்டமை')),
           ),
         ],
       ]),
-    );
-  }
-}
-
-/// "Add your number" bar at the top: the button and the glow blink slowly so people notice it.
-class _BlinkAddBar extends StatefulWidget {
-  final Color color;
-  final VoidCallback onAdd;
-  final VoidCallback onMine;
-
-  const _BlinkAddBar({required this.color, required this.onAdd, required this.onMine});
-
-  @override
-  State<_BlinkAddBar> createState() => _BlinkAddBarState();
-}
-
-class _BlinkAddBarState extends State<_BlinkAddBar> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pc = widget.color;
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_c.value);
-        return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: pc.withAlpha(130 + (110 * t).round()), width: 1.5),
-            boxShadow: [BoxShadow(color: pc.withAlpha((30 + 70 * t).round()), blurRadius: 6 + 10 * t, spreadRadius: 0.5 + 1.5 * t)],
-          ),
-          child: Row(children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: pc.withAlpha(26), borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.add_call, color: pc, size: 22),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(app.tr('Driver / carrier? Add your number', 'ஓட்டுநரா? உங்கள் எண்ணைச் சேர்க்கவும்'), style: uts(12.5, weight: FontWeight.w800)),
-                const SizedBox(height: 2),
-                GestureDetector(
-                  onTap: widget.onMine,
-                  child: Text(app.tr('My numbers', 'என் எண்கள்'), style: uts(11.5, weight: FontWeight.w800, color: pc)),
-                ),
-              ]),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: widget.onAdd,
-              child: Opacity(
-                opacity: 0.65 + 0.35 * (1 - t),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(12)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.add_rounded, size: 16, color: Colors.white),
-                    const SizedBox(width: 3),
-                    Text(app.tr('Add', 'சேர்'), style: uts(12.5, weight: FontWeight.w800, color: Colors.white)),
-                  ]),
-                ),
-              ),
-            ),
-          ]),
-        );
-      },
     );
   }
 }

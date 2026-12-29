@@ -105,7 +105,7 @@ const List<TileInfo> kTiles = [
   TileInfo(
       key: 'hospitals',
       title: 'Hospitals',
-      titleTa: 'மருத்துவமனைகள்',
+      titleTa: 'மருத்துவ மையங்கள்',
       icon: Icons.local_hospital_rounded,
       color: kTileHospital),
   TileInfo(
