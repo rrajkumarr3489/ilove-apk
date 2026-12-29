@@ -5,9 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../bus/bus_api.dart';
-import '../screen_header.dart';
+import '../new_header.dart';
 import '../theme.dart';
-import '../widgets.dart' show LangToggle;
 import 'train_repo.dart';
 import 'train_submit.dart';
 
@@ -15,21 +14,52 @@ import 'train_submit.dart';
 /// Home: From / To, Today / Tomorrow / date, Search, recent + popular, quick links. Then: results, station board, find a train, train detail.
 /// Everybody can look. Signed-in users can add their own trains (no approval) from "Add train / timing".
 
-const Color _kBg = Color(0xFFF5F8FE); // same soft page colour as the Bus screens
+const Color _kBg = kNxBg; // same soft page colour as the new Bus screens
 
-Widget _langToggle() => Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: Colors.white.withAlpha(235), borderRadius: BorderRadius.circular(24)),
-      child: const LangToggle(),
-    );
+/// Title + one line under it (what the old coloured header showed).
+class _Hdr {
+  final String title;
+  final String subtitle;
+  const _Hdr(this.title, this.subtitle);
+}
 
-/// The same animated header as Bus Timings (here with a moving train).
-ScreenHeader _header(String title, String subtitle, {bool showLang = true}) => ScreenHeader(
-      kind: HeaderKind.train,
-      title: title,
-      subtitle: subtitle,
-      trailing: showLang ? [_langToggle()] : const [],
-    );
+_Hdr _header(String title, String subtitle, {bool showLang = true}) => _Hdr(title, subtitle);
+
+/// Page of the train screens: the fixed top bar (back, logo, language) with the content scrolling below it.
+class _NxHeaderList extends StatelessWidget {
+  final _Hdr header;
+  final List<Widget> children;
+  final ScrollPhysics? physics;
+  final EdgeInsetsGeometry? padding;
+
+  const _NxHeaderList({required this.header, required this.children, this.physics, this.padding});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      const NxTopBar(),
+      Expanded(
+        child: ListView(
+          physics: physics,
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(header.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tts(25, weight: FontWeight.w800, color: kNxInk, height: 1.2)),
+                if (header.subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(header.subtitle, style: tts(15, color: kNxMuted, height: 1.35)),
+                ],
+              ]),
+            ),
+            ...children,
+          ],
+        ),
+      ),
+    ]);
+  }
+}
 
 void _msg(BuildContext context, String text) {
   final m = ScaffoldMessenger.of(context);
@@ -59,13 +89,10 @@ class TrainSection extends StatelessWidget {
   const TrainSection(this.text, {super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-        child: Text(text, style: tts(16.5, weight: FontWeight.w800)),
-      );
+  Widget build(BuildContext context) => NxSectionHead(text, size: app.lang == 'ta' ? 19 : 20);
 }
 
-/// Today / Tomorrow / Date as one soft capsule with the chosen one in blue.
+/// Today / Tomorrow / Date as one soft capsule with the chosen one in white (same as Bus Timings).
 class TrainDateSeg extends StatelessWidget {
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
@@ -79,21 +106,21 @@ class TrainDateSeg extends StatelessWidget {
     final isToday = tSameDay(date, today);
     final isTomorrow = tSameDay(date, tomorrow);
     final other = !isToday && !isTomorrow;
-    Widget seg(String label, bool on, VoidCallback onTap, {IconData? icon}) {
+    Widget seg(String label, bool on, VoidCallback onTap) {
       return Expanded(
         child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            height: 44,
+            duration: const Duration(milliseconds: 180),
+            height: 46,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: on ? kBrand : Colors.transparent, borderRadius: BorderRadius.circular(16)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon ?? (on ? Icons.check_rounded : Icons.circle_outlined), size: 18, color: on ? Colors.white : kBrand),
-              const SizedBox(width: 6),
-              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(15, weight: FontWeight.w800, color: on ? Colors.white : kInk))),
-            ]),
+            decoration: BoxDecoration(
+              color: on ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: on ? const [BoxShadow(color: Color(0x1A1D5282), blurRadius: 6, offset: Offset(0, 2))] : const [],
+            ),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(17, weight: FontWeight.w800, color: kNxNavy)),
           ),
         ),
       );
@@ -101,14 +128,14 @@ class TrainDateSeg extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(color: kTintSoft, borderRadius: BorderRadius.circular(20), border: Border.all(color: kLine)),
+      decoration: BoxDecoration(color: const Color(0xFFE8EEF7), borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder)),
       child: Row(children: [
         seg(app.tr('Today', 'இன்று'), isToday, () => onChanged(today)),
         seg(app.tr('Tomorrow', 'நாளை'), isTomorrow, () => onChanged(tomorrow)),
-        seg(other ? tFmtDate(date) : app.tr('Date', 'தேதி'), other, () async {
+        seg(other ? tFmtDate(date) : app.tr('Pick date', 'தேதி'), other, () async {
           final d = await showDatePicker(context: context, initialDate: date, firstDate: today, lastDate: today.add(Duration(days: maxDays)));
           if (d != null) onChanged(tDayOnly(d));
-        }, icon: Icons.calendar_month_rounded),
+        }),
       ]),
     );
   }
@@ -120,7 +147,7 @@ class TrainDaysDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pc = kBrand;
+    final pc = kNxNavy;
     final dots = <Widget>[];
     for (var i = 0; i < 7; i++) {
       final on = runDays.length == 7 && runDays[i] == '1';
@@ -149,7 +176,7 @@ class TrainCard extends StatelessWidget {
     final type = tS(t['trainType']);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: kLine)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: kNxBorder)),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(20),
@@ -162,7 +189,7 @@ class TrainCard extends StatelessWidget {
               Row(children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(color: kBrand, borderRadius: BorderRadius.circular(9)),
+                  decoration: BoxDecoration(color: kNxNavy, borderRadius: BorderRadius.circular(9)),
                   child: Text(tS(t['trainNo']), style: tts(12.5, weight: FontWeight.w800, color: Colors.white)),
                 ),
                 const SizedBox(width: 10),
@@ -171,8 +198,8 @@ class TrainCard extends StatelessWidget {
                   Container(
                     margin: const EdgeInsets.only(left: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(8)),
-                    child: Text(type, style: tts(10.5, weight: FontWeight.w800, color: kChipText)),
+                    decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(8)),
+                    child: Text(type, style: tts(10.5, weight: FontWeight.w800, color: kNxNavy)),
                   ),
               ]),
               const SizedBox(height: 12),
@@ -181,7 +208,7 @@ class TrainCard extends StatelessWidget {
               Row(children: [
                 TrainDaysDots(tS(t['runDays'])),
                 const Spacer(),
-                const Icon(Icons.chevron_right_rounded, color: kMuted),
+                const Icon(Icons.chevron_right_rounded, color: kNxMuted),
               ]),
             ]),
           ),
@@ -201,9 +228,9 @@ class TrainEmpty extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
         child: Column(children: [
-          TrainBubble(icon, color: kMuted, size: 64),
+          TrainBubble(icon, color: kNxMuted, size: 64),
           const SizedBox(height: 14),
-          Text(text, textAlign: TextAlign.center, style: tts(14, color: kMuted, height: 1.45)),
+          Text(text, textAlign: TextAlign.center, style: tts(14, color: kNxMuted, height: 1.45)),
           if (action != null) ...[const SizedBox(height: 14), action!],
         ]),
       );
@@ -223,23 +250,23 @@ class TrainButton extends StatelessWidget {
     return Opacity(
       opacity: onTap == null && !busy ? 0.55 : 1,
       child: Container(
-        height: 56,
+        height: 62,
         decoration: BoxDecoration(
-          gradient: kButtonGradient,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [BoxShadow(color: kBrand.withAlpha(90), blurRadius: 14, offset: const Offset(0, 6))],
+          gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 12, offset: Offset(0, 5))],
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             onTap: enabled ? onTap : null,
             child: Center(
               child: busy
                   ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
                   : Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (icon != null) ...[Icon(icon, color: Colors.white, size: 22), const SizedBox(width: 10)],
-                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(16, weight: FontWeight.w800, color: Colors.white))),
+                      if (icon != null) ...[Icon(icon, color: const Color(0xFFFFD275), size: 26), const SizedBox(width: 10)],
+                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(20, weight: FontWeight.w800, color: Colors.white))),
                     ]),
             ),
           ),
@@ -259,11 +286,11 @@ Widget _liveBtn(String url) {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 13),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: kBrand.withAlpha(24), borderRadius: BorderRadius.circular(16), border: Border.all(color: kBrand.withAlpha(120))),
+        decoration: BoxDecoration(color: kNxNavy.withAlpha(24), borderRadius: BorderRadius.circular(16), border: Border.all(color: kNxNavy.withAlpha(120))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.sensors_rounded, size: 19, color: kBrand),
+          const Icon(Icons.sensors_rounded, size: 19, color: kNxNavy),
           const SizedBox(width: 8),
-          Text(app.tr('Live running status (NTES)', 'நேரலை ரயில் நிலை (NTES)'), style: tts(13.5, weight: FontWeight.w800, color: kBrand)),
+          Text(app.tr('Live running status (NTES)', 'நேரலை ரயில் நிலை (NTES)'), style: tts(13.5, weight: FontWeight.w800, color: kNxNavy)),
         ]),
       ),
     ),
@@ -276,9 +303,9 @@ Widget _noticeBox() {
   return Padding(
     padding: const EdgeInsets.only(top: 16),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Icon(Icons.info_outline_rounded, size: 17, color: kMuted),
+      const Icon(Icons.info_outline_rounded, size: 17, color: kNxMuted),
       const SizedBox(width: 8),
-      Expanded(child: Text(n, style: tts(12, color: kMuted, height: 1.4))),
+      Expanded(child: Text(n, style: tts(12, color: kNxMuted, height: 1.4))),
     ]),
   );
 }
@@ -361,108 +388,120 @@ class _TrainScreenState extends State<TrainScreen> {
     Navigator.push(context, MaterialPageRoute(builder: (_) => TrainResultsScreen(fromId: from, toId: to, date: _date)));
   }
 
-  Widget _field({required String label, required int? id, required String hint, required VoidCallback onTap, required IconData icon, required Color color, required bool soft}) {
+  /// One place row of the planner: round soft icon, small label, big name (same as Bus Timings).
+  Widget _place({required String label, required int? id, required String hint, required IconData icon, required VoidCallback onTap, VoidCallback? onIconTap}) {
     final name = id == null ? '' : trainRepo.name(id);
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 64, 12),
-        decoration: BoxDecoration(
-          color: soft ? kTintSoft : Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: soft ? kLine : kBrand, width: soft ? 1 : 1.6),
+    return Row(children: [
+      GestureDetector(
+        onTap: onIconTap ?? onTap,
+        child: Container(
+          width: 54,
+          height: 54,
+          decoration: const BoxDecoration(color: kNxSoft, shape: BoxShape.circle),
+          child: Icon(icon, color: icon == Icons.location_on_outlined ? kNxGold : kNxNavy, size: 27),
         ),
-        child: Row(children: [
-          TrainBubble(icon, color: color, size: 52),
-          const SizedBox(width: 14),
-          Expanded(
+      ),
+      const SizedBox(width: 16),
+      Expanded(
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: tts(12, color: kMuted)),
+              Text(label, style: tts(15, color: kNxMuted, height: 1.2)),
               const SizedBox(height: 2),
-              Text(name.isEmpty ? hint : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(17, weight: FontWeight.w800, color: name.isEmpty ? kMuted : kInk)),
+              Padding(
+                padding: const EdgeInsets.only(right: 54),
+                child: Text(name.isEmpty ? hint : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(23, weight: FontWeight.w800, color: name.isEmpty ? kNxMuted : kNxInk, height: 1.2)),
+              ),
             ]),
           ),
-        ]),
+        ),
       ),
-    );
+    ]);
   }
 
   Widget _searchCard() {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Stack(alignment: Alignment.centerRight, children: [
-        Column(children: [
-          _field(
-              label: app.tr('From', 'எங்கிருந்து'),
+      NxSectionHead(app.tr('Plan your journey', 'பயணத்தைத் திட்டமிடுங்கள்'), size: app.lang == 'ta' ? 21 : 22),
+      Container(
+        padding: const EdgeInsets.fromLTRB(18, 10, 14, 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: kNxBorder, width: 1.5),
+          boxShadow: const [BoxShadow(color: Color(0x0F1D5282), blurRadius: 12, offset: Offset(0, 4))],
+        ),
+        child: Stack(children: [
+          Column(children: [
+            _place(
+              label: app.tr('From', 'இருந்து'),
               id: _fromId,
               hint: app.tr('Choose starting station', 'தொடங்கும் நிலையம்'),
+              icon: Icons.my_location_rounded,
               onTap: _pickFrom,
-              icon: Icons.trip_origin,
-              color: kGreen,
-              soft: true),
-          Padding(
-            padding: const EdgeInsets.only(left: 38),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                height: 22,
-                child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: List.generate(3, (_) => Container(width: 3, height: 3, decoration: const BoxDecoration(color: kMuted, shape: BoxShape.circle)))),
+              onIconTap: () => setState(() => _fromId = trainRepo.homeId ?? _fromId),
+            ),
+            const NxFadeLine(margin: EdgeInsets.only(left: 70, right: 62)),
+            _place(
+              label: app.tr('To', 'செல்லும் இடம்'),
+              id: _toId,
+              hint: app.tr('Choose destination', 'சேருமிடம்'),
+              icon: Icons.location_on_outlined,
+              onTap: _pickTo,
+            ),
+          ]),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: GestureDetector(
+                onTap: _swap,
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: kNxBorder)),
+                  child: const Icon(Icons.swap_vert_rounded, color: kNxNavy, size: 25),
+                ),
               ),
             ),
           ),
-          _field(
-              label: app.tr('To', 'எங்கு'),
-              id: _toId,
-              hint: app.tr('Choose destination', 'சேருமிடம்'),
-              onTap: _pickTo,
-              icon: Icons.location_on,
-              color: kRed,
-              soft: false),
         ]),
-        Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: Material(
-            color: Colors.white,
-            elevation: 4,
-            shadowColor: kBrand.withAlpha(90),
-            shape: const CircleBorder(),
-            child: IconButton(tooltip: app.tr('Swap', 'மாற்று'), icon: const Icon(Icons.swap_vert_rounded, color: kBrand), onPressed: _swap),
-          ),
-        ),
-      ]),
-      const SizedBox(height: 16),
+      ),
+      const SizedBox(height: 14),
       TrainDateSeg(date: _date, onChanged: (d) => setState(() => _date = d)),
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
       TrainButton(label: app.tr('Search trains', 'ரயில்களைத் தேடு'), icon: Icons.search_rounded, onTap: _search),
     ]);
   }
 
   Widget _statusCard() {
     if (trainRepo.loading && !trainRepo.hasData) {
-      return _statusBox(kBrand, const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4)), app.tr('Getting the latest train timetable...', 'சமீபத்திய ரயில் நேரங்களைப் பெறுகிறது...'), false);
+      return _statusBox(const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)), app.tr('Getting the latest train timetable...', 'சமீபத்திய ரயில் நேரங்களைப் பெறுகிறது...'), false);
     }
     if (!trainRepo.hasData) {
-      return _statusBox(kAmber, const Icon(Icons.cloud_off_rounded, size: 18, color: Color(0xFFB26A00)), trainRepo.error ?? app.tr('No train timetable yet.', 'ரயில் நேரங்கள் இன்னும் இல்லை.'), true);
+      return _statusBox(const Icon(Icons.cloud_off_rounded, size: 24, color: Color(0xFFB26A00)), trainRepo.error ?? app.tr('No train timetable yet.', 'ரயில் நேரங்கள் இன்னும் இல்லை.'), true);
     }
     final upd = trainRepo.updatedOn;
     final text = upd.isNotEmpty
         ? app.tr('Timetable updated: $upd', 'நேரங்கள் புதுப்பிக்கப்பட்டது: $upd')
         : app.tr('${trainRepo.trainTotal} trains stop at ${trainRepo.homeName}', '${trainRepo.homeName} வழியாக ${trainRepo.trainTotal} ரயில்கள்');
-    return _statusBox(kGreen, const Icon(Icons.check_circle_rounded, size: 18, color: kGreen), text, true);
+    return _statusBox(const Icon(Icons.info_outline_rounded, size: 26, color: kNxNavy), text, true);
   }
 
-  Widget _statusBox(Color c, Widget lead, String text, bool refresh) {
+  Widget _statusBox(Widget lead, String text, bool refresh) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-      decoration: BoxDecoration(color: c.withAlpha(22), borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.fromLTRB(18, 4, 8, 4),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.5)),
       child: Row(children: [
         lead,
-        const SizedBox(width: 10),
-        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(text, style: tts(13, color: kMuted, weight: FontWeight.w600, height: 1.3)))),
+        const SizedBox(width: 14),
+        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(text, style: tts(16, color: kNxMuted, weight: FontWeight.w600, height: 1.3)))),
         if (refresh)
           trainRepo.loading
-              ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
-              : IconButton(visualDensity: VisualDensity.compact, tooltip: app.tr('Refresh', 'புதுப்பி'), icon: const Icon(Icons.refresh_rounded, size: 21), onPressed: () => trainRepo.load(force: true)),
+              ? const Padding(padding: EdgeInsets.all(14), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+              : IconButton(tooltip: app.tr('Refresh', 'புதுப்பி'), icon: const Icon(Icons.refresh_rounded, size: 26, color: kNxNavy), onPressed: () => trainRepo.load(force: true)),
       ]),
     );
   }
@@ -484,53 +523,58 @@ class _TrainScreenState extends State<TrainScreen> {
         final popular = _popular();
         return Scaffold(
           backgroundColor: _kBg,
-          body: RefreshIndicator(
-            onRefresh: () => trainRepo.load(force: true),
-            child: HeaderList(header: _header(app.tr('Train Timings', 'ரயில் நேரங்கள்'), app.tr('Find the next train from and to Aruppukottai', 'அருப்புக்கோட்டைக்கு வரும், செல்லும் ரயில்களைத் தேடுங்கள்')), padding: EdgeInsets.zero,
-              physics: const AlwaysScrollableScrollPhysics(), children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                  child: Text(app.tr('Plan your journey', 'பயணத்தைத் திட்டமிடுங்கள்'), style: tts(19, weight: FontWeight.w800)),
-                ),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 0), child: _searchCard()),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _statusCard(),
-                    if (recents.isNotEmpty) ...[
-                      TrainSection(app.tr('Recent searches', 'சமீபத்திய தேடல்கள்')),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        for (final r in recents)
-                          ActionChip(
-                            backgroundColor: Colors.white,
-                            side: BorderSide(color: kBrand.withAlpha(70)),
-                            avatar: const Icon(Icons.history_rounded, size: 17, color: kBrand),
-                            label: Text('${trainRepo.name(r[0])} → ${trainRepo.name(r[1])}', style: tts(14, weight: FontWeight.w700)),
-                            onPressed: () => _go(r[0], r[1]),
-                          ),
-                      ]),
-                    ],
-                    if (popular.isNotEmpty) ...[
-                      TrainSection(app.tr('Popular from ${trainRepo.name(_fromId)}', '${trainRepo.name(_fromId)} இலிருந்து பிரபலமானவை')),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        for (final s in popular)
-                          ActionChip(
-                            backgroundColor: kTint,
-                            side: BorderSide(color: kBrand.withAlpha(60)),
-                            avatar: const Icon(Icons.near_me_rounded, size: 16, color: kBrand),
-                            label: Text(tT(s, 'nameEn', 'nameTa'), style: tts(14, weight: FontWeight.w700, color: kChipText)),
-                            onPressed: () {
-                              final to = tInt(s['stationId']);
-                              if (to != null && _fromId != null) _go(_fromId!, to);
-                            },
-                          ),
-                      ]),
-                    ],
-                    TrainSection(app.tr('Quick links', 'விரைவு இணைப்புகள்')),
-                    Row(children: [
-                      Expanded(
-                        child: _QuickTile(
-                          color: kBrand,
+          body: Column(children: [
+            const NxTopBar(),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => trainRepo.load(force: true),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 24),
+                  children: [
+                    NxHero(
+                      eyebrow: app.tr('Local travel', 'உள்ளூர் பயணம்'),
+                      title: app.tr('Train Timings', 'ரயில் நேரங்கள்'),
+                      subtitle: app.tr('Trains coming to our town', 'நம் ஊருக்கு வரும் ரயில்கள்'),
+                      place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                      asset: 'train',
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        _searchCard(),
+                        const SizedBox(height: 16),
+                        _statusCard(),
+                        if (recents.isNotEmpty) ...[
+                          NxSectionHead(app.tr('Recent searches', 'சமீப தேடல்கள்')),
+                          for (var i = 0; i < recents.length; i++)
+                            NxLinkRow(
+                              icon: Icons.history_rounded,
+                              label: '${trainRepo.name(recents[i][0])} → ${trainRepo.name(recents[i][1])}',
+                              last: i == recents.length - 1,
+                              onTap: () => _go(recents[i][0], recents[i][1]),
+                            ),
+                        ],
+                        if (popular.isNotEmpty) ...[
+                          NxSectionHead(app.tr('Popular from ${trainRepo.name(_fromId)}', '${trainRepo.name(_fromId)} இலிருந்து பிரபலமானவை')),
+                          Wrap(spacing: 10, runSpacing: 10, children: [
+                            for (final st in popular)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(26),
+                                onTap: () {
+                                  final to = tInt(st['stationId']);
+                                  if (to != null && _fromId != null) _go(_fromId!, to);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: kNxBorder, width: 1.5)),
+                                  child: Text(tT(st, 'nameEn', 'nameTa'), style: tts(18, weight: FontWeight.w700, color: kNxNavy)),
+                                ),
+                              ),
+                          ]),
+                        ],
+                        NxSectionHead(app.tr('Quick links', 'விரைவு இணைப்புகள்')),
+                        NxLinkRow(
                           icon: Icons.departure_board_rounded,
                           label: app.tr('Station board', 'நிலைய அட்டவணை'),
                           onTap: () {
@@ -542,75 +586,43 @@ class _TrainScreenState extends State<TrainScreen> {
                             Navigator.push(context, MaterialPageRoute(builder: (_) => TrainBoardScreen(stationId: id, date: _date)));
                           },
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _QuickTile(
-                          color: kBrandLight,
-                          icon: Icons.confirmation_number_rounded,
+                        NxLinkRow(
+                          icon: Icons.confirmation_number_outlined,
                           label: app.tr('Find a train', 'ரயில் தேடு'),
+                          last: !trainRepo.allowSubmit,
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainFindScreen())),
                         ),
-                      ),
-                    ]),
-                    if (trainRepo.allowSubmit) ...[
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        Expanded(
-                          child: _QuickTile(
-                            color: const Color(0xFF2E7D32),
-                            icon: Icons.add_road_rounded,
+                        if (trainRepo.allowSubmit) ...[
+                          NxLinkRow(
+                            icon: Icons.more_time_rounded,
                             label: app.tr('Add train / timing', 'ரயில் / நேரம் சேர்'),
                             onTap: () async {
                               final saved = await openAddTrain(context);
                               if (saved) trainRepo.load(force: true);
                             },
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _QuickTile(
-                            color: const Color(0xFF6A1B9A),
-                            icon: Icons.history_edu_rounded,
+                          NxLinkRow(
+                            icon: Icons.fact_check_outlined,
                             label: app.tr('My entries', 'என் பதிவுகள்'),
+                            last: true,
                             onTap: () => openMyTrains(context),
                           ),
-                        ),
+                        ],
+                        _noticeBox(),
+                        if (trainRepo.liveUrl.isNotEmpty) ...[const SizedBox(height: 14), _liveBtn(trainRepo.liveUrl)],
                       ]),
-                    ],
-                    _noticeBox(),
-                    if (trainRepo.liveUrl.isNotEmpty) ...[const SizedBox(height: 14), _liveBtn(trainRepo.liveUrl)],
-                  ]),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ]),
         );
       },
     );
   }
 }
 
-class _QuickTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final VoidCallback onTap;
-  const _QuickTile({required this.icon, required this.color, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return SoftCard(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      child: Column(children: [
-        TrainBubble(icon, color: color, size: 54),
-        const SizedBox(height: 10),
-        Text(label, textAlign: TextAlign.center, style: tts(13, weight: FontWeight.w700, height: 1.25)),
-      ]),
-    );
-  }
-}
 
 // ===================================================================== STATION PICKER
 
@@ -681,7 +693,7 @@ class _StationPickerScreenState extends State<StationPickerScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Row(children: [
-                  HeaderButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.maybePop(context)),
+                  NxRoundButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.maybePop(context)),
                   const SizedBox(width: 12),
                   Expanded(child: Text(widget.title, style: tts(20, weight: FontWeight.w800))),
                 ]),
@@ -694,9 +706,9 @@ class _StationPickerScreenState extends State<StationPickerScreen> {
                   style: tts(15, weight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: app.tr('Search station or code', 'நிலையம் அல்லது குறியீடு தேடு'),
-                    prefixIcon: const Icon(Icons.search_rounded, color: kBrand),
+                    prefixIcon: const Icon(Icons.search_rounded, color: kNxNavy),
                     filled: true,
-                    fillColor: kTintSoft,
+                    fillColor: kNxSoft,
                     contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
                   ),
@@ -726,18 +738,18 @@ class _StationPickerScreenState extends State<StationPickerScreen> {
                           final n = tInt(s['trainCount']) ?? 0;
                           return Container(
                             margin: const EdgeInsets.only(bottom: 8),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kLine)),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kNxBorder)),
                             child: ListTile(
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               leading: Container(
                                 width: 52,
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(10)),
-                                child: Text(tS(s['code']), style: tts(12, weight: FontWeight.w800, color: kChipText)),
+                                decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(10)),
+                                child: Text(tS(s['code']), style: tts(12, weight: FontWeight.w800, color: kNxNavy)),
                               ),
                               title: Text(tT(s, 'nameEn', 'nameTa'), style: tts(15, weight: FontWeight.w800)),
-                              subtitle: Text(app.tr('$n trains', '$n ரயில்கள்'), style: tts(12, color: kMuted)),
+                              subtitle: Text(app.tr('$n trains', '$n ரயில்கள்'), style: tts(12, color: kNxMuted)),
                               onTap: () => Navigator.pop(context, tInt(s['stationId'])),
                             ),
                           );
@@ -813,13 +825,13 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Column(children: [
-              Text(dur, style: tts(11.5, weight: FontWeight.w700, color: kMuted)),
+              Text(dur, style: tts(11.5, weight: FontWeight.w700, color: kNxMuted)),
               Row(children: [
-                Expanded(child: Container(height: 1.6, color: kLine)),
-                const Icon(Icons.train_rounded, size: 17, color: kBrand),
-                Expanded(child: Container(height: 1.6, color: kLine)),
+                Expanded(child: Container(height: 1.6, color: kNxBorder)),
+                const Icon(Icons.train_rounded, size: 17, color: kNxNavy),
+                Expanded(child: Container(height: 1.6, color: kNxBorder)),
               ]),
-              Text(km != null && km > 0 ? '$km km' : ' ', style: tts(10.5, color: kMuted)),
+              Text(km != null && km > 0 ? '$km km' : ' ', style: tts(10.5, color: kNxMuted)),
             ]),
           ),
         ),
@@ -840,7 +852,7 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: _load,
-            child: HeaderList(header: _header(title, _allDays ? app.tr('All days', 'எல்லா நாட்கள்') : '${tDayLong[_date.weekday - 1]}, ${tFmtDate(_date)}'), padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
+            child: _NxHeaderList(header: _header(title, _allDays ? app.tr('All days', 'எல்லா நாட்கள்') : '${tDayLong[_date.weekday - 1]}, ${tFmtDate(_date)}'), physics: const AlwaysScrollableScrollPhysics(), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -855,8 +867,8 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
                       selected: _allDays,
                       onSelected: (v) => setState(() => _allDays = v),
                       label: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'), style: tts(12.5, weight: FontWeight.w700)),
-                      selectedColor: kTint,
-                      checkmarkColor: kBrand,
+                      selectedColor: kNxSoft,
+                      checkmarkColor: kNxNavy,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -875,7 +887,7 @@ class _TrainResultsScreenState extends State<TrainResultsScreen> {
                       action: TextButton(onPressed: () => setState(() => _allDays = true), child: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'))),
                     ),
                   if (!_loading && shown.isNotEmpty) ...[
-                    Padding(padding: const EdgeInsets.only(left: 4, bottom: 10), child: Text(app.tr('${shown.length} trains', '${shown.length} ரயில்கள்'), style: tts(13.5, weight: FontWeight.w800, color: kMuted))),
+                    Padding(padding: const EdgeInsets.only(left: 4, bottom: 10), child: Text(app.tr('${shown.length} trains', '${shown.length} ரயில்கள்'), style: tts(13.5, weight: FontWeight.w800, color: kNxMuted))),
                     for (final t in shown) _card(t),
                   ],
                   _noticeBox(),
@@ -954,8 +966,8 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
           duration: const Duration(milliseconds: 160),
           height: 44,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: on ? kBrand : Colors.transparent, borderRadius: BorderRadius.circular(16)),
-          child: Text(label, style: tts(14, weight: FontWeight.w800, color: on ? Colors.white : kInk)),
+          decoration: BoxDecoration(color: on ? kNxNavy : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+          child: Text(label, style: tts(14, weight: FontWeight.w800, color: on ? Colors.white : kNxInk)),
         ),
       ),
     );
@@ -978,8 +990,8 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: tts(13.5, weight: FontWeight.w700)),
-            if (origin || last) Text(origin ? app.tr('Starts here', 'இங்கிருந்து தொடங்குகிறது') : app.tr('Ends here', 'இங்கு முடிகிறது'), style: tts(11.5, weight: FontWeight.w700, color: kBrand)),
-            if (!origin && !last && dep.isNotEmpty && arr.isNotEmpty && dep != arr) Text(app.tr('Arr $arr • Dep $dep', 'வருகை $arr • புறப்பாடு $dep'), style: tts(11.5, color: kMuted)),
+            if (origin || last) Text(origin ? app.tr('Starts here', 'இங்கிருந்து தொடங்குகிறது') : app.tr('Ends here', 'இங்கு முடிகிறது'), style: tts(11.5, weight: FontWeight.w700, color: kNxNavy)),
+            if (!origin && !last && dep.isNotEmpty && arr.isNotEmpty && dep != arr) Text(app.tr('Arr $arr • Dep $dep', 'வருகை $arr • புறப்பாடு $dep'), style: tts(11.5, color: kNxMuted)),
           ]),
         ),
       ]),
@@ -1001,7 +1013,7 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: _load,
-            child: HeaderList(header: _header(app.tr('Station board', 'நிலைய அட்டவணை'), trainRepo.name(_id)), padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
+            child: _NxHeaderList(header: _header(app.tr('Station board', 'நிலைய அட்டவணை'), trainRepo.name(_id)), physics: const AlwaysScrollableScrollPhysics(), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1010,24 +1022,24 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                      decoration: BoxDecoration(color: kTintSoft, borderRadius: BorderRadius.circular(22), border: Border.all(color: kLine)),
+                      decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder)),
                       child: Row(children: [
-                        const TrainBubble(Icons.location_city_rounded, color: kBrand, size: 50),
+                        const TrainBubble(Icons.location_city_rounded, color: kNxNavy, size: 50),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(app.tr('Station', 'நிலையம்'), style: tts(12, color: kMuted, weight: FontWeight.w700)),
+                            Text(app.tr('Station', 'நிலையம்'), style: tts(12, color: kNxMuted, weight: FontWeight.w700)),
                             Text(trainRepo.name(_id), maxLines: 1, overflow: TextOverflow.ellipsis, style: tts(17, weight: FontWeight.w800)),
                           ]),
                         ),
-                        const Icon(Icons.expand_more_rounded, color: kMuted),
+                        const Icon(Icons.expand_more_rounded, color: kNxMuted),
                       ]),
                     ),
                   ),
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(color: kTintSoft, borderRadius: BorderRadius.circular(20), border: Border.all(color: kLine)),
+                    decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(20), border: Border.all(color: kNxBorder)),
                     child: Row(children: [
                       _seg(app.tr('Departures', 'புறப்பாடு'), _departures, () => setState(() => _departures = true)),
                       _seg(app.tr('Arrivals', 'வருகை'), !_departures, () => setState(() => _departures = false)),
@@ -1045,8 +1057,8 @@ class _TrainBoardScreenState extends State<TrainBoardScreen> {
                       selected: _allDays,
                       onSelected: (v) => setState(() => _allDays = v),
                       label: Text(app.tr('Show all days', 'எல்லா நாட்களும் காட்டு'), style: tts(12.5, weight: FontWeight.w700)),
-                      selectedColor: kTint,
-                      checkmarkColor: kBrand,
+                      selectedColor: kNxSoft,
+                      checkmarkColor: kNxNavy,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1129,7 +1141,7 @@ class _TrainFindScreenState extends State<TrainFindScreen> {
         final short = _q.text.trim().length < 2;
         return Scaffold(
           backgroundColor: _kBg,
-          body: HeaderList(header: _header(app.tr('Find a train', 'ரயில் தேடு'), app.tr('Search by train number or name', 'ரயில் எண் அல்லது பெயரால் தேடுங்கள்')), padding: EdgeInsets.zero, children: [
+          body: _NxHeaderList(header: _header(app.tr('Find a train', 'ரயில் தேடு'), app.tr('Search by train number or name', 'ரயில் எண் அல்லது பெயரால் தேடுங்கள்')), children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1140,9 +1152,9 @@ class _TrainFindScreenState extends State<TrainFindScreen> {
                   style: tts(16, weight: FontWeight.w700),
                   decoration: InputDecoration(
                     hintText: app.tr('Train number or name', 'ரயில் எண் அல்லது பெயர்'),
-                    prefixIcon: const Icon(Icons.search_rounded, color: kBrand),
+                    prefixIcon: const Icon(Icons.search_rounded, color: kNxNavy),
                     filled: true,
-                    fillColor: kTintSoft,
+                    fillColor: kNxSoft,
                     contentPadding: const EdgeInsets.symmetric(vertical: 16),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
                   ),
@@ -1221,7 +1233,7 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
           backgroundColor: _kBg,
           body: RefreshIndicator(
             onRefresh: _load,
-            child: HeaderList(header: _header(t == null ? app.tr('Train', 'ரயில்') : tT(t, 'nameEn', 'nameTa'), t == null ? '' : '${tS(t['trainNo'])} • ${tS(t['trainType'])}'), padding: EdgeInsets.zero, physics: const AlwaysScrollableScrollPhysics(), children: [
+            child: _NxHeaderList(header: _header(t == null ? app.tr('Train', 'ரயில்') : tT(t, 'nameEn', 'nameTa'), t == null ? '' : '${tS(t['trainNo'])} • ${tS(t['trainType'])}'), physics: const AlwaysScrollableScrollPhysics(), children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 child: _loading
@@ -1249,12 +1261,12 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
       SoftCard(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(app.tr('Runs on', 'ஓடும் நாட்கள்'), style: tts(12, weight: FontWeight.w800, color: kMuted)),
+          Text(app.tr('Runs on', 'ஓடும் நாட்கள்'), style: tts(12, weight: FontWeight.w800, color: kNxMuted)),
           const SizedBox(height: 8),
           TrainDaysDots(rd),
           const SizedBox(height: 8),
           Text(daily ? app.tr('Daily', 'தினமும்') : days.join(', '), style: tts(14, weight: FontWeight.w700)),
-          if (note.isNotEmpty) ...[const SizedBox(height: 10), Text(note, style: tts(12.5, color: kMuted, height: 1.4))],
+          if (note.isNotEmpty) ...[const SizedBox(height: 10), Text(note, style: tts(12.5, color: kNxMuted, height: 1.4))],
         ]),
       ),
       TrainSection(app.tr('Stops (${_stops.length})', 'நிறுத்தங்கள் (${_stops.length})')),
@@ -1283,13 +1295,13 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
         SizedBox(
           width: 28,
           child: Column(children: [
-            Expanded(child: Container(width: 2.5, color: first ? Colors.transparent : kBrand.withAlpha(70))),
+            Expanded(child: Container(width: 2.5, color: first ? Colors.transparent : kNxNavy.withAlpha(70))),
             Container(
               width: end ? 16 : 11,
               height: end ? 16 : 11,
-              decoration: BoxDecoration(color: end ? kBrand : Colors.white, shape: BoxShape.circle, border: Border.all(color: kBrand, width: 2.2)),
+              decoration: BoxDecoration(color: end ? kNxNavy : Colors.white, shape: BoxShape.circle, border: Border.all(color: kNxNavy, width: 2.2)),
             ),
-            Expanded(child: Container(width: 2.5, color: last ? Colors.transparent : kBrand.withAlpha(70))),
+            Expanded(child: Container(width: 2.5, color: last ? Colors.transparent : kNxNavy.withAlpha(70))),
           ]),
         ),
         const SizedBox(width: 10),
@@ -1300,7 +1312,7 @@ class _TrainDetailScreenState extends State<TrainDetailScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tT(s, 'nameEn', 'nameTa'), style: tts(14.5, weight: end ? FontWeight.w800 : FontWeight.w600)),
-                  Text(tS(s['code']) + (km != null ? ' • $km km' : ''), style: tts(11, color: kMuted)),
+                  Text(tS(s['code']) + (km != null ? ' • $km km' : ''), style: tts(11, color: kNxMuted)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

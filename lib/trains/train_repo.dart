@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app_state.dart';
 import '../bus/bus_api.dart';
+import '../new_header.dart' show kNxInk;
 import '../theme.dart';
 
 /// Train Timings: the stations + settings are downloaded once and shared by every Train screen.
@@ -11,7 +12,7 @@ import '../theme.dart';
 double tz(double v) => app.lang == 'ta' ? v - 2 : v;
 
 /// Same as ts() but with the Tamil size reduction.
-TextStyle tts(double size, {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) => ts(tz(size), weight: weight, color: color, height: height);
+TextStyle tts(double size, {FontWeight weight = FontWeight.w500, Color color = kNxInk, double? height}) => ts(tz(size), weight: weight, color: color, height: height);
 
 String tS(dynamic v) => (v ?? '').toString();
 List<Map<String, dynamic>> tRows(dynamic v) => [for (final x in (v as List<dynamic>? ?? const <dynamic>[])) if (x is Map) Map<String, dynamic>.from(x)];
