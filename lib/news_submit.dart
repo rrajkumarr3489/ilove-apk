@@ -6,9 +6,8 @@ import 'app_state.dart';
 import 'auth/auth_guard.dart';
 import 'bus/bus_api.dart';
 import 'bus/bus_repo.dart';
-import 'screen_header.dart';
+import 'new_header.dart';
 import 'theme.dart';
-import 'widgets.dart';
 
 /// Opens the "add news" page. Guests are asked to register first.
 Future<void> openAddNews(BuildContext context, {Map<String, dynamic>? existing}) async {
@@ -118,103 +117,131 @@ class _AddNewsScreenState extends State<AddNewsScreen> {
   }
 
   Widget _photo() {
-    Widget inner;
+    Widget? preview;
     if (_picked != null) {
-      inner = FutureBuilder(
+      preview = FutureBuilder(
         future: _picked!.readAsBytes(),
         builder: (c, snap) => snap.hasData
             ? Image.memory(snap.data!, fit: BoxFit.cover, width: double.infinity, height: double.infinity)
             : const Center(child: CircularProgressIndicator()),
       );
     } else if (_image.isNotEmpty && repo.mediaUrl(_image) != null) {
-      inner = CachedNetworkImage(imageUrl: repo.mediaUrl(_image)!, fit: BoxFit.cover, width: double.infinity, height: double.infinity);
-    } else {
-      inner = Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.add_a_photo_outlined, size: 34, color: kBrand),
-          const SizedBox(height: 6),
-          Text(app.tr('Add a photo (optional)', 'புகைப்படம் சேர்க்கவும் (விருப்பம்)'), style: ts(13.5, color: kMuted)),
-        ],
-      );
+      preview = CachedNetworkImage(imageUrl: repo.mediaUrl(_image)!, fit: BoxFit.cover, width: double.infinity, height: double.infinity);
     }
     return InkWell(
       onTap: _saving ? null : _pick,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(24),
       child: Container(
-        height: 170,
+        height: preview != null ? 190 : null,
         width: double.infinity,
-        decoration: BoxDecoration(
-          color: kTint,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kLine),
-        ),
+        padding: preview != null ? null : const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.5)),
         clipBehavior: Clip.antiAlias,
-        child: inner,
+        child: preview ??
+            Row(
+              children: [
+                const Icon(Icons.add_photo_alternate_outlined, size: 38, color: kNxNavy),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(app.tr('Add a photo (optional)', 'புகைப்படம் சேர்க்க (விருப்பம்)'), style: ts(16.5, weight: FontWeight.w700, color: kNxInk)),
+                      const SizedBox(height: 2),
+                      Text(app.tr('Choose from your phone', 'சாதனத்திலிருந்து தேர்வு செய்யுங்கள்'), style: ts(14, color: kNxMuted)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.add_rounded, size: 30, color: kNxGold),
+              ],
+            ),
       ),
     );
   }
 
+  InputDecoration _dec({String? hint, IconData? icon}) => InputDecoration(
+        hintText: hint,
+        hintStyle: ts(15, color: kNxMuted),
+        prefixIcon: icon == null ? null : Icon(icon, color: kNxNavy),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: const BorderSide(color: kNxBorder, width: 1.4)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: const BorderSide(color: kNxNavy, width: 1.6)),
+      );
+
+  Widget _label(String t) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 14, 0, 8),
+        child: Text(t, style: ts(16, weight: FontWeight.w700, color: kNxInk)),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final editing = _id != null;
     return Scaffold(
-      backgroundColor: kBg,
-      appBar: ScreenAppBar(
-        kind: HeaderKind.news,
-        title: _id == null ? app.tr('Add news', 'செய்தி சேர்க்க') : app.tr('Change news', 'செய்தியை மாற்று'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      backgroundColor: kNxBg,
+      body: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(12)),
-            child: Row(
+          const NxTopBar(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 30),
               children: [
-                const Icon(Icons.info_rounded, color: Color(0xFF9A5B00), size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    app.tr('Your news is saved first. It is shown to everyone only after approval.',
-                        'உங்கள் செய்தி முதலில் சேமிக்கப்படும். ஒப்புதலுக்குப் பிறகே அனைவருக்கும் தெரியும்.'),
-                    style: ts(13, color: const Color(0xFF6B4400), height: 1.35),
+                NxHero(
+                  eyebrow: app.tr('Our town', 'நமது ஊர்'),
+                  title: editing ? app.tr('Change news', 'செய்தியை மாற்று') : app.tr('Add news', 'செய்தி சேர்க்க'),
+                  subtitle: app.tr('Share useful information with our town.', 'நம் ஊருக்குப் பயனுள்ள தகவலைப் பகிருங்கள்.'),
+                  place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                  asset: 'news',
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(color: const Color(0xFFFBF3E4), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFF0E2C6))),
+                        child: Text(
+                          app.tr('Your news is saved first. It is shown to everyone only after approval.', 'உங்கள் செய்தி முதலில் சேமிக்கப்படும். ஒப்புதலுக்குப் பிறகே அனைவருக்கும் தெரியும்.'),
+                          style: ts(15, color: const Color(0xFF6B4F1D), height: 1.4),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _photo(),
+                      NxSectionHead(app.tr('News headline', 'செய்தித் தலைப்பு')),
+                      _label(app.tr('Title in Tamil', 'தமிழில் தலைப்பு')),
+                      TextField(controller: _ta, maxLines: 3, minLines: 3, maxLength: 400, style: ts(16, color: kNxInk), decoration: _dec()),
+                      _label(app.tr('Title in English', 'ஆங்கிலத்தில் தலைப்பு')),
+                      TextField(controller: _en, maxLines: 3, minLines: 3, maxLength: 300, style: ts(16, color: kNxInk), decoration: _dec()),
+                      _label(app.tr('Link (optional)', 'இணைப்பு (விருப்பம்)')),
+                      TextField(controller: _link, keyboardType: TextInputType.url, style: ts(16, color: kNxInk), decoration: _dec(hint: 'https://...', icon: Icons.link_rounded)),
+                      const SizedBox(height: 22),
+                      Material(
+                        color: Colors.transparent,
+                        child: Ink(
+                          height: 60,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+                            boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 12, offset: Offset(0, 5))],
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(24),
+                            onTap: _saving ? null : _save,
+                            child: Center(
+                              child: _saving
+                                  ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
+                                  : Text(app.tr('Save', 'சேமி'), style: ts(19, weight: FontWeight.w800, color: Colors.white)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          _photo(),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _ta,
-            maxLines: 3,
-            minLines: 2,
-            maxLength: 400,
-            decoration: InputDecoration(labelText: app.tr('Title in Tamil', 'தலைப்பு (தமிழ்)'), border: const OutlineInputBorder()),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _en,
-            maxLines: 3,
-            minLines: 2,
-            maxLength: 300,
-            decoration: InputDecoration(labelText: app.tr('Title in English', 'தலைப்பு (ஆங்கிலம்)'), border: const OutlineInputBorder()),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _link,
-            keyboardType: TextInputType.url,
-            decoration: InputDecoration(
-                labelText: app.tr('Link (optional)', 'இணைப்பு (விருப்பம்)'), hintText: 'https://...', border: const OutlineInputBorder()),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            style: FilledButton.styleFrom(backgroundColor: kBrand, padding: const EdgeInsets.symmetric(vertical: 15)),
-            child: _saving
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                : Text(app.tr('Save', 'சேமி'), style: ts(16, weight: FontWeight.w800, color: Colors.white)),
           ),
         ],
       ),
@@ -298,70 +325,90 @@ class _MyNewsScreenState extends State<MyNewsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
-      appBar: ScreenAppBar(kind: HeaderKind.news, title: app.tr('My news', 'நான் அனுப்பிய செய்திகள்')),
+      backgroundColor: kNxBg,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kBrand,
+        backgroundColor: kNxNavy,
         foregroundColor: Colors.white,
         onPressed: () async {
           await openAddNews(context);
           if (mounted) _load();
         },
-        icon: const Icon(Icons.add),
-        label: Text(app.tr('Add news', 'செய்தி சேர்க்க')),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(app.tr('Add news', 'செய்தி சேர்க்க'), style: ts(16, weight: FontWeight.w800, color: Colors.white)),
       ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _loading
-            ? ListView(children: const [SizedBox(height: 140), Center(child: CircularProgressIndicator())])
-            : _error != null
-                ? ListView(children: [const SizedBox(height: 120), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_error!, textAlign: TextAlign.center)))])
-                : _items.isEmpty
-                    ? ListView(children: [
-                        const SizedBox(height: 120),
-                        Center(child: Text(app.tr('You have not sent any news yet.', 'நீங்கள் இன்னும் செய்தி எதுவும் அனுப்பவில்லை.'), style: ts(15, color: kMuted))),
-                      ])
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 90),
-                        children: [
-                          for (final n in _items)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: SoftCard(
-                                onTap: () async {
-                                  await openAddNews(context, existing: n);
-                                  if (mounted) _load();
-                                },
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      app.lang == 'ta'
-                                          ? ((n['titleTa'] ?? '').toString().isNotEmpty ? n['titleTa'].toString() : (n['titleEn'] ?? '').toString())
-                                          : ((n['titleEn'] ?? '').toString().isNotEmpty ? n['titleEn'].toString() : (n['titleTa'] ?? '').toString()),
-                                      maxLines: 3,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: ts(15, weight: FontWeight.w700, height: 1.3),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      children: [
-                                        _chip((n['status'] ?? 'Pending').toString()),
-                                        const Spacer(),
-                                        const Icon(Icons.edit_outlined, size: 18, color: kMuted),
-                                      ],
-                                    ),
-                                    if ((n['status'] ?? '') == 'Rejected' && (n['reviewNote'] ?? '').toString().isNotEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Text(n['reviewNote'].toString(), style: ts(12.5, color: kMuted)),
+      body: Column(
+        children: [
+          const NxTopBar(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(app.tr('My news', 'நான் அனுப்பிய செய்திகள்'), style: ts(25, weight: FontWeight.w800, color: kNxInk, height: 1.2)),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: _loading
+                  ? ListView(children: const [SizedBox(height: 140), Center(child: CircularProgressIndicator())])
+                  : _error != null
+                      ? ListView(children: [const SizedBox(height: 120), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_error!, textAlign: TextAlign.center, style: ts(15, color: kNxMuted))))])
+                      : _items.isEmpty
+                          ? ListView(children: [
+                              const SizedBox(height: 100),
+                              Center(child: Text(app.tr('You have not sent any news yet.', 'நீங்கள் இன்னும் செய்தி எதுவும் அனுப்பவில்லை.'), style: ts(16, color: kNxMuted))),
+                            ])
+                          : ListView(
+                              padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
+                              children: [
+                                for (final n in _items)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: Container(
+                                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(22),
+                                        onTap: () async {
+                                          await openAddNews(context, existing: n);
+                                          if (mounted) _load();
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                app.lang == 'ta'
+                                                    ? ((n['titleTa'] ?? '').toString().isNotEmpty ? n['titleTa'].toString() : (n['titleEn'] ?? '').toString())
+                                                    : ((n['titleEn'] ?? '').toString().isNotEmpty ? n['titleEn'].toString() : (n['titleTa'] ?? '').toString()),
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: ts(16, weight: FontWeight.w700, color: kNxInk, height: 1.3),
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Row(
+                                                children: [
+                                                  _chip((n['status'] ?? 'Pending').toString()),
+                                                  const Spacer(),
+                                                  const Icon(Icons.edit_outlined, size: 20, color: kNxNavy),
+                                                ],
+                                              ),
+                                              if ((n['status'] ?? '') == 'Rejected' && (n['reviewNote'] ?? '').toString().isNotEmpty)
+                                                Padding(
+                                                  padding: const EdgeInsets.only(top: 8),
+                                                  child: Text(n['reviewNote'].toString(), style: ts(13.5, color: kNxMuted)),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                  ],
-                                ),
-                              ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
+            ),
+          ),
+        ],
       ),
     );
   }

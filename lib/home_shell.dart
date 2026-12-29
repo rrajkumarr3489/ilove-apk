@@ -27,6 +27,7 @@ import 'trains/train_screen.dart';
 import 'home_scene.dart';
 import 'home_video.dart';
 import 'inbox.dart';
+import 'new_header.dart';
 import 'news_submit.dart';
 import 'report_issue.dart';
 import 'screen_header.dart';
@@ -1412,6 +1413,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
   List<NewsItem> _items = repo.news;
   bool _loading = true;
   bool _failed = false;
+  String _q = '';
 
   @override
   void initState() {
@@ -1442,56 +1444,187 @@ class _NewsListScreenState extends State<NewsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final q = _q.trim().toLowerCase();
+    final shown = q.isEmpty ? _items : _items.where((n) => '${n.title} ${n.titleTa}'.toLowerCase().contains(q)).toList();
     return Scaffold(
-      backgroundColor: Colors.white,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: brandNow,
-        foregroundColor: Colors.white,
-        onPressed: () => openAddNews(context),
-        icon: const Icon(Icons.add),
-        label: Text(app.tr('Add news', 'செய்தி சேர்க்க')),
-      ),
+      backgroundColor: kNxBg,
       body: Column(
         children: [
-          ScreenHeader(
-            kind: HeaderKind.news,
-            title: app.tr('News', 'செய்திகள்'),
-            subtitle: app.tr('Aruppukottai and around, today', 'அருப்புக்கோட்டை மற்றும் சுற்றுவட்டாரம், இன்று'),
-            trailing: [HeaderButton(icon: Icons.list_alt_rounded, onTap: () => openMyNews(context))],
-          ),
+          const NxTopBar(),
           Expanded(
             child: RefreshIndicator(
-          onRefresh: _load,
-          child: ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 90),
-            children: [
-              if (_items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 80),
-                  child: Center(
-                    child: _loading
-                        ? const CircularProgressIndicator()
-                        : Text(
-                            _failed
-                                ? app.tr('Could not load news. Pull down to try again.', 'செய்திகளை ஏற்ற முடியவில்லை. கீழே இழுத்து மீண்டும் முயற்சிக்கவும்.')
-                                : app.tr('No news yet', 'செய்திகள் இல்லை'),
-                            textAlign: TextAlign.center,
-                            style: ts(15, color: kMuted),
-                          ),
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 28),
+                children: [
+                  NxHero(
+                    eyebrow: app.tr('Local updates', 'உள்ளூர் தகவல்கள்'),
+                    title: app.tr('News', 'செய்திகள்'),
+                    subtitle: app.tr('Aruppukottai and around', 'அருப்புக்கோட்டை மற்றும் சுற்றுப்புறச் செய்திகள்'),
+                    place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                    asset: 'news',
                   ),
-                )
-              else
-                for (final n in _items)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                    child: _NewsCard(item: n),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(flex: 11, child: _newsBtn(app.tr('Add news', 'செய்தி சேர்க்க'), Icons.add_rounded, true, () => openAddNews(context))),
+                            const SizedBox(width: 12),
+                            Expanded(flex: 10, child: _newsBtn(app.tr('My entries', 'என் பதிவுகள்'), Icons.fact_check_outlined, false, () => openMyNews(context))),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+                          child: TextField(
+                            onChanged: (v) => setState(() => _q = v),
+                            style: ts(16, color: kNxInk),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: app.tr('Search news', 'செய்திகளைத் தேடுங்கள்'),
+                              hintStyle: ts(16, color: kNxMuted),
+                              prefixIcon: const Icon(Icons.search_rounded, color: kNxNavy),
+                              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                          ),
+                        ),
+                        NxSectionHead(app.tr('Latest news', 'சமீபத்திய செய்திகள்')),
+                        if (shown.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 40),
+                            child: Center(
+                              child: _loading
+                                  ? const CircularProgressIndicator()
+                                  : Text(
+                                      _failed
+                                          ? app.tr('Could not load news. Pull down to try again.', 'செய்திகளை ஏற்ற முடியவில்லை. கீழே இழுத்து மீண்டும் முயற்சிக்கவும்.')
+                                          : app.tr('No news found', 'செய்திகள் இல்லை'),
+                                      textAlign: TextAlign.center,
+                                      style: ts(16, color: kNxMuted),
+                                    ),
+                            ),
+                          )
+                        else
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: kNxBorder, width: 1.4)),
+                            child: Column(
+                              children: [
+                                for (var i = 0; i < shown.length; i++) _NewsRow(item: shown[i], last: i == shown.length - 1),
+                              ],
+                            ),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Text(
+                            app.tr('Headlines only. Full stories are on the original news sites.', 'குறிப்பு: தலைப்புகள் மட்டும். முழுச் செய்திகள் அந்தந்த செய்தித் தளங்களில்.'),
+                            style: ts(13.5, color: kNxMuted, height: 1.4),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-            ],
-          ),
-        ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _newsBtn(String label, IconData icon, bool primary, VoidCallback onTap) {
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        height: 58,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: primary ? const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]) : null,
+          color: primary ? null : Colors.white,
+          border: primary ? null : Border.all(color: kNxBorder, width: 1.5),
+          boxShadow: primary ? const [BoxShadow(color: Color(0x401D5282), blurRadius: 10, offset: Offset(0, 4))] : null,
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 24, color: primary ? Colors.white : kNxNavy),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w800, color: primary ? Colors.white : kNxNavy))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One news line on the News screen: picture (or the news 3D icon), headline, date, share.
+class _NewsRow extends StatelessWidget {
+  final NewsItem item;
+  final bool last;
+
+  const _NewsRow({required this.item, required this.last});
+
+  @override
+  Widget build(BuildContext context) {
+    final img = repo.mediaUrl(item.image);
+    return Column(
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: item.link.isEmpty ? null : () => launchUrl(Uri.parse(item.link), mode: LaunchMode.externalApplication),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: img == null
+                        ? _newsNoPic()
+                        : CachedNetworkImage(
+                            imageUrl: img,
+                            fit: BoxFit.cover,
+                            placeholder: (c, u) => Container(color: kNxSoft),
+                            errorWidget: (c, u, e) => _newsNoPic(),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.name(app.lang), maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(app.lang == 'ta' ? 16 : 16.5, weight: FontWeight.w700, color: kNxInk, height: 1.3)),
+                      if (item.date.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(item.date, style: ts(13, color: kNxMuted)),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: app.tr('Share', 'பகிர்'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.share_rounded, size: 22, color: kNxNavy),
+                  onPressed: () => showShareSheet(context, text: newsShareText(item.name(app.lang), item.link), link: item.link),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (!last) const NxFadeLine(margin: EdgeInsets.only(left: 86, right: 6)),
+      ],
     );
   }
 }
