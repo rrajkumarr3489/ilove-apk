@@ -1,3 +1,4 @@
+import 'font_scale.dart';
 import 'package:flutter/material.dart';
 
 // ===== THEME PALETTE =====
@@ -119,7 +120,7 @@ ThemeData buildTheme([Color brand = kBrand]) {
 TextStyle ts(double size,
     {FontWeight weight = FontWeight.w500, Color color = kInk, double? height}) {
   return TextStyle(
-      fontSize: size, fontWeight: weight, color: color, height: height);
+      fontSize: size * kFontScale.value, fontWeight: weight, color: color, height: height);
 }
 
 /// White rounded card with a soft shadow; tappable when [onTap] is given.

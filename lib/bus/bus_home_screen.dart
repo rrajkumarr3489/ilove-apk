@@ -449,7 +449,7 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
         final notices = repo.activeNotices(DateTime.now());
         final recents = repo.recents.where((s) => repo.places[s.fromId] != null && repo.places[s.toId] != null).toList();
         final popular = _popular();
-        return FontTestWrap(child: Scaffold(
+        return FontTestWrap(builder: (context) => Scaffold(
           backgroundColor: kNxBg,
           body: Column(
             children: [
