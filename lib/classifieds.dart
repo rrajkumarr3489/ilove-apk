@@ -6,12 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'app_state.dart';
 import 'auth/auth_guard.dart';
 import 'bus/bus_api.dart';
-import 'screen_header.dart';
+import 'new_header.dart';
 import 'share_util.dart';
 import 'theme.dart';
 
-const Color _kCream = kBg;
-const Color _kJobBlue = Color(0xFF3F4FB0);
 
 /// Picks the Tamil or English text of a field (falls back to the other language when empty).
 String _pick(Map<String, dynamic> m, String base) {
@@ -97,6 +95,114 @@ Future<void> openMyJobs(BuildContext context) async {
   await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const MyJobsScreen()));
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Shared look (Nx design)
+// ---------------------------------------------------------------------------------------------
+
+Widget _jobBtn(String label, IconData icon, bool primary, VoidCallback onTap) {
+  return Material(
+    color: Colors.transparent,
+    child: Ink(
+      height: 58,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: primary ? const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]) : null,
+        color: primary ? null : Colors.white,
+        border: primary ? null : Border.all(color: kNxBorder, width: 1.5),
+        boxShadow: primary ? const [BoxShadow(color: Color(0x401D5282), blurRadius: 10, offset: Offset(0, 4))] : null,
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 24, color: primary ? Colors.white : kNxNavy),
+            const SizedBox(width: 8),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w800, color: primary ? Colors.white : kNxNavy))),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _jobIcon({double size = 56}) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(16)),
+      child: Center(
+        child: Image.asset(
+          'assets/icons/home/jobs.webp',
+          width: size - 8,
+          height: size - 8,
+          fit: BoxFit.contain,
+          errorBuilder: (c, e, s) => const Icon(Icons.work_outline_rounded, color: kNxNavy, size: 30),
+        ),
+      ),
+    );
+
+Widget _pill(String text, {Color bg = kNxSoft, Color? fgColor, IconData? icon}) {
+  final fg = fgColor ?? kNxNavy;
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, weight: FontWeight.w700, color: fg))),
+      ],
+    ),
+  );
+}
+
+Widget _jobCardBox({required Widget child, EdgeInsets padding = const EdgeInsets.all(16)}) => Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: kNxBorder, width: 1.4)),
+      child: child,
+    );
+
+InputDecoration _jobDec({String? hint, IconData? icon}) => InputDecoration(
+      hintText: hint,
+      hintStyle: ts(15, color: kNxMuted),
+      prefixIcon: icon == null ? null : Icon(icon, color: kNxNavy),
+      filled: true,
+      fillColor: Colors.white,
+      counterText: '',
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: const BorderSide(color: kNxBorder, width: 1.4)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: const BorderSide(color: kNxNavy, width: 1.6)),
+    );
+
+Widget _jobLabel(String t) => Padding(
+      padding: const EdgeInsets.fromLTRB(2, 14, 0, 8),
+      child: Text(t, style: ts(16, weight: FontWeight.w700, color: kNxInk)),
+    );
+
+Widget _jobGradientButton(String label, bool busy, VoidCallback? onTap) => Material(
+      color: Colors.transparent,
+      child: Ink(
+        height: 60,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+          boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 12, offset: Offset(0, 5))],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Center(
+            child: busy
+                ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white))
+                : Text(label, style: ts(19, weight: FontWeight.w800, color: Colors.white)),
+          ),
+        ),
+      ),
+    );
+
 // ---------------------------------------------------------------------------------------------
 // List
 // ---------------------------------------------------------------------------------------------
@@ -170,21 +276,6 @@ class _ClassifiedsScreenState extends State<ClassifiedsScreen> {
     }).toList();
   }
 
-  Widget _chip(String label, bool on, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label, style: ts(13, weight: FontWeight.w700, color: on ? Colors.white : kInk)),
-        selected: on,
-        showCheckmark: false,
-        selectedColor: _kJobBlue,
-        backgroundColor: Colors.white,
-        side: BorderSide(color: on ? _kJobBlue : kLine),
-        onSelected: (_) => onTap(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -192,90 +283,105 @@ class _ClassifiedsScreenState extends State<ClassifiedsScreen> {
       builder: (context, _) {
         final list = _shown;
         return Scaffold(
-          backgroundColor: Colors.white,
-          floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: _kJobBlue,
-            foregroundColor: Colors.white,
-            onPressed: () => openAddJob(context),
-            icon: const Icon(Icons.add),
-            label: Text(app.tr('Add job', 'வேலை சேர்க்க')),
-          ),
-          body: SafeArea(
-            top: false,
-            bottom: false,
-            child: HeaderColumn(
+          backgroundColor: kNxBg,
+          body: Column(
             children: [
-              ScreenHeader(
-                kind: HeaderKind.jobs,
-                title: app.tr('Jobs', 'வேலை வாய்ப்புகள்'),
-                subtitle: app.tr('Local jobs, shops and walk-ins', 'உள்ளூர் வேலைகள், கடைகள், நேரடி நேர்காணல்கள்'),
-                trailing: [HeaderButton(icon: Icons.list_alt_rounded, onTap: () => openMyJobs(context))],
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  onChanged: (v) => setState(() => _query = v),
-                  decoration: InputDecoration(
-                    hintText: app.tr('Search jobs, shops, places', 'வேலை, கடை, இடம் தேடுங்கள்'),
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    filled: true,
-                    fillColor: Colors.white,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide(color: kLine)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide(color: kLine)),
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 42,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  children: [
-                    _chip(app.tr('All', 'அனைத்தும்'), _typeId == null, () => setState(() => _typeId = null)),
-                    for (final t in _types)
-                      _chip(_pick(t, 'name'), _typeId == (t['jobTypeId'] as num?)?.toInt(),
-                          () => setState(() => _typeId = (t['jobTypeId'] as num?)?.toInt())),
-                  ],
-                ),
-              ),
+              const NxTopBar(),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _load,
-                  child: list.isEmpty
-                      ? ListView(
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: 28),
+                    children: [
+                      NxHero(
+                        eyebrow: app.tr('Local updates', 'உள்ளூர் தகவல்கள்'),
+                        title: app.tr('Jobs', 'வேலைவாய்ப்பு'),
+                        subtitle: app.tr('Local jobs, shops and walk-in interviews', 'உள்ளூர் வேலைகள், கடைகள் மற்றும் நேர்காணல்கள்'),
+                        place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                        asset: 'jobs',
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const SizedBox(height: 110),
-                            Center(
-                              child: _loading
-                                  ? const CircularProgressIndicator()
-                                  : Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 30),
-                                      child: Text(
-                                        _failed
-                                            ? app.tr('Could not load jobs. Pull down to try again.', 'வேலைகளை ஏற்ற முடியவில்லை. கீழே இழுத்து மீண்டும் முயற்சிக்கவும்.')
-                                            : app.tr('No jobs here yet.', 'இங்கே வேலைகள் இன்னும் இல்லை.'),
-                                        textAlign: TextAlign.center,
-                                        style: ts(15, color: kMuted),
-                                      ),
-                                    ),
+                            Row(
+                              children: [
+                                Expanded(flex: 11, child: _jobBtn(app.tr('Add job', 'வேலை சேர்க்க'), Icons.add_rounded, true, () => openAddJob(context))),
+                                const SizedBox(width: 12),
+                                Expanded(flex: 10, child: _jobBtn(app.tr('My entries', 'என் பதிவுகள்'), Icons.fact_check_outlined, false, () => openMyJobs(context))),
+                              ],
                             ),
+                            const SizedBox(height: 14),
+                            Container(
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+                              child: TextField(
+                                onChanged: (v) => setState(() => _query = v),
+                                style: ts(16, color: kNxInk),
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: app.tr('Search jobs, shops, places', 'வேலை, கடை, இடம் தேடுங்கள்'),
+                                  hintStyle: ts(16, color: kNxMuted),
+                                  prefixIcon: const Icon(Icons.search_rounded, color: kNxNavy),
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            SizedBox(
+                              height: 48,
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: NxChip(app.tr('All', 'அனைத்தும்'), selected: _typeId == null, onTap: () => setState(() => _typeId = null)),
+                                  ),
+                                  for (final t in _types)
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 8),
+                                      child: NxChip(_pick(t, 'name'),
+                                          selected: _typeId == (t['jobTypeId'] as num?)?.toInt(),
+                                          onTap: () => setState(() => _typeId = (t['jobTypeId'] as num?)?.toInt())),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            NxSectionHead(app.tr('Local posts', 'உள்ளூர் பதிவுகள்')),
+                            if (list.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 40),
+                                child: Center(
+                                  child: _loading
+                                      ? const CircularProgressIndicator()
+                                      : Text(
+                                          _failed
+                                              ? app.tr('Could not load jobs. Pull down to try again.', 'வேலைகளை ஏற்ற முடியவில்லை. கீழே இழுத்து மீண்டும் முயற்சிக்கவும்.')
+                                              : app.tr('No jobs here yet.', 'இங்கே வேலைகள் இன்னும் இல்லை.'),
+                                          textAlign: TextAlign.center,
+                                          style: ts(16, color: kNxMuted),
+                                        ),
+                                ),
+                              )
+                            else
+                              Container(
+                                padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: kNxBorder, width: 1.4)),
+                                child: Column(
+                                  children: [
+                                    for (var i = 0; i < list.length; i++) _JobCard(job: list[i], last: i == list.length - 1),
+                                  ],
+                                ),
+                              ),
                           ],
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(14, 6, 14, 90),
-                          itemCount: list.length,
-                          itemBuilder: (c, i) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _JobCard(job: list[i]),
-                          ),
                         ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
-          ),
           ),
         );
       },
@@ -283,25 +389,11 @@ class _ClassifiedsScreenState extends State<ClassifiedsScreen> {
   }
 }
 
-Widget _pill(String text, {Color bg = kTint, Color? fgColor, IconData? icon}) {
-  final fg = fgColor ?? kInk;
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 3)],
-        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(11.5, weight: FontWeight.w700, color: fg))),
-      ],
-    ),
-  );
-}
-
 class _JobCard extends StatelessWidget {
   final Map<String, dynamic> job;
+  final bool last;
 
-  const _JobCard({required this.job});
+  const _JobCard({required this.job, this.last = false});
 
   @override
   Widget build(BuildContext context) {
@@ -309,49 +401,46 @@ class _JobCard extends StatelessWidget {
     final place = _s(job, 'locationText');
     final salary = _s(job, 'salaryText');
     final sub = [company, place].where((e) => e.isNotEmpty).join(' • ');
-    return SoftCard(
-      padding: const EdgeInsets.fromLTRB(12, 12, 4, 10),
-      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => JobDetailScreen(job: job))),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(color: _kJobBlue.withAlpha(24), shape: BoxShape.circle),
-            child: const Icon(Icons.work_outline_rounded, color: _kJobBlue),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final meta = [_empLabel(_s(job, 'employmentType')), if (salary.isNotEmpty) salary, _date(_s(job, 'postedOn'))].where((e) => e.isNotEmpty).join(' • ');
+    return Column(
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => JobDetailScreen(job: job))),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
               children: [
-                Text(_pick(job, 'title'), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w800, height: 1.25)),
-                if (sub.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, color: kMuted)),
-                ],
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    if (salary.isNotEmpty) _pill(salary, bg: const Color(0xFFE6F6EA), fgColor: const Color(0xFF1B7A3A), icon: Icons.currency_rupee),
-                    _pill(_empLabel(_s(job, 'employmentType'))),
-                    _pill(_pick(job, 'typeName'), bg: _kJobBlue.withAlpha(20), fgColor: _kJobBlue),
-                    _pill(_date(_s(job, 'postedOn')), icon: Icons.schedule),
-                  ],
+                _jobIcon(),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_pick(job, 'title'), maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(app.lang == 'ta' ? 16 : 16.5, weight: FontWeight.w700, color: kNxInk, height: 1.3)),
+                      if (sub.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13.5, color: kNxMuted)),
+                      ],
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, color: kNxGoldDark, weight: FontWeight.w600)),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: app.tr('Share', 'பகிர்'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.share_rounded, size: 22, color: kNxNavy),
+                  onPressed: () => showShareSheet(context, text: jobShareText(job), link: _s(job, 'applyUrl')),
                 ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: app.tr('Share', 'பகிர்'),
-            icon: const Icon(Icons.share_rounded, size: 20, color: kNavy),
-            onPressed: () => showShareSheet(context, text: jobShareText(job), link: _s(job, 'applyUrl')),
-          ),
-        ],
-      ),
+        ),
+        if (!last) const NxFadeLine(margin: EdgeInsets.only(left: 70, right: 6)),
+      ],
     );
   }
 }
@@ -385,23 +474,48 @@ class JobDetailScreen extends StatelessWidget {
   Widget _row(IconData icon, String label, String value) {
     if (value.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: _kJobBlue),
+          Icon(icon, size: 22, color: kNxNavy),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: ts(11.5, color: kMuted, weight: FontWeight.w700)),
+                Text(label, style: ts(12.5, color: kNxMuted, weight: FontWeight.w700)),
                 const SizedBox(height: 1),
-                Text(value, style: ts(14.5, weight: FontWeight.w600, height: 1.3)),
+                Text(value, style: ts(15.5, weight: FontWeight.w600, color: kNxInk, height: 1.3)),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _action(String label, IconData icon, Color a, Color b, VoidCallback onTap) {
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: LinearGradient(colors: [a, b]),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 22),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w800, color: Colors.white))),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -417,111 +531,102 @@ class JobDetailScreen extends StatelessWidget {
         final isAuto = job['isAuto'] == true;
         final cname = _s(job, 'contactName');
         return Scaffold(
-          backgroundColor: _kCream,
-          appBar: ScreenAppBar(
-            kind: HeaderKind.jobs,
-            title: app.tr('Job details', 'வேலை விவரம்'),
-            trailing: [
-              HeaderButton(
-                tooltip: app.tr('Share', 'பகிர்'),
-                icon: Icons.share_rounded,
-                onTap: () => showShareSheet(context, text: jobShareText(job), link: link),
-              ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 30),
+          backgroundColor: kNxBg,
+          body: Column(
             children: [
-              Text(_pick(job, 'title'), style: ts(21, weight: FontWeight.w900, height: 1.25)),
-              if (_s(job, 'company').isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(_s(job, 'company'), style: ts(15, color: kMuted, weight: FontWeight.w600)),
-              ],
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  _pill(_pick(job, 'typeName'), bg: _kJobBlue.withAlpha(20), fgColor: _kJobBlue),
-                  _pill(_empLabel(_s(job, 'employmentType'))),
-                  if (isAuto) _pill(app.tr('From news', 'செய்தி மூலம்'), bg: const Color(0xFFE8F0FE), fgColor: const Color(0xFF1A56C4)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SoftCard(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: Column(
+              const NxTopBar(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
                   children: [
-                    _row(Icons.currency_rupee, app.tr('Salary', 'சம்பளம்'), _s(job, 'salaryText')),
-                    _row(Icons.place_outlined, app.tr('Place', 'இடம்'), _s(job, 'locationText')),
-                    _row(Icons.person_rounded, app.tr('Contact person', 'தொடர்புக்கு'), cname),
-                    _row(Icons.call_outlined, app.tr('Phone', 'தொலைபேசி'), phone),
-                    _row(Icons.schedule, app.tr('Posted on', 'பதிவு செய்த நாள்'), _date(_s(job, 'postedOn'))),
-                    _row(Icons.event_busy_outlined, app.tr('Valid till', 'கடைசி நாள்'), _date(_s(job, 'expiresOn'))),
-                  ],
-                ),
-              ),
-              if (desc.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                SoftCard(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(app.tr('Details', 'விவரங்கள்'), style: ts(14, weight: FontWeight.w900)),
-                      const SizedBox(height: 6),
-                      Text(desc, style: ts(14.5, height: 1.45)),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _jobIcon(size: 64),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_pick(job, 'title'), style: ts(app.lang == 'ta' ? 20 : 21, weight: FontWeight.w800, color: kNxInk, height: 1.28)),
+                              if (_s(job, 'company').isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(_s(job, 'company'), style: ts(15, color: kNxMuted, weight: FontWeight.w600)),
+                              ],
+                            ],
+                          ),
+                        ),
+                        NxRoundButton(icon: Icons.share_rounded, onTap: () => showShareSheet(context, text: jobShareText(job), link: link)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (_pick(job, 'typeName').isNotEmpty) _pill(_pick(job, 'typeName')),
+                        _pill(_empLabel(_s(job, 'employmentType')), bg: const Color(0xFFFBF3E4), fgColor: kNxGoldDark),
+                        if (isAuto) _pill(app.tr('From news', 'செய்தி மூலம்'), bg: const Color(0xFFE8F0FE), fgColor: const Color(0xFF1A56C4)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _jobCardBox(
+                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 4),
+                      child: Column(
+                        children: [
+                          _row(Icons.currency_rupee, app.tr('Salary', 'சம்பளம்'), _s(job, 'salaryText')),
+                          _row(Icons.place_outlined, app.tr('Place', 'இடம்'), _s(job, 'locationText')),
+                          _row(Icons.person_outline_rounded, app.tr('Contact person', 'தொடர்புக்கு'), cname),
+                          _row(Icons.call_outlined, app.tr('Phone', 'தொலைபேசி'), phone),
+                          _row(Icons.schedule, app.tr('Posted on', 'பதிவு செய்த நாள்'), _date(_s(job, 'postedOn'))),
+                          _row(Icons.event_busy_outlined, app.tr('Valid till', 'கடைசி நாள்'), _date(_s(job, 'expiresOn'))),
+                        ],
+                      ),
+                    ),
+                    if (desc.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      _jobCardBox(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(app.tr('Details', 'விவரங்கள்'), style: ts(16.5, weight: FontWeight.w800, color: kNxInk)),
+                            const SizedBox(height: 8),
+                            Text(desc, style: ts(15.5, color: kNxInk, height: 1.5)),
+                          ],
+                        ),
+                      ),
                     ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              if (phone.isNotEmpty)
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => _open(context, 'tel:${phone.replaceAll(' ', '')}'),
-                        style: FilledButton.styleFrom(backgroundColor: _kJobBlue, padding: const EdgeInsets.symmetric(vertical: 14)),
-                        icon: const Icon(Icons.call),
-                        label: Text(app.tr('Call', 'அழை'), style: ts(15, weight: FontWeight.w800, color: Colors.white)),
+                    const SizedBox(height: 18),
+                    if (phone.isNotEmpty)
+                      Row(
+                        children: [
+                          Expanded(child: _action(app.tr('Call', 'அழை'), Icons.call, const Color(0xFF2B7BAE), const Color(0xFF1B4F80), () => _open(context, 'tel:${phone.replaceAll(' ', '')}'))),
+                          const SizedBox(width: 12),
+                          Expanded(child: _action('WhatsApp', Icons.chat, const Color(0xFF2FD071), const Color(0xFF1AA855), () => _open(context, 'https://wa.me/${_digits(phone)}'))),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => _open(context, 'https://wa.me/${_digits(phone)}'),
-                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF25D366), padding: const EdgeInsets.symmetric(vertical: 14)),
-                        icon: const Icon(Icons.chat),
-                        label: Text('WhatsApp', style: ts(15, weight: FontWeight.w800, color: Colors.white)),
-                      ),
-                    ),
-                  ],
-                ),
-              if (link.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () => _open(context, link),
-                  style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-                  icon: const Icon(Icons.open_in_new),
-                  label: Text(isAuto ? app.tr('Open original post', 'மூலச் செய்தியைத் திற') : app.tr('Apply / more details', 'விண்ணப்பிக்க / மேலும்'),
-                      style: ts(15, weight: FontWeight.w800)),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(12)),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.shield_outlined, color: Color(0xFF9A5B00), size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        app.tr('Be careful: never pay money to get a job. Check the employer before you go.',
-                            'கவனம்: வேலை கிடைக்க ஒருபோதும் பணம் செலுத்த வேண்டாம். செல்வதற்கு முன் நிறுவனத்தைச் சரிபார்க்கவும்.'),
-                        style: ts(12.5, color: const Color(0xFF6B4400), height: 1.35),
+                    if (link.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _jobBtn(isAuto ? app.tr('Open original post', 'மூலச் செய்தியைத் திற') : app.tr('Apply / more details', 'விண்ணப்பிக்க / மேலும்'), Icons.open_in_new_rounded, false, () => _open(context, link)),
+                    ],
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(color: const Color(0xFFFBF3E4), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFF0E2C6))),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.shield_outlined, color: kNxGoldDark, size: 22),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              app.tr('Be careful: never pay money to get a job. Check the employer before you go.',
+                                  'கவனம்: வேலை கிடைக்க ஒருபோதும் பணம் செலுத்த வேண்டாம். செல்வதற்கு முன் நிறுவனத்தைச் சரிபார்க்கவும்.'),
+                              style: ts(14, color: const Color(0xFF6B4F1D), height: 1.4),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -666,115 +771,103 @@ class _AddJobScreenState extends State<AddJobScreen> {
     }
   }
 
-  InputDecoration _dec(String label, {String? hint}) => InputDecoration(labelText: label, hintText: hint, border: const OutlineInputBorder());
+  Widget _field(String label, TextEditingController c, {String? hint, int max = 200, int lines = 1, TextInputType? type}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _jobLabel(label),
+          TextField(
+            controller: c,
+            maxLength: max,
+            minLines: lines,
+            maxLines: lines == 1 ? 1 : lines + 3,
+            keyboardType: type,
+            style: ts(16, color: kNxInk),
+            decoration: _jobDec(hint: hint),
+          ),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
+    final editing = _id != null;
     return Scaffold(
-      backgroundColor: _kCream,
-      appBar: ScreenAppBar(
-        kind: HeaderKind.jobs,
-        title: _id == null ? app.tr('Add job', 'வேலை சேர்க்க') : app.tr('Change job', 'வேலையை மாற்று'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      backgroundColor: kNxBg,
+      body: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(12)),
-            child: Row(
+          const NxTopBar(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 30),
               children: [
-                const Icon(Icons.info_rounded, color: Color(0xFF9A5B00), size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    app.tr('Your job is saved first. It is shown to everyone only after approval.',
-                        'உங்கள் வேலை முதலில் சேமிக்கப்படும். ஒப்புதலுக்குப் பிறகே அனைவருக்கும் தெரியும்.'),
-                    style: ts(13, color: const Color(0xFF6B4400), height: 1.35),
+                NxHero(
+                  eyebrow: app.tr('Our town', 'நமது ஊர்'),
+                  title: editing ? app.tr('Change job', 'வேலையை மாற்று') : app.tr('Add job', 'வேலை சேர்க்க'),
+                  subtitle: app.tr('Share useful job information with our town.', 'நம் ஊருக்குப் பயனுள்ள தகவலைப் பகிருங்கள்.'),
+                  place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                  asset: 'jobs',
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(color: const Color(0xFFFBF3E4), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFF0E2C6))),
+                        child: Text(
+                          app.tr('Your job is saved first. It is shown to everyone only after approval.',
+                              'உங்கள் வேலை முதலில் சேமிக்கப்படும். ஒப்புதலுக்குப் பிறகே அனைவருக்கும் தெரியும்.'),
+                          style: ts(15, color: const Color(0xFF6B4F1D), height: 1.4),
+                        ),
+                      ),
+                      NxSectionHead(app.tr('Job details', 'வேலை விவரம்')),
+                      _jobLabel(app.tr('Job type', 'வேலை வகை')),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: _types.any((t) => (t['jobTypeId'] as num?)?.toInt() == _typeId) ? _typeId : null,
+                            isExpanded: true,
+                            iconEnabledColor: kNxNavy,
+                            hint: Text(app.tr('Choose', 'தேர்ந்தெடுங்கள்'), style: ts(16, color: kNxMuted)),
+                            items: [
+                              for (final t in _types)
+                                DropdownMenuItem<int>(
+                                  value: (t['jobTypeId'] as num?)?.toInt(),
+                                  child: Text(_pick(t, 'name'), overflow: TextOverflow.ellipsis, style: ts(16, color: kNxInk)),
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => _typeId = v),
+                          ),
+                        ),
+                      ),
+                      _field(app.tr('Job title', 'வேலை தலைப்பு'), _title, hint: app.tr('Example: Shop assistant', 'எ.கா: கடை உதவியாளர்')),
+                      _field(app.tr('Shop / company name', 'கடை / நிறுவனத்தின் பெயர்'), _company),
+                      _field(app.tr('Place', 'இடம்'), _place),
+                      _field(app.tr('Salary (optional)', 'சம்பளம் (விருப்பம்)'), _salary, max: 100, hint: app.tr('12,000 per month', 'மாதம் 12,000')),
+                      NxSectionHead(app.tr('Work type', 'பணி விவரங்கள்')),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final e in const ['FullTime', 'PartTime', 'Daily', 'Internship'])
+                            NxChip(_empLabel(e), selected: _emp == e, onTap: () => setState(() => _emp = e)),
+                        ],
+                      ),
+                      _field(app.tr('Details (optional)', 'விவரங்கள் (விருப்பம்)'), _desc,
+                          max: 2000, lines: 3, hint: app.tr('Qualification, timing, how to apply', 'தகுதி, நேரம், எப்படி விண்ணப்பிப்பது')),
+                      NxSectionHead(app.tr('Contact', 'தொடர்புக்கு')),
+                      _field(app.tr('Contact person', 'தொடர்பு கொள்ள வேண்டியவர்'), _cname, max: 100),
+                      _field(app.tr('Contact phone', 'தொலைபேசி எண்'), _phone, max: 20, type: TextInputType.phone),
+                      _field(app.tr('Apply link (optional)', 'விண்ணப்ப இணைப்பு (விருப்பம்)'), _link, hint: 'https://...', type: TextInputType.url),
+                      const SizedBox(height: 22),
+                      _jobGradientButton(app.tr('Save', 'சேமி'), _saving, _saving ? null : _save),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          InputDecorator(
-            decoration: _dec(app.tr('Job type', 'வேலை வகை')),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: _types.any((t) => (t['jobTypeId'] as num?)?.toInt() == _typeId) ? _typeId : null,
-                isExpanded: true,
-                isDense: true,
-                hint: Text(app.tr('Choose', 'தேர்ந்தெடுங்கள்')),
-                items: [
-                  for (final t in _types)
-                    DropdownMenuItem<int>(value: (t['jobTypeId'] as num?)?.toInt(), child: Text(_pick(t, 'name'), overflow: TextOverflow.ellipsis)),
-                ],
-                onChanged: (v) => setState(() => _typeId = v),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _title,
-            maxLength: 200,
-            decoration: _dec(app.tr('Job title', 'வேலையின் தலைப்பு'), hint: app.tr('Example: Shop assistant', 'எ.கா: கடை உதவியாளர்')),
-          ),
-          const SizedBox(height: 4),
-          TextField(controller: _company, maxLength: 200, decoration: _dec(app.tr('Shop / company name', 'கடை / நிறுவனத்தின் பெயர்'))),
-          const SizedBox(height: 4),
-          TextField(controller: _place, maxLength: 200, decoration: _dec(app.tr('Place', 'இடம்'))),
-          const SizedBox(height: 4),
-          TextField(
-            controller: _salary,
-            maxLength: 100,
-            decoration: _dec(app.tr('Salary (optional)', 'சம்பளம் (விருப்பம்)'), hint: app.tr('12,000 per month', 'மாதம் 12,000')),
-          ),
-          const SizedBox(height: 4),
-          Text(app.tr('Work type', 'வேலை நேரம்'), style: ts(13, weight: FontWeight.w700, color: kMuted)),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final e in const ['FullTime', 'PartTime', 'Daily', 'Internship'])
-                ChoiceChip(
-                  label: Text(_empLabel(e), style: ts(13, weight: FontWeight.w700, color: _emp == e ? Colors.white : kInk)),
-                  selected: _emp == e,
-                  showCheckmark: false,
-                  selectedColor: _kJobBlue,
-                  onSelected: (_) => setState(() => _emp = e),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _desc,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: 2000,
-            decoration: _dec(app.tr('Details (optional)', 'விவரங்கள் (விருப்பம்)'), hint: app.tr('Qualification, timing, how to apply', 'தகுதி, நேரம், எப்படி விண்ணப்பிப்பது')),
-          ),
-          const SizedBox(height: 4),
-          TextField(controller: _cname, maxLength: 100, decoration: _dec(app.tr('Contact person', 'தொடர்பு கொள்ள வேண்டியவர்'))),
-          const SizedBox(height: 4),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            maxLength: 20,
-            decoration: _dec(app.tr('Contact phone', 'தொலைபேசி எண்')),
-          ),
-          const SizedBox(height: 4),
-          TextField(
-            controller: _link,
-            keyboardType: TextInputType.url,
-            decoration: _dec(app.tr('Apply link (optional)', 'விண்ணப்ப இணைப்பு (விருப்பம்)'), hint: 'https://...'),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            style: FilledButton.styleFrom(backgroundColor: _kJobBlue, padding: const EdgeInsets.symmetric(vertical: 15)),
-            child: _saving
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                : Text(app.tr('Save', 'சேமி'), style: ts(16, weight: FontWeight.w800, color: Colors.white)),
           ),
         ],
       ),
@@ -848,70 +941,79 @@ class _MyJobsScreenState extends State<MyJobsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-      child: Text(text, style: ts(11.5, weight: FontWeight.w800, color: fg)),
+      child: Text(text, style: ts(12.5, weight: FontWeight.w800, color: fg)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    Widget msg(String text) => Padding(padding: const EdgeInsets.only(top: 50), child: Center(child: Text(text, textAlign: TextAlign.center, style: ts(16, color: kNxMuted))));
     return Scaffold(
-      backgroundColor: _kCream,
-      appBar: ScreenAppBar(kind: HeaderKind.jobs, title: app.tr('My jobs', 'நான் அனுப்பிய வேலைகள்')),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: _kJobBlue,
+      backgroundColor: kNxBg,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: kNxNavy,
         foregroundColor: Colors.white,
         onPressed: () async {
           await openAddJob(context);
           if (mounted) _load();
         },
-        icon: const Icon(Icons.add),
-        label: Text(app.tr('Add job', 'வேலை சேர்க்க')),
+        child: const Icon(Icons.add_rounded, size: 30),
       ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _loading
-            ? ListView(children: const [SizedBox(height: 140), Center(child: CircularProgressIndicator())])
-            : _error != null
-                ? ListView(children: [const SizedBox(height: 120), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_error!, textAlign: TextAlign.center)))])
-                : _items.isEmpty
-                    ? ListView(children: [
-                        const SizedBox(height: 120),
-                        Center(child: Text(app.tr('You have not sent any job yet.', 'நீங்கள் இன்னும் வேலை எதுவும் அனுப்பவில்லை.'), style: ts(15, color: kMuted))),
-                      ])
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 90),
-                        children: [
-                          for (final j in _items)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: SoftCard(
-                                onTap: () async {
-                                  await openAddJob(context, existing: j);
-                                  if (mounted) _load();
-                                },
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
+        children: [
+          const NxTopBar(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
+                children: [
+                  NxSectionHead(app.tr('My jobs', 'நான் அனுப்பிய வேலைகள்'), size: 22, padding: const EdgeInsets.fromLTRB(0, 8, 0, 14)),
+                  if (_loading)
+                    const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
+                  else if (_error != null)
+                    msg(_error!)
+                  else if (_items.isEmpty)
+                    msg(app.tr('You have not sent any job yet.', 'நீங்கள் இன்னும் வேலை எதுவும் அனுப்பவில்லை.'))
+                  else
+                    for (final j in _items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(26),
+                          onTap: () async {
+                            await openAddJob(context, existing: j);
+                            if (mounted) _load();
+                          },
+                          child: _jobCardBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(_pick(j, 'title'), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w700, color: kNxInk, height: 1.3)),
+                                const SizedBox(height: 10),
+                                Row(
                                   children: [
-                                    Text(_pick(j, 'title'), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w700, height: 1.3)),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      children: [
-                                        _chip(_s(j, 'status')),
-                                        const Spacer(),
-                                        const Icon(Icons.edit_outlined, size: 18, color: kMuted),
-                                      ],
-                                    ),
-                                    if (_s(j, 'status') == 'Rejected' && _s(j, 'reviewNote').isNotEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Text(_s(j, 'reviewNote'), style: ts(12.5, color: kMuted)),
-                                      ),
+                                    _chip(_s(j, 'status')),
+                                    const Spacer(),
+                                    const Icon(Icons.edit_outlined, size: 20, color: kNxNavy),
                                   ],
                                 ),
-                              ),
+                                if (_s(j, 'status') == 'Rejected' && _s(j, 'reviewNote').isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(_s(j, 'reviewNote'), style: ts(13.5, color: kNxMuted)),
+                                  ),
+                              ],
                             ),
-                        ],
+                          ),
+                        ),
                       ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
