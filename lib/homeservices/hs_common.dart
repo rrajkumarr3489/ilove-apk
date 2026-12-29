@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
+import '../new_header.dart' show kNxBg, kNxNavy, kNxSoft, kNxBorder;
 
 /// Home Services: small helpers shared by the screen and the booking sheet.
 String hs(dynamic v) => (v ?? '').toString();
@@ -14,7 +15,7 @@ String hsT(Map<String, dynamic> m, String en, String ta) {
   return app.lang == 'ta' && t.isNotEmpty ? t : hs(m[en]);
 }
 
-const Color kHsBg = Color(0xFFF5F8FE); // same soft page colour as Bus Timings
+const Color kHsBg = Color(0xFFF7FAFD); // same soft page colour as Bus Timings
 
 /// Solid page colour (a see-through one lets the black window show) + a text scale that cannot get huge.
 /// Kept so old callers still work. Text size now comes from the app-wide text size setting, like Bus Timings.
@@ -52,34 +53,15 @@ class HsTone {
   const HsTone(this.bg, this.fg, this.line);
 }
 
-HsTone hsTone(String key) {
-  switch (key) {
-    case 'amber':
-      return const HsTone(Color(0xFFFFFBEB), Color(0xFFD97706), Color(0xFFFDE68A));
-    case 'cyan':
-      return const HsTone(Color(0xFFECFEFF), Color(0xFF0E7490), Color(0xFFA5F3FC));
-    case 'orange':
-      return const HsTone(Color(0xFFFFF7ED), Color(0xFFEA580C), Color(0xFFFED7AA));
-    case 'emerald':
-      return const HsTone(Color(0xFFECFDF5), Color(0xFF059669), Color(0xFFA7F3D0));
-    case 'indigo':
-      return const HsTone(Color(0xFFEEF2FF), Color(0xFF4F46E5), Color(0xFFC7D2FE));
-    case 'rose':
-      return const HsTone(Color(0xFFFFF1F2), Color(0xFFE11D48), Color(0xFFFECDD3));
-    case 'teal':
-      return const HsTone(Color(0xFFF0FDFA), Color(0xFF0D9488), Color(0xFF99F6E4));
-    default:
-      return const HsTone(Color(0xFFF0F9FF), Color(0xFF0284C7), Color(0xFFE3EAF6));
-  }
-}
+HsTone hsTone(String key) => const HsTone(kNxSoft, kNxNavy, kNxBorder);
 
 /// Avatar colours for a technician (same technician = same colour).
 List<Color> hsAvatar(int id) {
   const sets = <List<Color>>[
-    [Color(0xFF0284C7), Color(0xFF0369A1)],
-    [Color(0xFF0369A1), Color(0xFF0C4A6E)],
-    [Color(0xFF0284C7), Color(0xFF0EA5E9)],
-    [Color(0xFF0D9488), Color(0xFF0F766E)],
+    [Color(0xFF2B7BAE), Color(0xFF1B4F80)],
+    [Color(0xFF1D5282), Color(0xFF17375E)],
+    [Color(0xFF2B7BAE), Color(0xFF1D5282)],
+    [Color(0xFF3A86B8), Color(0xFF1B4F80)],
   ];
   return sets[id.abs() % sets.length];
 }

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../bus/bus_api.dart';
-import '../theme.dart' hide ts;
-import '../ui_unify.dart';
+import '../new_header.dart';
+import '../theme.dart';
 import 'hs_common.dart';
+
+const Color _kRed = Color(0xFFB3261E);
 
 
 
@@ -106,7 +108,7 @@ class _HsSheetState extends State<_HsSheet> {
     final title = _loading ? hsT(cat, 'nameEn', 'nameTa') : app.tr('$count $plural in Aruppukottai', 'அருப்புக்கோட்டையில் $count $plural');
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.92),
-      decoration: const BoxDecoration(color: kHsBg, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      decoration: const BoxDecoration(color: kNxBg, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const SizedBox(height: 10),
         Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFFCBD5E1), borderRadius: BorderRadius.circular(4))),
@@ -117,19 +119,19 @@ class _HsSheetState extends State<_HsSheet> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: uts(15.5, weight: FontWeight.w800)),
+                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(15.5, weight: FontWeight.w800)),
                 const SizedBox(height: 3),
                 Row(children: [
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFCFDBEF), borderRadius: BorderRadius.circular(10)), child: Text(_price, style: uts(10.5, weight: FontWeight.w800, color: kSvcDark))),
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFD5E1F0), borderRadius: BorderRadius.circular(10)), child: Text(_price, style: ts(12.5, weight: FontWeight.w800, color: kNxInk))),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(hsT(cat, 'descEn', 'descTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(11, color: kMuted))),
+                  Expanded(child: Text(hsT(cat, 'descEn', 'descTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, color: kNxMuted))),
                 ]),
               ]),
             ),
             GestureDetector(onTap: () => Navigator.pop(context, false), child: Container(width: 36, height: 36, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 18))),
           ]),
         ),
-        const Divider(height: 1, color: Color(0xFFCFDBEF)),
+        const Divider(height: 1, color: Color(0xFFD5E1F0)),
         Flexible(child: _tech == null ? _directory() : _slotStep()),
       ]),
     );
@@ -138,13 +140,13 @@ class _HsSheetState extends State<_HsSheet> {
   // ---------- step A: local technicians ----------
   Widget _directory() {
     if (_loading) return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
-    if (_err != null) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(_err!, textAlign: TextAlign.center, style: uts(12.5, color: kRed))));
-    if (_techs.isEmpty) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(app.tr('No technicians yet for this service.', 'இந்த சேவைக்கு இன்னும் பணியாளர்கள் இல்லை.'), style: uts(13, color: kMuted))));
+    if (_err != null) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(_err!, textAlign: TextAlign.center, style: ts(12.5, color: _kRed))));
+    if (_techs.isEmpty) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(app.tr('No technicians yet for this service.', 'இந்த சேவைக்கு இன்னும் பணியாளர்கள் இல்லை.'), style: ts(13, color: kNxMuted))));
     return ListView(
       shrinkWrap: true,
       padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
       children: [
-        Text(app.tr('Tap Call to talk directly or Book to pick a time slot', 'நேரடியாக பேச Call அல்லது நேரம் தேர்வு செய்ய Book தட்டவும்'), style: uts(11.5, weight: FontWeight.w600, color: kMuted)),
+        Text(app.tr('Tap Call to talk directly or Book to pick a time slot', 'நேரடியாக பேச Call அல்லது நேரம் தேர்வு செய்ய Book தட்டவும்'), style: ts(12.5, weight: FontWeight.w600, color: kNxMuted)),
         const SizedBox(height: 10),
         for (final t in _techs) Padding(padding: const EdgeInsets.only(bottom: 12), child: _techCard(t)),
       ],
@@ -157,7 +159,7 @@ class _HsSheetState extends State<_HsSheet> {
       width: 52,
       height: 52,
       child: Stack(clipBehavior: Clip.none, children: [
-        Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(gradient: LinearGradient(colors: cols), borderRadius: BorderRadius.circular(16)), child: Text(hs(t['initials']), style: uts(14, weight: FontWeight.w800, color: Colors.white))),
+        Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(gradient: LinearGradient(colors: cols), borderRadius: BorderRadius.circular(16)), child: Text(hs(t['initials']), style: ts(14, weight: FontWeight.w800, color: Colors.white))),
         if (t['isVerified'] == true) Positioned(right: 0, bottom: 0, child: Container(width: 20, height: 20, decoration: BoxDecoration(color: const Color(0xFF10B981), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: const Icon(Icons.check_rounded, size: 11, color: Colors.white))),
       ]),
     );
@@ -166,7 +168,7 @@ class _HsSheetState extends State<_HsSheet> {
   Widget _techCard(Map<String, dynamic> t) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFCFDBEF), width: 1.5), boxShadow: kSoftShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD5E1F0), width: 1.5), ),
       child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _avatar(t),
@@ -174,19 +176,19 @@ class _HsSheetState extends State<_HsSheet> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text(hsT(t, 'nameEn', 'nameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(15, weight: FontWeight.w800))),
-                if (t['isVerified'] == true) Container(margin: const EdgeInsets.only(left: 6), padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFA7F3D0))), child: Text('✓ ${app.tr('Verified', 'அங்கீகரிக்கப்பட்டவர்')}', style: uts(9, weight: FontWeight.w800, color: const Color(0xFF047857)))),
+                Expanded(child: Text(hsT(t, 'nameEn', 'nameTa'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w800))),
+                if (t['isVerified'] == true) Container(margin: const EdgeInsets.only(left: 6), padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFA7F3D0))), child: Text('✓ ${app.tr('Verified', 'அங்கீகரிக்கப்பட்டவர்')}', style: ts(12.5, weight: FontWeight.w800, color: const Color(0xFF047857)))),
               ]),
               const SizedBox(height: 4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.location_on_rounded, size: 13, color: kTileServices)),
+                const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.location_on_rounded, size: 13, color: kNxNavy)),
                 const SizedBox(width: 4),
-                Expanded(child: Text(hsT(t, 'addressEn', 'addressTa'), style: uts(11.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3))),
+                Expanded(child: Text(hsT(t, 'addressEn', 'addressTa'), style: ts(12.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3))),
               ]),
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kHsBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFCFDBEF))), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.work_rounded, size: 10, color: kSvcDark), const SizedBox(width: 4), Text(_exp(t), style: uts(10, weight: FontWeight.w800, color: kSvcDark))])),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)), child: Text(_price, style: uts(10, weight: FontWeight.w800, color: const Color(0xFF334155)))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: kNxBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD5E1F0))), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.work_rounded, size: 10, color: kNxInk), const SizedBox(width: 4), Text(_exp(t), style: ts(12.5, weight: FontWeight.w800, color: kNxInk))])),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)), child: Text(_price, style: ts(12.5, weight: FontWeight.w800, color: const Color(0xFF334155)))),
               ]),
             ]),
           ),
@@ -196,7 +198,7 @@ class _HsSheetState extends State<_HsSheet> {
           Expanded(child: _btn(app.tr('Call', 'அழை'), Icons.phone_in_talk_rounded, const Color(0xFF059669), () => hsCall(hs(t['phone'])))),
           const SizedBox(width: 10),
           Expanded(
-              child: _btn(app.tr('Book', 'புக் செய்'), Icons.event_available_rounded, kTileServices, () => setState(() {
+              child: _btn(app.tr('Book', 'புக் செய்'), Icons.event_available_rounded, kNxNavy, () => setState(() {
                     _tech = t;
                     _issue = null;
                   }))),
@@ -208,9 +210,9 @@ class _HsSheetState extends State<_HsSheet> {
   Widget _btn(String label, IconData icon, Color bg, VoidCallback f, {bool outline = false}) => GestureDetector(
         onTap: f,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-          decoration: BoxDecoration(color: outline ? Colors.white : bg, borderRadius: BorderRadius.circular(16), border: outline ? Border.all(color: bg, width: 1.5) : null),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 15, color: outline ? bg : Colors.white), const SizedBox(width: 6), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: uts(12.5, weight: FontWeight.w800, color: outline ? bg : Colors.white)))]),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          decoration: BoxDecoration(color: outline ? Colors.white : (bg == kNxNavy ? null : bg), gradient: (!outline && bg == kNxNavy) ? const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]) : null, borderRadius: BorderRadius.circular(20), border: outline ? Border.all(color: bg, width: 1.5) : null),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 15, color: outline ? bg : Colors.white), const SizedBox(width: 6), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12.5, weight: FontWeight.w800, color: outline ? bg : Colors.white)))]),
         ),
       );
 
@@ -224,30 +226,30 @@ class _HsSheetState extends State<_HsSheet> {
       children: [
         GestureDetector(
           onTap: () => setState(() => _tech = null),
-          child: Row(children: [const Icon(Icons.arrow_back_rounded, size: 15, color: kTileServices), const SizedBox(width: 6), Text(app.tr('Change Technician', 'பணியாளரை மாற்று'), style: uts(12.5, weight: FontWeight.w800, color: kTileServices))]),
+          child: Row(children: [const Icon(Icons.arrow_back_rounded, size: 15, color: kNxNavy), const SizedBox(width: 6), Text(app.tr('Change Technician', 'பணியாளரை மாற்று'), style: ts(12.5, weight: FontWeight.w800, color: kNxNavy))]),
         ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFFCFDBEF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFCFDBEF))),
+          decoration: BoxDecoration(color: const Color(0xFFD5E1F0), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFD5E1F0))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _avatar(t),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${hsT(widget.cat, 'nameEn', 'nameTa')} • ${_exp(t)}', style: uts(10.5, weight: FontWeight.w800, color: kSvcDark)),
+                Text('${hsT(widget.cat, 'nameEn', 'nameTa')} • ${_exp(t)}', style: ts(12.5, weight: FontWeight.w800, color: kNxInk)),
                 const SizedBox(height: 3),
-                Text(hsT(t, 'nameEn', 'nameTa'), style: uts(15, weight: FontWeight.w800)),
+                Text(hsT(t, 'nameEn', 'nameTa'), style: ts(15, weight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text(hsT(t, 'addressEn', 'addressTa'), style: uts(11.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3)),
+                Text(hsT(t, 'addressEn', 'addressTa'), style: ts(12.5, weight: FontWeight.w700, color: const Color(0xFF334155), height: 1.3)),
               ]),
             ),
           ]),
         ),
         const SizedBox(height: 8),
-        Row(children: [const Icon(Icons.info_outline_rounded, size: 13, color: Color(0xFF059669)), const SizedBox(width: 5), Expanded(child: Text(note, style: uts(11, weight: FontWeight.w700, color: const Color(0xFF047857))))]),
+        Row(children: [const Icon(Icons.info_outline_rounded, size: 13, color: Color(0xFF059669)), const SizedBox(width: 5), Expanded(child: Text(note, style: ts(12.5, weight: FontWeight.w700, color: const Color(0xFF047857))))]),
         const SizedBox(height: 14),
-        Text(app.tr('Step 1 • Choose Preferred Time Slot', 'படி 1 • விருப்பமான நேரத்தைத் தேர்ந்தெடுக்கவும்'), style: uts(12.5, weight: FontWeight.w800)),
+        Text(app.tr('Step 1 • Choose Preferred Time Slot', 'படி 1 • விருப்பமான நேரத்தைத் தேர்ந்தெடுக்கவும்'), style: ts(12.5, weight: FontWeight.w800)),
         const SizedBox(height: 8),
         Row(children: [
           for (final id in kHsSlotIds)
@@ -257,13 +259,13 @@ class _HsSheetState extends State<_HsSheet> {
                 child: Container(
                   margin: EdgeInsets.only(right: id == 'evening' ? 0 : 8),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                  decoration: BoxDecoration(color: _slot == id ? const Color(0xFFCFDBEF) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _slot == id ? kTileServices : const Color(0xFFCFDBEF), width: 2)),
+                  decoration: BoxDecoration(color: _slot == id ? const Color(0xFFD5E1F0) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: _slot == id ? kNxNavy : const Color(0xFFD5E1F0), width: 2)),
                   child: Column(children: [
-                    Icon(hsSlotIcon(id), size: 18, color: _slot == id ? kTileServices : const Color(0xFF94A3B8)),
+                    Icon(hsSlotIcon(id), size: 18, color: _slot == id ? kNxNavy : const Color(0xFF94A3B8)),
                     const SizedBox(height: 4),
-                    Text(hsSlotName(id), style: uts(12, weight: FontWeight.w800, color: _slot == id ? kSvcDark : kInk)),
+                    Text(hsSlotName(id), style: ts(12.5, weight: FontWeight.w800, color: _slot == id ? kNxInk : kNxInk)),
                     const SizedBox(height: 2),
-                    Text(hsSlotTime(widget.settings, id), textAlign: TextAlign.center, style: uts(9.5, weight: FontWeight.w700, color: _slot == id ? kSvcDark : kMuted)),
+                    Text(hsSlotTime(widget.settings, id), textAlign: TextAlign.center, style: ts(12.5, weight: FontWeight.w700, color: _slot == id ? kNxInk : kNxMuted)),
                   ]),
                 ),
               ),
@@ -272,8 +274,8 @@ class _HsSheetState extends State<_HsSheet> {
         if (_issues.isNotEmpty) ...[
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: Text(app.tr('Step 2 • Quick Issue (Optional)', 'படி 2 • பிரச்சனை வகை (விருப்பம்)'), style: uts(12.5, weight: FontWeight.w800))),
-            Text(app.tr('No typing needed', 'டைப் செய்ய தேவையில்லை'), style: uts(10, weight: FontWeight.w600, color: kMuted)),
+            Expanded(child: Text(app.tr('Step 2 • Quick Issue (Optional)', 'படி 2 • பிரச்சனை வகை (விருப்பம்)'), style: ts(12.5, weight: FontWeight.w800))),
+            Text(app.tr('No typing needed', 'டைப் செய்ய தேவையில்லை'), style: ts(12.5, weight: FontWeight.w600, color: kNxMuted)),
           ]),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -282,18 +284,18 @@ class _HsSheetState extends State<_HsSheet> {
                 onTap: () => setState(() => _issue = _issue == (i['issueId'] as num).toInt() ? null : (i['issueId'] as num).toInt()),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: _issue == (i['issueId'] as num).toInt() ? kTileServices : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _issue == (i['issueId'] as num).toInt() ? kTileServices : const Color(0xFFCFDBEF))),
-                  child: Text(hsT(i, 'labelEn', 'labelTa'), style: uts(11.5, weight: FontWeight.w800, color: _issue == (i['issueId'] as num).toInt() ? Colors.white : const Color(0xFF334155))),
+                  decoration: BoxDecoration(color: _issue == (i['issueId'] as num).toInt() ? kNxNavy : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _issue == (i['issueId'] as num).toInt() ? kNxNavy : const Color(0xFFD5E1F0))),
+                  child: Text(hsT(i, 'labelEn', 'labelTa'), style: ts(12.5, weight: FontWeight.w800, color: _issue == (i['issueId'] as num).toInt() ? Colors.white : const Color(0xFF334155))),
                 ),
               ),
           ]),
         ],
         const SizedBox(height: 18),
-        _btn(app.tr('Request Callback (Free)', 'இலவச கால்பேக் கோரவும்'), Icons.phone_callback_rounded, kTileServices, _busy ? () {} : () => _book('callback'), outline: true),
+        _btn(app.tr('Request Callback (Free)', 'இலவச கால்பேக் கோரவும்'), Icons.phone_callback_rounded, kNxNavy, _busy ? () {} : () => _book('callback'), outline: true),
         const SizedBox(height: 10),
         _busy
-            ? Container(padding: const EdgeInsets.symmetric(vertical: 13), alignment: Alignment.center, decoration: BoxDecoration(color: kTileServices, borderRadius: BorderRadius.circular(16)), child: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white)))
-            : _btn(app.tr('Confirm Booking', 'புக்கிங் உறுதி செய்'), Icons.check_circle_rounded, kTileServices, () => _book('visit')),
+            ? Container(padding: const EdgeInsets.symmetric(vertical: 13), alignment: Alignment.center, decoration: BoxDecoration(color: kNxNavy, borderRadius: BorderRadius.circular(16)), child: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white)))
+            : _btn(app.tr('Confirm Booking', 'புக்கிங் உறுதி செய்'), Icons.check_circle_rounded, kNxNavy, () => _book('visit')),
       ],
     );
   }
