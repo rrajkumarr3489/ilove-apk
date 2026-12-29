@@ -39,9 +39,15 @@ class ILoveApkApp extends StatelessWidget {
       builder: (context, child) => ListenableBuilder(
         listenable: app,
         builder: (context, _) {
-          final base = MediaQuery.textScalerOf(context).scale(1.0);
+          // The phone's own font size counts only up to 1.1, so a "large font" phone setting cannot break the layouts.
+          final sys = MediaQuery.textScalerOf(context).scale(1.0);
+          final base = sys > 1.1 ? 1.1 : sys;
+          // One place to tune how big all text is. Tamil letters look bigger than English ones, so they are made a little smaller.
+          const double kTamilFit = 0.88;
+          const double kEnglishFit = 0.93;
+          final fit = app.lang == 'ta' ? kTamilFit : kEnglishFit;
           return MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(base * app.textScale)),
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(base * fit * app.textScale)),
             child: child ?? const SizedBox.shrink(),
           );
         },
