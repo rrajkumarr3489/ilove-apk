@@ -1162,27 +1162,88 @@ class UnderConstructionScreen extends StatelessWidget {
 
   const UnderConstructionScreen({super.key, required this.tile});
 
+  String get _asset {
+    const m = {'parcel': 'rides', 'classifieds': 'jobs', 'ai': 'ai', 'food': 'food', 'shops': 'shops', 'hospitals': 'hospitals', 'radio': 'radio', 'services': 'services', 'report': 'report', 'news': 'news', 'train': 'train'};
+    return m[tile.key] ?? 'bus';
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: app,
-      builder: (context, _) => Scaffold(
-        appBar: ScreenAppBar(kind: HeaderKind.services, title: app.lang == 'ta' ? tile.titleTa : tile.title),
-        body: EmptyState(
-          icon: Icons.construction,
-          title: app.tr('Coming soon', 'விரைவில் வருகிறது'),
-          message: (app.lang == 'ta' ? tile.taglineTa : tile.tagline).isNotEmpty
-              ? (app.lang == 'ta' ? tile.taglineTa : tile.tagline)
-              : app.tr('We are building this section for Aruppukottai. Bus Timings is ready to use.',
-              'இந்தப் பகுதி அருப்புக்கோட்டைக்காக உருவாக்கப்படுகிறது. பேருந்து நேரங்கள் இப்போது பயன்படுத்தலாம்.'),
-          action: FilledButton.icon(
-            onPressed: () => Navigator.pushReplacement(
-                context, MaterialPageRoute(builder: (_) => const BusHomeScreen())),
-            icon: const Icon(Icons.directions_bus_rounded),
-            label: Text(app.tr('Open Bus Timings', 'பேருந்து நேரங்களைத் திற')),
+      builder: (context, _) {
+        final name = app.lang == 'ta' ? tile.titleTa : tile.title;
+        final tag = app.lang == 'ta' ? tile.taglineTa : tile.tagline;
+        return Scaffold(
+          backgroundColor: kNxBg,
+          body: Column(
+            children: [
+              const NxTopBar(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 30),
+                  children: [
+                    NxHero(
+                      eyebrow: app.tr('Coming soon', 'விரைவில் வருகிறது'),
+                      title: name,
+                      subtitle: tag,
+                      place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                      asset: _asset,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), border: Border.all(color: kNxBorder, width: 1.4)),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 76,
+                              height: 76,
+                              decoration: const BoxDecoration(color: kNxSoft, shape: BoxShape.circle),
+                              child: const Icon(Icons.hourglass_top_rounded, color: kNxNavy, size: 38),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(app.tr('Coming soon', 'விரைவில் வருகிறது'), textAlign: TextAlign.center, style: ts(21, weight: FontWeight.w800, color: kNxInk)),
+                            const SizedBox(height: 8),
+                            Text(
+                              app.tr('We are building this section for Aruppukottai. Bus Timings is ready to use.',
+                                  'இந்தப் பகுதி அருப்புக்கோட்டைக்காக உருவாக்கப்படுகிறது. பேருந்து நேரங்கள் இப்போது பயன்படுத்தலாம்.'),
+                              textAlign: TextAlign.center,
+                              style: ts(15, color: kNxMuted, height: 1.45),
+                            ),
+                            const SizedBox(height: 22),
+                            Material(
+                              color: Colors.transparent,
+                              child: Ink(
+                                height: 58,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+                                  boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 10, offset: Offset(0, 4))],
+                                ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(22),
+                                  onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const BusHomeScreen())),
+                                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                    const Icon(Icons.directions_bus_rounded, color: Colors.white, size: 22),
+                                    const SizedBox(width: 10),
+                                    Flexible(child: Text(app.tr('Open Bus Timings', 'பேருந்து நேரங்களைத் திற'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16.5, weight: FontWeight.w800, color: Colors.white))),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

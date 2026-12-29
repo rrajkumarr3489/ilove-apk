@@ -144,8 +144,7 @@ class _HospitalsScreenState extends State<HospitalsScreen> {
         final list = _all.where(_match).toList();
         return Scaffold(
           backgroundColor: kNxBg,
-          body: SafeArea(
-            child: Column(
+          body: Column(
               children: [
                 const NxTopBar(),
                 Expanded(
@@ -153,14 +152,18 @@ class _HospitalsScreenState extends State<HospitalsScreen> {
                     onRefresh: _load,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
+                      padding: const EdgeInsets.only(bottom: 28),
                       children: [
-                        Text(app.tr('DIRECTORY', 'வழிகாட்டி'), style: ts(13, weight: FontWeight.w800, color: kNxGoldDark)),
-                        const SizedBox(height: 4),
-                        Text(app.tr('Hospitals', 'மருத்துவமனைகள்'), style: ts(30, weight: FontWeight.w800, color: kNxInk, height: 1.15)),
-                        const SizedBox(height: 6),
-                        Text(app.tr('Government and private hospitals, clinics and labs in and around Aruppukottai.', 'அருப்புக்கோட்டை மற்றும் சுற்றியுள்ள அரசு, தனியார் மருத்துவமனைகள், கிளினிக்குகள், லேப்கள்.'),
-                            style: ts(15, color: kNxMuted, height: 1.35)),
+                        NxHero(
+                          eyebrow: app.tr('Directory', 'வழிகாட்டி'),
+                          title: app.tr('Hospitals', 'மருத்துவ மையங்கள்'),
+                          subtitle: app.tr('Government and private hospitals, clinics and labs.', 'அரசு, தனியார் மருத்துவமனைகள், கிளினிக்குகள், லேப்கள்.'),
+                          place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                          asset: 'hospitals',
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         const SizedBox(height: 16),
                         _search(),
                         const SizedBox(height: 12),
@@ -180,16 +183,17 @@ class _HospitalsScreenState extends State<HospitalsScreen> {
                         else if (_error != null)
                           _message(Icons.cloud_off_rounded, _error!, retry: true)
                         else if (list.isEmpty)
-                          _message(Icons.local_hospital_outlined, _all.isEmpty ? app.tr('No hospitals added yet.', 'மருத்துவமனைகள் இன்னும் சேர்க்கப்படவில்லை.') : app.tr('Nothing found. Try another word.', 'எதுவும் கிடைக்கவில்லை. வேறு சொல்லை முயற்சிக்கவும்.'))
+                          _message(Icons.local_hospital_outlined, _all.isEmpty ? app.tr('No hospitals added yet.', 'மருத்துவ மையங்கள் இன்னும் சேர்க்கப்படவில்லை.') : app.tr('Nothing found. Try another word.', 'எதுவும் கிடைக்கவில்லை. வேறு சொல்லை முயற்சிக்கவும்.'))
                         else
                           for (final h in list) _HospitalCard(h, onTap: () => _open(h)),
+                          ]),
+                        ),
                       ],
                     ),
                   ),
                 ),
               ],
             ),
-          ),
         );
       },
     );
@@ -203,7 +207,7 @@ class _HospitalsScreenState extends State<HospitalsScreen> {
           style: ts(16, color: kNxInk),
           decoration: InputDecoration(
             border: InputBorder.none,
-            hintText: app.tr('Search hospital or speciality', 'மருத்துவமனை அல்லது சிறப்பு தேடுங்கள்'),
+            hintText: app.tr('Search hospital or speciality', 'மருத்துவ மையம் அல்லது சிறப்பு தேடுங்கள்'),
             hintStyle: ts(15, color: kNxMuted),
             prefixIcon: const Icon(Icons.search_rounded, color: kNxMuted),
             contentPadding: const EdgeInsets.symmetric(vertical: 15),

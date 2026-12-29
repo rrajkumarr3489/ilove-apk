@@ -8,7 +8,6 @@ import 'bus_models.dart';
 import 'bus_repo.dart';
 import 'bus_submit_screens.dart';
 import 'bus_results_screen.dart';
-import '../font_test.dart';
 import '../new_header.dart';
 import 'bus_widgets.dart';
 import 'departures_screen.dart';
@@ -449,7 +448,7 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
         final notices = repo.activeNotices(DateTime.now());
         final recents = repo.recents.where((s) => repo.places[s.fromId] != null && repo.places[s.toId] != null).toList();
         final popular = _popular();
-        return FontTestWrap(builder: (context) => Scaffold(
+        return Scaffold(
           backgroundColor: kNxBg,
           body: Column(
             children: [
@@ -551,7 +550,7 @@ class _BusHomeScreenState extends State<BusHomeScreen> {
               ),
             ],
           ),
-        ));
+        );
       },
     );
   }

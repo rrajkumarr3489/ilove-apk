@@ -35,23 +35,23 @@ class _RadioScreenState extends State<RadioScreen> {
         final list = all.where((s) => showLocal ? s.local : true).toList();
         return Scaffold(
           backgroundColor: kNxBg,
-          body: SafeArea(
-            child: Column(
+          body: Column(
               children: [
                 const NxTopBar(),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                    padding: const EdgeInsets.only(bottom: 24),
                     children: [
-                      Text(app.tr('LIVE', 'நேரலை'), style: ts(13, weight: FontWeight.w800, color: kNxGoldDark)),
-                      const SizedBox(height: 4),
-                      Text(app.tr('FM Radio', 'FM ரேடியோ'), style: ts(30, weight: FontWeight.w800, color: kNxInk, height: 1.15)),
-                      const SizedBox(height: 6),
-                      Text(
-                        app.tr('Songs and news from Aruppukottai and all FM channels.', 'அருப்புக்கோட்டை மற்றும் அனைத்து FM சேனல்களின் பாடல்கள், செய்திகள்.'),
-                        style: ts(15, color: kNxMuted, height: 1.35),
+                      NxHero(
+                        eyebrow: app.tr('Live', 'நேரலை'),
+                        title: app.tr('FM Radio', 'FM ரேடியோ'),
+                        subtitle: app.tr('Songs and news from Aruppukottai and all FM channels.', 'அருப்புக்கோட்டை மற்றும் அனைத்து FM சேனல்களின் பாடல்கள், செய்திகள்.'),
+                        place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                        asset: 'radio',
                       ),
-                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
                         NxChip(app.tr('Aruppukottai', 'அருப்புக்கோட்டை'), selected: showLocal, onTap: () => setState(() => _local = true)),
                         const SizedBox(width: 10),
@@ -65,13 +65,14 @@ class _RadioScreenState extends State<RadioScreen> {
                         )
                       else
                         for (final s in list) _StationTile(s),
+                        ]),
+                      ),
                     ],
                   ),
                 ),
                 if (radioPlayer.current != null) const _NowPlaying(),
               ],
             ),
-          ),
         );
       },
     );

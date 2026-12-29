@@ -1,3 +1,4 @@
+import 'ui_scale.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -36,22 +37,8 @@ class ILoveApkApp extends StatelessWidget {
       navigatorKey: rootNavigatorKey,
       theme: buildTheme(themeColor.palette.brand),
       // The text size the person chose in Settings applies to every screen of the app.
-      builder: (context, child) => ListenableBuilder(
-        listenable: app,
-        builder: (context, _) {
-          // The phone's own font size counts only up to 1.1, so a "large font" phone setting cannot break the layouts.
-          final sys = MediaQuery.textScalerOf(context).scale(1.0);
-          final base = sys > 1.1 ? 1.1 : sys;
-          // One place to tune how big all text is. Tamil letters look bigger than English ones, so they are made a little smaller.
-          const double kTamilFit = 0.88;
-          const double kEnglishFit = 0.93;
-          final fit = app.lang == 'ta' ? kTamilFit : kEnglishFit;
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(base * fit * app.textScale)),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-      ),
+      // Text size: the bar at the bottom of every screen (see ui_scale.dart) sets it for the whole app.
+      builder: (context, child) => UiScaleHost(child: child ?? const SizedBox.shrink()),
       home: const AppGate(),
       ),
     );
