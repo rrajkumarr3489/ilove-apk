@@ -10,10 +10,8 @@ import 'auth/auth_guard.dart';
 import 'bus/bus_api.dart';
 import 'bus/bus_repo.dart';
 import 'config.dart';
-import 'screen_header.dart';
+import 'new_header.dart';
 import 'theme.dart';
-
-const Color _cream = kBg;
 
 /// Opens the "Report an issue" form. Only logged-in people can report.
 /// [refKind]/[refText] are filled when the report is about one item (e.g. a bus time).
@@ -40,7 +38,7 @@ Future<void> openMyReports(BuildContext context) async {
   await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const MyReportsScreen()));
 }
 
-const List<Color> _grad = [kBrandLight, kBrand];
+const List<Color> _grad = [Color(0xFF2B7BAE), Color(0xFF1B4F80)];
 
 class _TypeInfo {
   final String key, en, ta;
@@ -58,7 +56,7 @@ const List<_TypeInfo> _types = [
 
 _TypeInfo _typeOf(String key) => _types.firstWhere((t) => t.key == key, orElse: () => _types.last);
 
-List<BoxShadow> get _soft => [BoxShadow(color: Colors.black.withAlpha(14), blurRadius: 14, offset: const Offset(0, 5))];
+List<BoxShadow> get _soft => const [];
 
 class ReportIssueScreen extends StatefulWidget {
   final String? refKind;
@@ -151,13 +149,13 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
               Text(app.tr('Report sent', 'புகார் அனுப்பப்பட்டது'), style: ts(19, weight: FontWeight.w900)),
               const SizedBox(height: 8),
               Text(app.tr('Thank you! We will look into it and tell you here.', 'நன்றி! நாங்கள் பார்த்து இங்கே தெரிவிப்போம்.'),
-                  textAlign: TextAlign.center, style: ts(14, color: kMuted, height: 1.4)),
+                  textAlign: TextAlign.center, style: ts(14, color: kNxMuted, height: 1.4)),
               const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx),
-                  style: FilledButton.styleFrom(backgroundColor: kBrand, padding: const EdgeInsets.symmetric(vertical: 13), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                  style: FilledButton.styleFrom(backgroundColor: kNxNavy, padding: const EdgeInsets.symmetric(vertical: 13), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                   child: Text(app.tr('OK', 'சரி'), style: ts(15, weight: FontWeight.w800, color: Colors.white)),
                 ),
               ),
@@ -174,34 +172,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     }
   }
 
-  Widget _hero() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: _grad, begin: Alignment.topLeft, end: Alignment.bottomRight),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: kBrand.withAlpha(70), blurRadius: 18, offset: const Offset(0, 8))],
-      ),
-      child: Row(children: [
-        Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(color: Colors.white.withAlpha(60), shape: BoxShape.circle),
-          child: const Icon(Icons.support_agent_rounded, color: Colors.white, size: 32),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(app.tr('Help us make it better', 'இன்னும் சிறப்பாக்க உதவுங்கள்'), style: ts(17, weight: FontWeight.w900, color: Colors.white)),
-            const SizedBox(height: 4),
-            Text(app.tr('Found a problem? Tell us - we will fix it.', 'சிக்கல் உள்ளதா? சொல்லுங்கள் - சரிசெய்கிறோம்.'),
-                style: ts(13, color: Colors.white.withAlpha(235), height: 1.35)),
-          ]),
-        ),
-      ]),
-    );
-  }
-
   Widget _typeTile(_TypeInfo t) {
     final on = _type == t.key;
     return InkWell(
@@ -213,7 +183,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
         decoration: BoxDecoration(
           color: on ? t.color.withAlpha(24) : Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: on ? t.color : kLine, width: on ? 2 : 1),
+          border: Border.all(color: on ? t.color : kNxBorder, width: on ? 2 : 1),
           boxShadow: on ? null : _soft,
         ),
         child: Row(children: [
@@ -236,7 +206,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       return Container(
         height: 170,
         width: double.infinity,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: _soft),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.4)),
         clipBehavior: Clip.antiAlias,
         child: Stack(fit: StackFit.expand, children: [
           Image.file(File(_picked!.path), fit: BoxFit.cover),
@@ -262,14 +232,14 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
         width: double.infinity,
-        decoration: BoxDecoration(color: kTint, borderRadius: BorderRadius.circular(20), border: Border.all(color: kBrand.withAlpha(90), width: 1.4)),
+        decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(20), border: Border.all(color: kNxNavy.withAlpha(90), width: 1.4)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.add_photo_alternate_rounded, size: 30, color: kBrand),
+          const Icon(Icons.add_photo_alternate_rounded, size: 30, color: kNxNavy),
           const SizedBox(width: 12),
           Flexible(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(app.tr('Add a screenshot', 'ஸ்கிரீன்ஷாட் சேர்க்கவும்'), style: ts(14.5, weight: FontWeight.w800)),
-              Text(app.tr('Optional - helps us understand faster', 'விருப்பம் - விரைவாகப் புரிந்துகொள்ள உதவும்'), style: ts(12, color: kMuted)),
+              Text(app.tr('Optional - helps us understand faster', 'விருப்பம் - விரைவாகப் புரிந்துகொள்ள உதவும்'), style: ts(12, color: kNxMuted)),
             ]),
           ),
         ]),
@@ -283,28 +253,23 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   Widget build(BuildContext context) {
     final hasRef = (widget.refText ?? '').isNotEmpty;
     return Scaffold(
-      backgroundColor: _cream,
-      appBar: ScreenAppBar(
-        kind: HeaderKind.report,
-        title: app.tr('Report an issue', 'சிக்கலைத் தெரிவி'),
-        subtitle: app.tr('Tell us what went wrong', 'என்ன சிக்கல் என்று சொல்லுங்கள்'),
-      ),
+      backgroundColor: kNxBg,
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
           child: Container(
             decoration: BoxDecoration(
               gradient: const LinearGradient(colors: _grad),
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [BoxShadow(color: kBrand.withAlpha(80), blurRadius: 14, offset: const Offset(0, 6))],
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 12, offset: Offset(0, 5))],
             ),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(24),
                 onTap: _saving ? null : _send,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 18),
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     if (_saving)
                       const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
@@ -320,10 +285,25 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      body: Column(
         children: [
-          _hero(),
+          const NxTopBar(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                NxHero(
+                  eyebrow: app.tr('Town problems', 'ஊர் பிரச்சினைகள்'),
+                  title: app.tr('Report an issue', 'சிக்கலைத் தெரிவி'),
+                  subtitle: app.tr('Found a problem? Tell us, we will fix it.', 'சிக்கல் உள்ளதா? சொல்லுங்கள், சரிசெய்கிறோம்.'),
+                  place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                  asset: 'report',
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
           if (hasRef)
             Container(
               padding: const EdgeInsets.all(12),
@@ -347,7 +327,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           ),
           _label(app.tr('Tell us what happened', 'என்ன நடந்தது என்று எழுதுங்கள்')),
           Container(
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: _soft),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.4)),
             child: TextField(
               controller: _msg,
               maxLines: 6,
@@ -356,7 +336,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
               style: ts(15, height: 1.4),
               decoration: InputDecoration(
                 hintText: app.tr('Write here...', 'இங்கே எழுதுங்கள்...'),
-                hintStyle: ts(15, color: kMuted),
+                hintStyle: ts(15, color: kNxMuted),
                 contentPadding: const EdgeInsets.all(16),
                 border: InputBorder.none,
               ),
@@ -366,16 +346,22 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           _shot(),
           const SizedBox(height: 14),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.phone_android_rounded, size: 16, color: kMuted),
+            const Icon(Icons.phone_android_rounded, size: 16, color: kNxMuted),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 app.tr('Your phone model, Android version and app version are sent with the report to help us fix it.',
                     'சரிசெய்ய உதவ, உங்கள் போன் மாடல், ஆண்ட்ராய்டு மற்றும் ஆப் பதிப்பு புகாருடன் அனுப்பப்படும்.'),
-                style: ts(12, color: kMuted, height: 1.4),
+                style: ts(12, color: kNxMuted, height: 1.4),
               ),
             ),
           ]),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -487,7 +473,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: _soft),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.4)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(
@@ -500,7 +486,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(app.tr(t.en, t.ta), style: ts(14, weight: FontWeight.w900)),
-              Text(_date(n['createdAt']), style: ts(11.5, color: kMuted)),
+              Text(_date(n['createdAt']), style: ts(11.5, color: kNxMuted)),
             ]),
           ),
           _chip((n['status'] ?? 'New').toString()),
@@ -508,7 +494,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         if (ref.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(ref, style: ts(13.5, weight: FontWeight.w800, color: kBrand, height: 1.3)),
+            child: Text(ref, style: ts(13.5, weight: FontWeight.w800, color: kNxNavy, height: 1.3)),
           ),
         if (msg.isNotEmpty)
           Padding(
@@ -546,8 +532,8 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         child: Container(
           width: 96,
           height: 96,
-          decoration: BoxDecoration(color: kBrand.withAlpha(28), shape: BoxShape.circle),
-          child: const Icon(Icons.flag_rounded, size: 46, color: kBrand),
+          decoration: BoxDecoration(color: kNxSoft, shape: BoxShape.circle),
+          child: const Icon(Icons.flag_rounded, size: 46, color: kNxNavy),
         ),
       ),
       const SizedBox(height: 18),
@@ -556,7 +542,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Text(app.tr('If you find any problem in the app, tap the button below and tell us.', 'ஆப்பில் ஏதாவது சிக்கல் இருந்தால், கீழே உள்ள பட்டனை அழுத்தி சொல்லுங்கள்.'),
-            textAlign: TextAlign.center, style: ts(13.5, color: kMuted, height: 1.4)),
+            textAlign: TextAlign.center, style: ts(13.5, color: kNxMuted, height: 1.4)),
       ),
     ]);
   }
@@ -564,10 +550,9 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _cream,
-      appBar: ScreenAppBar(kind: HeaderKind.myReports, title: app.tr('My reports', 'என் புகார்கள்')),
+      backgroundColor: kNxBg,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: kBrand,
+        backgroundColor: kNxNavy,
         foregroundColor: Colors.white,
         onPressed: () async {
           await openReportIssue(context);
@@ -576,7 +561,11 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         icon: const Icon(Icons.add_rounded),
         label: Text(app.tr('New report', 'புதிய புகார்'), style: ts(14.5, weight: FontWeight.w800, color: Colors.white)),
       ),
-      body: RefreshIndicator(
+      body: Column(
+        children: [
+          const NxTopBar(),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: NxSectionHead(app.tr('My reports', 'என் புகார்கள்'), size: 22, padding: const EdgeInsets.fromLTRB(0, 8, 0, 8))),
+          Expanded(child: RefreshIndicator(
         onRefresh: _load,
         child: _loading
             ? ListView(children: const [SizedBox(height: 140), Center(child: CircularProgressIndicator())])
@@ -585,6 +574,8 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                 : _items.isEmpty
                     ? _empty()
                     : ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 90), children: [for (final n in _items) _card(n)]),
+      )),
+        ],
       ),
     );
   }
