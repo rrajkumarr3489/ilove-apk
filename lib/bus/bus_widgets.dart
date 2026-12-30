@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../new_header.dart';
 import '../screen_header.dart';
 import '../theme.dart';
 import 'bus_models.dart';
@@ -351,41 +352,55 @@ class NoticeTile extends StatelessWidget {
     final title = notice.kind == 'Delayed' && notice.delay != null
         ? '${app.tr('Delayed', 'தாமதம்')} +${notice.delay} ${app.tr('min', 'நிமி')}'
         : _kindLabel(notice.kind);
-    return SoftCard(
-      onTap: onTap,
-      color: c.withAlpha(16),
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: c, size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.4)),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: ts(14, weight: FontWeight.w800, color: c)),
-                if (routeLabel != null && routeLabel!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(routeLabel!, style: ts(13, weight: FontWeight.w600)),
-                  ),
-                if (msg.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(msg, style: ts(13, color: kMuted, height: 1.35)),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    notice.from == notice.to ? notice.from : '${notice.from} → ${notice.to}',
-                    style: ts(12, color: kMuted),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: c.withAlpha(26), shape: BoxShape.circle),
+                  child: Icon(icon, color: c, size: 23),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: ts(15.5, weight: FontWeight.w800, color: c)),
+                      if (routeLabel != null && routeLabel!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(routeLabel!, style: ts(14.5, weight: FontWeight.w700, color: kNxInk)),
+                        ),
+                      if (msg.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(msg, style: ts(14, color: kNxMuted, height: 1.35)),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text(
+                          notice.from == notice.to ? notice.from : '${notice.from} → ${notice.to}',
+                          style: ts(12.5, color: kNxMuted),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
