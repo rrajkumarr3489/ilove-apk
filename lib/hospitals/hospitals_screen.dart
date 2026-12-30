@@ -9,6 +9,7 @@ import '../bus/bus_api.dart';
 import '../bus/bus_repo.dart';
 import '../new_header.dart';
 import '../theme.dart';
+import 'hospital_submit.dart';
 
 class Hospital {
   final int id;
@@ -164,7 +165,17 @@ class _HospitalsScreenState extends State<HospitalsScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        const SizedBox(height: 16),
+                        Row(children: [
+                          Expanded(child: _addBtn(Icons.add_business_rounded, app.tr('Add hospital', 'சேர்'), primary: true, onTap: () async {
+                            final done = await Navigator.push<bool>(context, MaterialPageRoute<bool>(builder: (_) => const HospitalSubmitScreen()));
+                            if (done == true) _load();
+                          })),
+                          const SizedBox(width: 10),
+                          Expanded(child: _addBtn(Icons.fact_check_outlined, app.tr('My entries', 'என் பதிவுகள்'), onTap: () {
+                            Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => const MyHospitalsScreen()));
+                          })),
+                        ]),
+                        const SizedBox(height: 14),
                         _search(),
                         const SizedBox(height: 12),
                         SingleChildScrollView(
@@ -198,6 +209,24 @@ class _HospitalsScreenState extends State<HospitalsScreen> {
       },
     );
   }
+
+  Widget _addBtn(IconData icon, String label, {required VoidCallback onTap, bool primary = false}) => Material(
+        color: primary ? kNxNavy : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: primary ? kNxNavy : kNxBorder, width: 1.4)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 20, color: primary ? Colors.white : kNxNavy),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w800, color: primary ? Colors.white : kNxNavy))),
+            ]),
+          ),
+        ),
+      );
 
   Widget _search() => Container(
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: kNxBorder, width: 1.2)),
@@ -284,6 +313,8 @@ class _Pic extends StatelessWidget {
     );
   }
 }
+
+Widget hospitalTag(String text, {Color color = kNxNavy, Color bg = kNxSoft}) => _tag(text, color: color, bg: bg);
 
 Widget _tag(String text, {Color color = kNxNavy, Color bg = kNxSoft}) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),

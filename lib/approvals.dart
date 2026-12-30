@@ -39,7 +39,7 @@ List<Map<String, dynamic>> _maps(dynamic v) {
 
 /// For the people who approve: the news and jobs that are waiting, with Approve / Reject buttons.
 class ApprovalsScreen extends StatefulWidget {
-  /// 0 = News tab, 1 = Jobs tab (the one the alert was about).
+  /// 0 = News tab, 1 = Jobs tab, 2 = Hospitals tab (the one the alert was about).
   final int initialTab;
 
   const ApprovalsScreen({super.key, this.initialTab = 0});
@@ -52,6 +52,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
   late final TabController _tabs;
   List<Map<String, dynamic>> _news = [];
   List<Map<String, dynamic>> _jobs = [];
+  List<Map<String, dynamic>> _hosp = [];
   bool _loading = true;
   String? _error;
   final Set<String> _busy = <String>{};
@@ -60,7 +61,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 2, vsync: this, initialIndex: widget.initialTab == 1 ? 1 : 0);
+    _tabs = TabController(length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
     _tabs.addListener(() {
       if (mounted) setState(() {});
     });
@@ -100,6 +101,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
         if (rs.isNotEmpty) _reasonList = rs;
         _loading = false;
       });
+      // Hospitals wait in their own list; if it cannot be read the News / Jobs tabs still work.
+      try {
+        final h = await BusApi.get('/hospitals/approvals');
+        if (mounted) setState(() => _hosp = _maps(h));
+      } catch (_) {}
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -182,7 +188,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
   }
 
   Future<void> _act(String kind, Map<String, dynamic> item, bool approve) async {
-    final id = _s(item, kind == 'news' ? 'newsId' : 'jobId');
+    final id = _s(item, kind == 'news' ? 'newsId' : (kind == 'hospitals' ? 'hospitalId' : 'jobId'));
     if (id.isEmpty || _busy.contains('$kind$id')) return;
     String? note;
     if (!approve) {
@@ -191,11 +197,13 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
     }
     setState(() => _busy.add('$kind$id'));
     try {
-      await BusApi.post('/approvals/$kind/$id/${approve ? 'approve' : 'reject'}', <String, dynamic>{'note': note ?? ''});
+      await BusApi.post('${kind == 'hospitals' ? '/hospitals' : ''}/approvals${kind == 'hospitals' ? '' : '/$kind'}/$id/${approve ? 'approve' : 'reject'}', <String, dynamic>{'note': note ?? ''});
       if (!mounted) return;
       setState(() {
         if (kind == 'news') {
           _news.remove(item);
+        } else if (kind == 'hospitals') {
+          _hosp.remove(item);
         } else {
           _jobs.remove(item);
         }
@@ -212,7 +220,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
   }
 
   Widget _buttons(String kind, Map<String, dynamic> item) {
-    final id = _s(item, kind == 'news' ? 'newsId' : 'jobId');
+    final id = _s(item, kind == 'news' ? 'newsId' : (kind == 'hospitals' ? 'hospitalId' : 'jobId'));
     final busy = _busy.contains('$kind$id');
     return Row(
       children: [
@@ -337,6 +345,33 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
     ]);
   }
 
+  Widget _hospCard(Map<String, dynamic> h) {
+    final kind = _s(h, 'kind');
+    final flags = <String>[
+      if (h['is24x7'] == true) '24 hrs',
+      if (h['hasEmergency'] == true) app.tr('Emergency', 'அவசரம்'),
+      if (h['hasAmbulance'] == true) app.tr('Ambulance', 'ஆம்புலன்ஸ்'),
+    ];
+    final notes = _pick(h, 'notes');
+    return _card(children: [
+      Text(_pick(h, 'name'), style: ts(16, weight: FontWeight.w800)),
+      if (kind.isNotEmpty) Text(kind, style: ts(12.5, weight: FontWeight.w700, color: const Color(0xFF1565C0))),
+      _by(h),
+      _line(Icons.medical_services_outlined, _pick(h, 'specialities')),
+      _line(Icons.place_outlined, _pick(h, 'address')),
+      _line(Icons.call_outlined, [_s(h, 'phone'), _s(h, 'emergencyPhone')].where((x) => x.isNotEmpty).join(' · ')),
+      _line(Icons.schedule_rounded, _pick(h, 'hours')),
+      _line(Icons.local_hospital_outlined, flags.join(' · ')),
+      if (notes.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(notes, maxLines: 4, overflow: TextOverflow.ellipsis, style: ts(13, color: kMuted)),
+        ),
+      const SizedBox(height: 12),
+      _buttons('hospitals', h),
+    ]);
+  }
+
   /// One tab: pull down to refresh; shows a spinner, the error, "nothing waiting" or the cards.
   Widget _tabBody(List<Map<String, dynamic>> items, Widget Function(Map<String, dynamic>) card) {
     return RefreshIndicator(
@@ -382,7 +417,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 7),
           decoration: BoxDecoration(
             gradient: on ? LinearGradient(colors: [kBrand, dark], begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
             color: on ? null : Colors.transparent,
@@ -392,15 +427,15 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 21, color: on ? Colors.white : kMuted),
-              const SizedBox(width: 8),
+              Icon(icon, size: 19, color: on ? Colors.white : kMuted),
+              const SizedBox(width: 5),
               Flexible(
                 child: Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ts(app.lang == 'ta' ? 12.5 : 14.5, weight: FontWeight.w800, color: on ? Colors.white : kMuted)),
+                    style: ts(app.lang == 'ta' ? 11.5 : 13, weight: FontWeight.w800, color: on ? Colors.white : kMuted)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 5),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 constraints: const BoxConstraints(minWidth: 24),
@@ -429,7 +464,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
           ScreenHeader(
             kind: HeaderKind.myReports,
             title: app.tr('Approvals', 'ஒப்புதல்கள்'),
-            subtitle: app.tr('News and jobs waiting for you', 'உங்கள் ஒப்புதலுக்கு காத்திருப்பவை'),
+            subtitle: app.tr('News, jobs and hospitals waiting for you', 'உங்கள் ஒப்புதலுக்கு காத்திருப்பவை'),
           ),
           Container(
             margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
@@ -445,6 +480,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
                 _pill(0, Icons.newspaper_rounded, app.tr('News', 'செய்திகள்'), _news.length),
                 const SizedBox(width: 4),
                 _pill(1, Icons.work_outline_rounded, app.tr('Jobs', 'வேலைகள்'), _jobs.length),
+                const SizedBox(width: 4),
+                _pill(2, Icons.local_hospital_outlined, app.tr('Hospitals', 'மருத்துவம்'), _hosp.length),
               ],
             ),
           ),
@@ -454,6 +491,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> with SingleTickerProv
               children: [
                 _tabBody(_news, _newsCard),
                 _tabBody(_jobs, _jobCard),
+                _tabBody(_hosp, _hospCard),
               ],
             ),
           ),

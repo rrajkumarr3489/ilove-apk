@@ -193,6 +193,7 @@ class PushService {
     if (type == 'report_update') return 'open:myreports';
     if (type == 'report') return 'open:adminreports';
     if (type == 'jobs') return 'approvals:jobs';
+    if (type == 'hospitals') return 'approvals:hospitals';
     if (type == 'news' || type == 'test') return 'approvals:news';
     return (m.data['url'] ?? '').toString();
   }
@@ -225,6 +226,9 @@ class PushService {
       case 'jobs':
         p = 'approvals:jobs';
         break;
+      case 'hospitals':
+        p = 'approvals:hospitals';
+        break;
       case 'news':
       case 'test':
         p = 'approvals:news';
@@ -238,7 +242,7 @@ class PushService {
   static void _tap(String payload) {
     if (payload.isEmpty) return;
     if (payload.startsWith('approvals')) {
-      _openApprovals(payload.endsWith(':jobs') ? 1 : 0);
+      _openApprovals(payload.endsWith(':hospitals') ? 2 : (payload.endsWith(':jobs') ? 1 : 0));
     } else if (payload.startsWith('open:')) {
       _openPage(payload.substring(5));
     } else {

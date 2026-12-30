@@ -99,6 +99,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   String? _error;
   int _pendingNews = -1;
   int _pendingJobs = -1;
+  int _pendingHosp = 0;
   int _newReports = 0;
 
   bool get _isApprover => _pendingNews >= 0;
@@ -144,6 +145,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           _pendingJobs = (p['jobs'] is List) ? (p['jobs'] as List).length : 0;
         });
       }
+      try {
+        final h = await BusApi.get('/hospitals/approvals');
+        if (mounted) setState(() => _pendingHosp = h is List ? h.length : 0);
+      } catch (_) {}
     } catch (_) {
       if (mounted && _pendingNews != -1) setState(() => _pendingNews = _pendingJobs = -1);
     }
@@ -198,11 +203,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _approvalsBanner() {
-    final total = _pendingNews + _pendingJobs;
+    final total = _pendingNews + _pendingJobs + _pendingHosp;
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute<void>(builder: (_) => ApprovalsScreen(initialTab: _pendingNews == 0 && _pendingJobs > 0 ? 1 : 0)),
+        MaterialPageRoute<void>(builder: (_) => ApprovalsScreen(initialTab: _pendingNews > 0 ? 0 : (_pendingJobs > 0 ? 1 : (_pendingHosp > 0 ? 2 : 0)))),
       ).then((_) => _load()),
       borderRadius: BorderRadius.circular(20),
       child: Container(
@@ -227,7 +232,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Text(
                 total == 0
                     ? app.tr('Nothing is waiting', 'எதுவும் காத்திருக்கவில்லை')
-                    : app.tr('$_pendingNews news · $_pendingJobs jobs waiting', '$_pendingNews செய்தி · $_pendingJobs வேலை காத்திருக்கிறது'),
+                    : app.tr('$_pendingNews news · $_pendingJobs jobs · $_pendingHosp hospitals waiting', '$_pendingNews செய்தி · $_pendingJobs வேலை · $_pendingHosp மருத்துவம் காத்திருக்கிறது'),
                 style: ts(12.5, color: Colors.white.withAlpha(235)),
               ),
             ]),
