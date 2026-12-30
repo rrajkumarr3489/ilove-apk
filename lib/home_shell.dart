@@ -112,12 +112,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              decoration: BoxDecoration(color: on ? tintNow : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: on ? kNxSoft : Colors.transparent, borderRadius: BorderRadius.circular(16)),
               child: Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  Icon(on ? selIcon : icon, size: 24, color: on ? brandDarkNow : kMuted),
+                  Icon(on ? selIcon : icon, size: 24, color: on ? kNxNavy : kNxMuted),
                   if (i == 1 && _favCount() > 0)
                     Positioned(
                       top: -6,
@@ -126,7 +126,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: brandNow, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
+                        decoration: BoxDecoration(color: kNxGold, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
                         child: Text(_favCount() > 99 ? '99+' : '${_favCount()}', style: ts(10.5, weight: FontWeight.w800, color: Colors.white, height: 1.1)),
                       ),
                     ),
@@ -134,7 +134,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 2),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12, weight: on ? FontWeight.w700 : FontWeight.w500, color: on ? kInk : kMuted)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(12, weight: on ? FontWeight.w700 : FontWeight.w500, color: on ? kNxInk : kNxMuted)),
           ],
         ),
       ),
@@ -177,7 +177,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ),
           ),
           bottomNavigationBar: Container(
-            decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: kLine))),
+            decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: kNxBorder))),
             child: SafeArea(
               top: false,
               child: SizedBox(
@@ -185,9 +185,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 child: Row(
                   children: [
                     _navItem(0, Icons.home_outlined, Icons.home_rounded, app.tr('Home', 'முகப்பு')),
-                    _navItem(1, Icons.star_border_rounded, Icons.star_rounded, app.tr('Favorites', 'பிடித்தவை')),
-                    _navItem(2, Icons.grid_view_outlined, Icons.grid_view_rounded, app.tr('Services', 'சேவைகள்')),
-                    _navItem(3, Icons.person_outline_rounded, Icons.person_rounded, app.tr('Me', 'எனது')),
+                    _navItem(1, Icons.favorite_border_rounded, Icons.favorite_rounded, app.tr('Saved', 'பிடித்தவை')),
+                    _navItem(2, Icons.grid_view_outlined, Icons.grid_view_rounded, app.tr('Explore', 'சேவைகள்')),
+                    _navItem(3, Icons.person_outline_rounded, Icons.person_rounded, app.tr('You', 'எனது')),
                   ],
                 ),
               ),
@@ -1010,16 +1010,52 @@ class _ServiceTile extends StatelessWidget {
 }
 
 /// All services (third bottom tab): clean list. Live services first as wide cards, the rest as a compact grid.
-class AllServicesTab extends StatelessWidget {
+class AllServicesTab extends StatefulWidget {
   const AllServicesTab({super.key});
 
-  Widget _sectionTitle(String text, {String? trailing}) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
-      child: Row(
+  @override
+  State<AllServicesTab> createState() => _AllServicesTabState();
+}
+
+class _AllServicesTabState extends State<AllServicesTab> {
+  Widget _rows(List<TileInfo> list, {bool soon = false}) {
+    return Container(
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: kNxBorder, width: 1.4)),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Column(
         children: [
-          Expanded(child: Text(text, style: ts(16, weight: FontWeight.w700, color: kInk))),
-          if (trailing != null) Text(trailing, style: ts(12, color: kMuted, weight: FontWeight.w600)),
+          for (var i = 0; i < list.length; i++)
+            InkWell(
+              onTap: () => openTile(context, list[i]),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(border: i == list.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFE6EDF6)))),
+                child: Row(
+                  children: [
+                    SizedBox(width: 58, height: 58, child: Opacity(opacity: soon ? 0.55 : 1, child: tileImage(list[i], 54))),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(app.lang == 'ta' ? list[i].titleTa : list[i].title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(17, weight: FontWeight.w800, color: kNxInk)),
+                          const SizedBox(height: 3),
+                          Text(_tileTag(list[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(13.5, color: kNxMuted)),
+                        ],
+                      ),
+                    ),
+                    if (soon)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(color: const Color(0xFFFBF3E4), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF0E2C6))),
+                        child: Text(app.tr('Soon', 'விரைவில்'), style: ts(12, weight: FontWeight.w700, color: const Color(0xFF6B4F1D))),
+                      )
+                    else
+                      const Icon(Icons.chevron_right_rounded, color: kNxGold, size: 28),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -1034,49 +1070,56 @@ class AllServicesTab extends StatelessWidget {
         final live = tiles.where((t) => t.live).toList();
         final soon = tiles.where((t) => !t.live).toList();
         return Container(
-          color: Colors.white,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+          color: kNxBg,
+          child: Column(
             children: [
-              ScreenHeader(
-                kind: HeaderKind.services,
-                showBack: false,
-                title: app.tr('All services', 'அனைத்து சேவைகள்'),
-                subtitle: app.tr('Everything in Aruppukottai, one place', 'அருப்புக்கோட்டை முழுவதும் ஒரே இடத்தில்'),
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _SearchBar(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ServiceSearchScreen()))),
-              ),
-              if (live.isNotEmpty) ...[
-                _sectionTitle(app.tr('Available now', 'இப்போது கிடைப்பவை')),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GridView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 142),
-                    itemCount: live.length,
-                    itemBuilder: (c, i) => _ServiceCard(tile: live[i], onTap: () => openTile(context, live[i])),
-                  ),
+              const NxTopBar(showBack: false),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  children: [
+                    NxHero(
+                      eyebrow: app.tr('OUR TOWN', 'நம் ஊர்'),
+                      title: app.tr('All services', 'அனைத்து சேவைகள்'),
+                      subtitle: app.tr('Everything in Aruppukottai, one place', 'அருப்புக்கோட்டை முழுவதும் ஒரே இடத்தில்'),
+                      place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                      icon: Icons.grid_view_rounded,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 14),
+                          GestureDetector(
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ServiceSearchScreen())),
+                            child: Container(
+                              height: 56,
+                              padding: const EdgeInsets.symmetric(horizontal: 18),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: kNxBorder, width: 1.4)),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.search_rounded, color: kNxInk, size: 26),
+                                  const SizedBox(width: 14),
+                                  Expanded(child: Text(app.tr('Search services', 'சேவைகளைத் தேடு'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15.5, color: kNxMuted))),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (live.isNotEmpty) ...[
+                            NxSectionHead(app.tr('Available now', 'இப்போது கிடைப்பவை')),
+                            _rows(live),
+                          ],
+                          if (soon.isNotEmpty) ...[
+                            NxSectionHead(app.tr('Coming soon', 'விரைவில் வருகிறது')),
+                            _rows(soon, soon: true),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-              if (soon.isNotEmpty) ...[
-                _sectionTitle(app.tr('Coming soon', 'விரைவில் வருகிறது'), trailing: '${soon.length}'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GridView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 142),
-                    itemCount: soon.length,
-                    itemBuilder: (c, i) => _ServiceCard(tile: soon[i], soon: true, onTap: () => openTile(context, soon[i])),
-                  ),
-                ),
-              ],
+              ),
             ],
           ),
         );

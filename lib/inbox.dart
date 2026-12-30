@@ -6,10 +6,9 @@ import 'auth/auth_guard.dart';
 import 'bus/bus_api.dart';
 import 'push_service.dart';
 import 'reports_admin.dart';
-import 'screen_header.dart';
+import 'new_header.dart';
 import 'theme.dart';
 
-const Color _cream = kBg;
 
 /// Number of notifications the person has not opened yet (red number on the bell).
 class Inbox extends ChangeNotifier {
@@ -210,9 +209,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: const EdgeInsets.all(14),
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [kBrandLight, kBrand]),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [BoxShadow(color: kBrand.withAlpha(70), blurRadius: 14, offset: const Offset(0, 6))],
+          gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 12, offset: Offset(0, 5))],
         ),
         child: Row(children: [
           Container(
@@ -237,7 +236,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-              child: Text('$total', style: ts(14, weight: FontWeight.w900, color: kBrand)),
+              child: Text('$total', style: ts(14, weight: FontWeight.w900, color: kNxNavy)),
             ),
           const SizedBox(width: 6),
           const Icon(Icons.chevron_right_rounded, color: Colors.white),
@@ -255,34 +254,34 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF6A1B9A).withAlpha(80)),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: kNxBorder, width: 1.4),
         ),
         child: Row(children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: const Color(0xFF6A1B9A).withAlpha(28), shape: BoxShape.circle),
-            child: const Icon(Icons.flag_rounded, color: Color(0xFF6A1B9A), size: 24),
+            decoration: const BoxDecoration(color: kNxSoft, shape: BoxShape.circle),
+            child: const Icon(Icons.flag_rounded, color: kNxNavy, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(app.tr('Reports', 'புகார்கள்'), style: ts(16, weight: FontWeight.w900)),
+              Text(app.tr('Reports', 'புகார்கள்'), style: ts(16, weight: FontWeight.w900, color: kNxInk)),
               Text(
                 _newReports == 0 ? app.tr('No new reports', 'புதிய புகார் இல்லை') : app.tr('$_newReports new', '$_newReports புதியவை'),
-                style: ts(12.5, color: kMuted),
+                style: ts(12.5, color: kNxMuted),
               ),
             ]),
           ),
           if (_newReports > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: const Color(0xFF6A1B9A), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: kNxGold, borderRadius: BorderRadius.circular(14)),
               child: Text('$_newReports', style: ts(14, weight: FontWeight.w900, color: Colors.white)),
             ),
           const SizedBox(width: 6),
-          const Icon(Icons.chevron_right_rounded, color: kMuted),
+          const Icon(Icons.chevron_right_rounded, color: kNxGold),
         ]),
       ),
     );
@@ -295,13 +294,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: unread ? Colors.white : Colors.white.withAlpha(190),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: unread ? kBrand.withAlpha(120) : kLine),
-        boxShadow: unread ? [BoxShadow(color: Colors.black.withAlpha(14), blurRadius: 12, offset: const Offset(0, 4))] : null,
+        color: unread ? Colors.white : const Color(0xFFFBFCFE),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: unread ? kNxNavy.withAlpha(110) : kNxBorder, width: 1.4),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: () => _open(n),
         child: Padding(
           padding: const EdgeInsets.all(13),
@@ -309,20 +307,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Container(
               width: 42,
               height: 42,
-              decoration: BoxDecoration(color: look.color.withAlpha(30), shape: BoxShape.circle),
-              child: Icon(look.icon, color: look.color, size: 23),
+              decoration: const BoxDecoration(color: kNxSoft, shape: BoxShape.circle),
+              child: Icon(look.icon, color: kNxNavy, size: 23),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text((n['title'] ?? '').toString(), style: ts(14.5, weight: unread ? FontWeight.w900 : FontWeight.w700, height: 1.25)),
+                Text((n['title'] ?? '').toString(), style: ts(14.5, weight: unread ? FontWeight.w800 : FontWeight.w700, color: kNxInk, height: 1.25)),
                 if (body.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
-                    child: Text(body, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(13.5, color: kMuted, height: 1.35)),
+                    child: Text(body, maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(13.5, color: kNxMuted, height: 1.35)),
                   ),
                 const SizedBox(height: 6),
-                Text(_when(n['createdAt']), style: ts(11.5, color: kMuted)),
+                Text(_when(n['createdAt']), style: ts(12, color: kNxMuted)),
               ]),
             ),
             if (unread)
@@ -330,7 +328,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 margin: const EdgeInsets.only(top: 4, left: 6),
                 width: 11,
                 height: 11,
-                decoration: const BoxDecoration(color: kBrand, shape: BoxShape.circle),
+                decoration: const BoxDecoration(color: kNxGold, shape: BoxShape.circle),
               ),
           ]),
         ),
@@ -339,52 +337,87 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _empty() {
-    return ListView(children: [
-      if (_isApprover) Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 0), child: Column(children: [_approvalsBanner(), _reportsBanner()])),
-      const SizedBox(height: 70),
-      Center(
-        child: Container(
-          width: 96,
-          height: 96,
-          decoration: BoxDecoration(color: kBrand.withAlpha(28), shape: BoxShape.circle),
-          child: const Icon(Icons.notifications_none_rounded, size: 48, color: kBrand),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 40, 16, 0),
+      child: Column(children: [
+        Container(
+          width: 74,
+          height: 74,
+          decoration: BoxDecoration(color: kNxSoft, shape: BoxShape.circle, border: Border.all(color: kNxBorder)),
+          child: const Icon(Icons.notifications_none_rounded, size: 36, color: kNxNavy),
         ),
-      ),
-      const SizedBox(height: 18),
-      Center(child: Text(app.tr('No notifications yet', 'அறிவிப்புகள் எதுவும் இல்லை'), style: ts(18, weight: FontWeight.w900))),
-      const SizedBox(height: 6),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40),
-        child: Text(app.tr('New alerts will be kept here for 30 days.', 'புதிய அறிவிப்புகள் இங்கே 30 நாட்கள் இருக்கும்.'),
-            textAlign: TextAlign.center, style: ts(13.5, color: kMuted, height: 1.4)),
-      ),
-    ]);
+        const SizedBox(height: 16),
+        Text(app.tr('No notifications yet', 'அறிவிப்புகள் எதுவும் இல்லை'), textAlign: TextAlign.center, style: ts(18, weight: FontWeight.w800, color: kNxInk)),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(app.tr('New alerts will be kept here for 30 days.', 'புதிய அறிவிப்புகள் இங்கே 30 நாட்கள் இருக்கும்.'),
+              textAlign: TextAlign.center, style: ts(14, color: kNxMuted, height: 1.4)),
+        ),
+      ]),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final hasUnread = _items.any((e) => e['isRead'] != true);
     return Scaffold(
-      backgroundColor: _cream,
-      appBar: ScreenAppBar(
-        kind: HeaderKind.inbox,
-        title: app.tr('Notifications', 'அறிவிப்புகள்'),
-        trailing: [
-          if (hasUnread) HeaderPill(icon: Icons.done_all_rounded, label: app.tr('Read all', 'அனைத்தும்'), onTap: _readAll),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _loading
-            ? ListView(children: const [SizedBox(height: 140), Center(child: CircularProgressIndicator())])
-            : _error != null
-                ? ListView(children: [const SizedBox(height: 120), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_error!, textAlign: TextAlign.center)))])
-                : _items.isEmpty
-                    ? _empty()
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 30),
-                        children: [if (_isApprover) ...[_approvalsBanner(), _reportsBanner()], for (final n in _items) _card(n)],
+      backgroundColor: kNxBg,
+      body: Column(
+        children: [
+          const NxTopBar(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 30),
+                children: [
+                  NxHero(
+                    eyebrow: app.tr('LOCAL UPDATES', 'உள்ளூர் தகவல்'),
+                    title: app.tr('Notices', 'அறிவிப்புகள்'),
+                    subtitle: app.tr('Alerts and updates for you', 'உங்களுக்கான அறிவிப்புகள்'),
+                    place: app.tr('Aruppukottai', 'அருப்புக்கோட்டை'),
+                    icon: Icons.notifications_none_rounded,
+                  ),
+                  if (hasUnread)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: GestureDetector(
+                          onTap: _readAll,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(18), border: Border.all(color: kNxBorder)),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              const Icon(Icons.done_all_rounded, size: 18, color: kNxNavy),
+                              const SizedBox(width: 6),
+                              Text(app.tr('Read all', 'அனைத்தும்'), style: ts(13.5, weight: FontWeight.w700, color: kNxNavy)),
+                            ]),
+                          ),
+                        ),
                       ),
+                    ),
+                  if (_loading)
+                    const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
+                  else if (_error != null)
+                    Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center, style: ts(14, color: kNxMuted)))
+                  else ...[
+                    if (_isApprover) Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 0), child: Column(children: [_approvalsBanner(), _reportsBanner()])),
+                    if (_items.isEmpty)
+                      _empty()
+                    else
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16, _isApprover ? 0 : 14, 16, 0),
+                        child: Column(children: [for (final n in _items) _card(n)]),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

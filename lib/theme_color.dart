@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
 import 'bus/bus_widgets.dart';
+import 'new_header.dart';
 import 'theme.dart';
 
 /// One colour the person can pick for the app: the main colour, a darker shade (selected icons) and a soft tint (selected tab background).
@@ -70,19 +71,24 @@ class ThemeColorRow extends StatelessWidget {
       listenable: themeColor,
       builder: (context, _) {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.palette_rounded, color: brandNow),
-                  const SizedBox(width: 16),
-                  Expanded(child: Text(app.tr('Theme colour', 'தீம் நிறம்'), style: ts(bs(15.5), weight: FontWeight.w700))),
-                  Text(app.tr(themeColor.palette.en, themeColor.palette.ta), style: ts(bs(12.5), color: kMuted)),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: kNxSoft, borderRadius: BorderRadius.circular(15)),
+                    child: const Icon(Icons.palette_outlined, color: kNxNavy, size: 23),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(app.tr('Theme colour', 'தீம் நிறம்'), style: ts(16, weight: FontWeight.w800, color: kNxInk))),
+                  Text(app.tr(themeColor.palette.en, themeColor.palette.ta), style: ts(13, color: kNxMuted)),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
@@ -91,12 +97,12 @@ class ThemeColorRow extends StatelessWidget {
                     GestureDetector(
                       onTap: () => themeColor.set(i),
                       child: Container(
-                        width: 40,
-                        height: 40,
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
                           color: kPalettes[i].brand,
                           shape: BoxShape.circle,
-                          border: Border.all(color: i == themeColor.index ? kInk : Colors.transparent, width: 2.5),
+                          border: Border.all(color: i == themeColor.index ? kNxInk : Colors.transparent, width: 2.5),
                         ),
                         child: i == themeColor.index ? const Icon(Icons.check_rounded, color: Colors.white, size: 22) : null,
                       ),

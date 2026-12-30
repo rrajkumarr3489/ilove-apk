@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'new_header.dart';
 import 'theme.dart';
 
 class FieldSpec {
@@ -59,44 +60,109 @@ class _FieldsDialogState extends State<_FieldsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SingleChildScrollView(
+    return _NxDialog(
+      title: widget.title,
+      okLabel: widget.okLabel,
+      onOk: () => Navigator.pop(context, [for (final c in _c) c.text.trim()]),
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.note != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(widget.note!, style: ts(13, color: kMuted, height: 1.4)),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(widget.note!, style: ts(13.5, color: kNxMuted, height: 1.4)),
               ),
             for (var i = 0; i < widget.fields.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: TextField(
                   controller: _c[i],
                   obscureText: widget.fields[i].obscure,
                   keyboardType: widget.fields[i].keyboard,
+                  style: ts(15.5, color: kNxInk),
                   decoration: InputDecoration(
                     labelText: widget.fields[i].label,
-                    border: const OutlineInputBorder(),
+                    labelStyle: ts(14, color: kNxMuted),
+                    filled: true,
+                    fillColor: kNxBg,
                     isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: kNxBorder, width: 1.4)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: kNxBorder, width: 1.4)),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: kNxNavy, width: 1.8)),
                   ),
                 ),
               ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(app.tr('Cancel', 'ரத்து')),
+    );
+  }
+}
+
+/// Common Nx popup: title, content, outlined Cancel + blue gradient OK.
+class _NxDialog extends StatelessWidget {
+  final String title;
+  final Widget child;
+  final String okLabel;
+  final VoidCallback onOk;
+  final VoidCallback? onCancel;
+
+  const _NxDialog({required this.title, required this.child, required this.okLabel, required this.onOk, this.onCancel});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: const BorderSide(color: kNxBorder, width: 1.4)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: ts(20, weight: FontWeight.w800, color: kNxInk, height: 1.25)),
+            const SizedBox(height: 4),
+            Container(width: 56, height: 3, margin: const EdgeInsets.only(bottom: 14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), gradient: const LinearGradient(colors: [kNxNavy, Color(0xFFD9B35A)]))),
+            Flexible(child: child),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: onCancel ?? () => Navigator.pop(context),
+                    child: Container(
+                      height: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: kNxBorder, width: 1.6)),
+                      child: Text(app.tr('Cancel', 'ரத்து'), style: ts(16, weight: FontWeight.w700, color: kNxNavy)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: onOk,
+                    child: Container(
+                      height: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        gradient: const LinearGradient(colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+                        boxShadow: const [BoxShadow(color: Color(0x401D5282), blurRadius: 10, offset: Offset(0, 4))],
+                      ),
+                      child: Text(okLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(16, weight: FontWeight.w800, color: Colors.white)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, [for (final c in _c) c.text.trim()]),
-          child: Text(widget.okLabel),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -105,19 +171,12 @@ Future<bool> confirmDialog(BuildContext context, String title, String message,
     {String? okLabel}) async {
   final r = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(app.tr('Cancel', 'ரத்து')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(okLabel ?? app.tr('OK', 'சரி')),
-        ),
-      ],
+    builder: (ctx) => _NxDialog(
+      title: title,
+      okLabel: okLabel ?? app.tr('OK', 'சரி'),
+      onOk: () => Navigator.pop(ctx, true),
+      onCancel: () => Navigator.pop(ctx, false),
+      child: Text(message, style: ts(14.5, color: kNxMuted, height: 1.45)),
     ),
   );
   return r == true;
@@ -144,14 +203,14 @@ class LangToggle extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: sel ? (onDark ? Colors.white : kBrand) : Colors.transparent,
+            color: sel ? (onDark ? Colors.white : kNxNavy) : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             label,
             style: ts(13,
                 weight: FontWeight.w700,
-                color: sel ? (onDark ? kBrand : Colors.white) : (onDark ? Colors.white : kMuted)),
+                color: sel ? (onDark ? kNxNavy : Colors.white) : (onDark ? Colors.white : kNxMuted)),
           ),
         ),
       );
@@ -160,7 +219,7 @@ class LangToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        border: Border.all(color: onDark ? Colors.white54 : kLine),
+        border: Border.all(color: onDark ? Colors.white54 : kNxBorder),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [

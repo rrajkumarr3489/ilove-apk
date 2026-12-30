@@ -158,8 +158,9 @@ class NxHero extends StatelessWidget {
   final String place;
   final String asset;
   final Widget? titleWidget;   // use instead of [title] when the title needs two lines with icons
+  final IconData? icon;        // when set, a navy icon tile is shown instead of the asset picture
 
-  const NxHero({super.key, required this.eyebrow, required this.title, required this.subtitle, required this.place, required this.asset, this.titleWidget});
+  const NxHero({super.key, required this.eyebrow, required this.title, required this.subtitle, required this.place, this.asset = '', this.titleWidget, this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +215,17 @@ class NxHero extends StatelessWidget {
                         boxShadow: const [BoxShadow(color: Color(0x141D5282), blurRadius: 12, offset: Offset(0, 4))],
                       ),
                       alignment: Alignment.center,
-                      child: Image.asset('assets/icons/home/$asset.webp', width: 80, height: 80, fit: BoxFit.contain, errorBuilder: (c, e, s) => const SizedBox()),
+                      child: icon != null
+                          ? Container(
+                              width: 80,
+                              height: 80,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(24),
+                                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2B7BAE), Color(0xFF1B4F80)]),
+                              ),
+                              child: Icon(icon, size: 44, color: const Color(0xFFF2C766)),
+                            )
+                          : Image.asset('assets/icons/home/$asset.webp', width: 80, height: 80, fit: BoxFit.contain, errorBuilder: (c, e, s) => const SizedBox()),
                     ),
                     const SizedBox(height: 8),
                     Row(
