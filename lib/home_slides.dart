@@ -36,8 +36,10 @@ class _Slide {
   final String center;
   final String right;
   final String image; // a ready-made banner (title already inside the picture)
+  final double hold; // how long this slide stays (ms); 0 = the common value of the list
+  final bool sparkle; // fireworks glow + twinkling stars on top of a ready-made banner (New Year)
 
-  const _Slide({this.ta = '', this.en = '', this.left = '', this.center = '', this.right = '', this.image = ''});
+  const _Slide({this.ta = '', this.en = '', this.left = '', this.center = '', this.right = '', this.image = '', this.hold = 0, this.sparkle = false});
 
   bool get full => image.isNotEmpty;
   List<String> get files => full ? [image] : [left, center, right];
@@ -48,6 +50,12 @@ const double _kRow = 0.74; // share of the height used by the photos; the rest i
 class _HomeSlideshowState extends State<HomeSlideshow> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   List<_Slide> _slides = [];
   double _hold = 2000;
+
+  /// How long the slide on the screen stays: its own "hold" if slides.json gives one, else the common value.
+  double get _curHold {
+    if (_index >= 0 && _index < _slides.length && _slides[_index].hold > 0) return _slides[_index].hold;
+    return _hold;
+  }
   double _trans = 950;
   final Map<int, List<ui.Image>> _imgs = {};
   final Set<int> _loading = {};
@@ -141,11 +149,18 @@ class _HomeSlideshowState extends State<HomeSlideshow> with SingleTickerProvider
       for (final e in (d['slides'] is List ? d['slides'] as List : const [])) {
         if (e is! Map) continue;
         String s(String k) => (e[k] ?? '').toString().trim();
+        // optional dates (yyyy-mm-dd): the slide is shown only from "from" to "to" (both days included)
+        final today = DateTime.now();
+        final day = DateTime(today.year, today.month, today.day);
+        final from = DateTime.tryParse(s('from'));
+        final to = DateTime.tryParse(s('to'));
+        if ((from != null && day.isBefore(from)) || (to != null && day.isAfter(to))) continue;
         final image = s('image');
+        final hold = ((e['hold'] as num?) ?? 0).toDouble().clamp(0, 30000).toDouble();
         if (image.isNotEmpty) {
-          list.add(_Slide(image: image));
+          list.add(_Slide(image: image, hold: hold, sparkle: e['sparkle'] == true));
         } else if (s('left').isNotEmpty && s('center').isNotEmpty && s('right').isNotEmpty) {
-          list.add(_Slide(ta: s('ta'), en: s('en'), left: s('left'), center: s('center'), right: s('right')));
+          list.add(_Slide(ta: s('ta'), en: s('en'), left: s('left'), center: s('center'), right: s('right'), hold: hold));
         }
       }
       if (list.isEmpty) return;
@@ -229,12 +244,12 @@ class _HomeSlideshowState extends State<HomeSlideshow> with SingleTickerProvider
     if (!_paused && _imgs.containsKey(_index)) {
       _clock += dt;
       final n = _next(_index);
-      if (!_transition && _clock >= _hold) {
+      if (!_transition && _clock >= _curHold) {
         if (n != _index && _imgs.containsKey(n)) {
           _transition = true;
           _clock = 0;
         } else {
-          _clock = _hold;
+          _clock = _curHold;
           _ensure(n);
         }
       } else if (_transition && _clock >= _trans) {
@@ -318,8 +333,51 @@ class _SlidePainter extends CustomPainter {
     } else {
       _row(canvas, size, from, cur);
       if (!from.full) _caption(canvas, size, from, 1, 0, 1);
-      _light(canvas, size, (st._clock / st._hold).clamp(0.0, 1.0).toDouble(), 1.0, from.full ? size.height : size.height * _kRow, !from.full);
+      if (from.full && from.sparkle) _sparkle(canvas, size, st._clock);
+      _light(canvas, size, (st._clock / st._curHold).clamp(0.0, 1.0).toDouble(), 1.0, from.full ? size.height : size.height * _kRow, !from.full);
     }
+  }
+
+  // ---- New Year sparkle: the fireworks of the picture glow / flash one after the other and the stars twinkle
+
+  // firework centres of newyear_banner.jpg as a share of its width / height
+  static const List<Offset> _fw = [
+    Offset(0.139, 0.26), Offset(0.867, 0.23), Offset(0.456, 0.17), Offset(0.711, 0.42), Offset(0.261, 0.52), Offset(0.917, 0.64), Offset(0.061, 0.70),
+  ];
+  static const List<Color> _fwCol = [Color(0xFFFFD36E), Color(0xFFFF6FA5), Color(0xFF6FE3FF), Color(0xFFFFFFFF), Color(0xFFB69CFF), Color(0xFF7CFFB2), Color(0xFFFFD36E)];
+  static final List<Offset> _twinkA = _twinkle(5), _twinkB = _twinkle(9);
+  static List<Offset> _twinkle(int seed) {
+    final r = math.Random(seed);
+    return List.generate(16, (_) => Offset(r.nextDouble(), r.nextDouble() * 0.62));
+  }
+
+  static final Paint _spPaint = Paint();
+  static final Paint _spPts = Paint()..strokeCap = StrokeCap.round;
+
+  static void _sparkle(Canvas c, Size s, double ms) {
+    final t = ms / 1000.0;
+    final w = s.width, h = s.height;
+    for (var i = 0; i < _fw.length; i++) {
+      // each firework flashes about once every 1.4 s, one after the other
+      final ph = (t / 1.4 - i * 0.17) % 1.0;
+      final flash = ph < 0.35 ? math.sin(ph / 0.35 * math.pi) : 0.0; // 0..1..0 then rests
+      final glow = 0.10 + 0.55 * flash;
+      final ctr = Offset(_fw[i].dx * w, _fw[i].dy * h);
+      final rad = h * (0.20 + 0.10 * flash);
+      _spPaint.shader = ui.Gradient.radial(ctr, rad, [_fwCol[i].withOpacity(glow), _fwCol[i].withOpacity(0)]);
+      c.drawCircle(ctr, rad, _spPaint);
+      _spPaint.shader = null;
+      if (flash > 0.2) {
+        _spPaint.color = Colors.white.withOpacity(flash.clamp(0.0, 1.0).toDouble());
+        c.drawCircle(ctr, h * 0.022 * (0.6 + flash), _spPaint);
+      }
+    }
+    final tw = 0.5 + 0.5 * math.sin(t * 4.5);
+    _spPts.strokeWidth = math.max(1.6, h * 0.016);
+    _spPts.color = Colors.white.withOpacity(0.15 + 0.85 * tw);
+    c.drawPoints(ui.PointMode.points, [for (final o in _twinkA) Offset(o.dx * w, o.dy * h)], _spPts);
+    _spPts.color = Colors.white.withOpacity(0.15 + 0.85 * (1 - tw));
+    c.drawPoints(ui.PointMode.points, [for (final o in _twinkB) Offset(o.dx * w, o.dy * h)], _spPts);
   }
 
   // ---- helpers

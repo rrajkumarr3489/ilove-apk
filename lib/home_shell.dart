@@ -26,7 +26,6 @@ import 'rides/rides_screen.dart';
 import 'trains/train_screen.dart';
 import 'home_scene.dart';
 import 'home_slides.dart';
-import 'new_year_banner.dart';
 import 'home_video.dart';
 import 'inbox.dart';
 import 'new_header.dart';
@@ -439,7 +438,7 @@ class HomeTab extends StatelessWidget {
                 borderRadius: BorderRadius.circular(21),
                 boxShadow: const [BoxShadow(color: Color(0x1F1D5282), blurRadius: 10, offset: Offset(0, 3))],
               ),
-              child: NewYearIntro(height: bannerH, radius: 18, child: (repo.settings['Home.Slides'] ?? '').trim() == '0'
+              child: (repo.settings['Home.Slides'] ?? '').trim() == '0'
                   ? HomeVideoBanner(
                     key: ValueKey(videoUrl ?? ''),
                     url: videoUrl,
@@ -463,7 +462,7 @@ class HomeTab extends StatelessWidget {
                           ? ClipRRect(borderRadius: BorderRadius.circular(18), child: const CustomPaint(painter: HomeScenePainter(), size: Size.infinite))
                           : BannerCarousel(key: ValueKey(banners.map((e) => e.url).join(',')), items: banners, height: bannerH, radius: 18),
                     ),
-                  ))),
+                  )),
             ),
           ),
           Container(
