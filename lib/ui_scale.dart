@@ -93,6 +93,8 @@ class _PctChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const steps = [50, 60, 70, 80, 90, 100];
+    // listens to uiScale itself (this widget is const, so the parent's rebuild would skip it)
+    return ListenableBuilder(listenable: uiScale, builder: (context, _) {
     final cur = (uiScale.pct * 100).round();
     return Row(
       children: [
@@ -121,6 +123,7 @@ class _PctChips extends StatelessWidget {
           ),
       ],
     );
+    });
   }
 }
 

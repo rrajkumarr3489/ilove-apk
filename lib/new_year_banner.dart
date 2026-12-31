@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -106,180 +107,201 @@ class _Greeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: app,
-      builder: (context, _) => AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          final t = controller.value * 10.0; // seconds
-          // the year blinks: bright -> dim -> bright, about 1.3 times a second
-          final blink = 0.5 + 0.5 * math.cos(t * 2 * math.pi * 1.3);
-          final yearOpacity = 0.28 + 0.72 * Curves.easeInOut.transform(blink);
-          final glow = 6.0 + 22.0 * blink;
-          return CustomPaint(
-            painter: _SkyPainter(t),
-            child: LayoutBuilder(builder: (context, box) {
-              final small = box.maxHeight < 200;
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0x33FFFFFF),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0x66FFE28C), width: 1),
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.favorite_rounded, size: 13, color: Color(0xFFFFD36E)),
-                        const SizedBox(width: 6),
-                        Text('I LOVE ARUPPUKOTTAI', style: ts(11, weight: FontWeight.w800, color: Colors.white)),
-                      ]),
+    // Light on purpose: the sky is one painter, the text is built once; only the year's opacity changes each frame.
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _SkyPainter(controller),
+        child: ListenableBuilder(
+          listenable: app,
+          builder: (context, _) => LayoutBuilder(builder: (context, box) {
+            final small = box.maxHeight < 200;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0x33FFFFFF),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0x66FFE28C), width: 1),
                     ),
-                    SizedBox(height: small ? 0 : 2),
-                    Opacity(
-                      opacity: yearOpacity,
-                      child: ShaderMask(
-                        blendMode: BlendMode.srcIn,
-                        shaderCallback: (r) => const LinearGradient(
-                          colors: [Color(0xFFFFF1B8), Color(0xFFFFC94D), Color(0xFFE8A22E)],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ).createShader(r),
-                        child: Container(
-                          decoration: BoxDecoration(boxShadow: [BoxShadow(color: Color.fromRGBO(255, 200, 80, 0.55 * blink), blurRadius: glow, spreadRadius: -2)]),
-                          child: Text('$year', style: ts(small ? 50 : 56, weight: FontWeight.w900, color: Colors.white, height: 1.08)),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      app.tr('HAPPY NEW YEAR', 'இனிய புத்தாண்டு வாழ்த்துகள்'),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.favorite_rounded, size: 13, color: Color(0xFFFFD36E)),
+                      const SizedBox(width: 6),
+                      Text('I LOVE ARUPPUKOTTAI', style: ts(11, weight: FontWeight.w800, color: Colors.white)),
+                    ]),
+                  ),
+                  _BlinkingYear(controller: controller, year: year, size: small ? 50 : 56),
+                  Text(
+                    app.tr('HAPPY NEW YEAR', 'இனிய புத்தாண்டு வாழ்த்துகள்'),
+                    textAlign: TextAlign.center,
+                    style: ts(app.lang == 'ta' ? 17 : 18, weight: FontWeight.w900, color: Colors.white, height: 1.15),
+                  ),
+                  Text(
+                    app.lang == 'ta' ? 'HAPPY NEW YEAR' : 'இனிய புத்தாண்டு வாழ்த்துகள்',
+                    textAlign: TextAlign.center,
+                    style: ts(12, weight: FontWeight.w700, color: const Color(0xFFFFE9A8), height: 1.3),
+                  ),
+                  const SizedBox(height: 7),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(color: const Color(0x2EFFFFFF), borderRadius: BorderRadius.circular(14)),
+                    child: Text(
+                      app.tr('Bus · News · Jobs · Hospitals - all in our app. Share it with your family!',
+                          'பேருந்து · செய்தி · வேலை · மருத்துவம் - எல்லாம் நம் ஆப்-இல். குடும்பத்துடன் பகிருங்கள்!'),
                       textAlign: TextAlign.center,
-                      style: ts(app.lang == 'ta' ? 17 : 18, weight: FontWeight.w900, color: Colors.white, height: 1.15),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(11.5, weight: FontWeight.w700, color: Colors.white, height: 1.25),
                     ),
-                    Text(
-                      app.lang == 'ta' ? 'HAPPY NEW YEAR' : 'இனிய புத்தாண்டு வாழ்த்துகள்',
-                      textAlign: TextAlign.center,
-                      style: ts(12, weight: FontWeight.w700, color: const Color(0xFFFFE9A8), height: 1.3),
-                    ),
-                    const SizedBox(height: 7),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: const Color(0x2EFFFFFF),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        app.tr('Bus · News · Jobs · Hospitals - all in our app. Share it with your family!',
-                            'பேருந்து · செய்தி · வேலை · மருத்துவம் - எல்லாம் நம் ஆப்-இல். குடும்பத்துடன் பகிருங்கள்!'),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: ts(11.5, weight: FontWeight.w700, color: Colors.white, height: 1.25),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          );
-        },
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
       ),
     );
   }
 }
 
-/// Night sky with twinkling stars, bursting fireworks and a string of blinking lights on top and bottom.
+/// The year: gold, with a fixed glow, fades bright -> dim -> bright about 1.3 times a second.
+class _BlinkingYear extends StatelessWidget {
+  final AnimationController controller;
+  final int year;
+  final double size;
+
+  const _BlinkingYear({required this.controller, required this.year, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      '$year',
+      style: TextStyle(
+        fontSize: size,
+        fontWeight: FontWeight.w900,
+        height: 1.08,
+        decoration: TextDecoration.none,
+        foreground: Paint()
+          ..shader = const LinearGradient(colors: [Color(0xFFFFF1B8), Color(0xFFFFC94D), Color(0xFFE8A22E)], begin: Alignment.topCenter, end: Alignment.bottomCenter)
+              .createShader(Rect.fromLTWH(0, 0, size * 2.4, size * 1.1)),
+        shadows: const [Shadow(color: Color(0x99FFC850), blurRadius: 14)],
+      ),
+    );
+    return AnimatedBuilder(
+      animation: controller,
+      child: text,
+      builder: (context, child) {
+        final b = 0.5 + 0.5 * math.cos(controller.value * 10.0 * 2 * math.pi * 1.3);
+        return Opacity(opacity: 0.3 + 0.7 * b, child: child);
+      },
+    );
+  }
+}
+
+class _Burst {
+  final double x, y, radius; // x,y = 0..1 of the banner, radius = fraction of the height
+  final Color a, b;
+  final double start;
+  final List<double> ang;
+  final List<double> spd;
+
+  _Burst(this.x, this.y, this.radius, this.a, this.b, this.start, this.ang, this.spd);
+}
+
+/// Night sky: stars, fireworks and a string of blinking lights. All the numbers are made once.
 class _SkyPainter extends CustomPainter {
-  final double t; // seconds 0..10
+  final AnimationController c;
 
-  _SkyPainter(this.t);
+  _SkyPainter(this.c) : super(repaint: c);
 
-  static const _colors = [
-    Color(0xFFFFD36E),
-    Color(0xFFFF6FA5),
-    Color(0xFF6FE3FF),
-    Color(0xFFFFFFFF),
-    Color(0xFFB69CFF),
-    Color(0xFF7CFFB2),
-  ];
+  static const _colors = [Color(0xFFFFD36E), Color(0xFFFF6FA5), Color(0xFF6FE3FF), Color(0xFFFFFFFF), Color(0xFFB69CFF), Color(0xFF7CFFB2)];
+  static const _n = 22; // sparks in one firework
+
+  static final List<Offset> _starsA = _stars(1);
+  static final List<Offset> _starsB = _stars(2);
+  static List<Offset> _stars(int seed) {
+    final r = math.Random(seed * 31);
+    return List.generate(20, (_) => Offset(r.nextDouble(), r.nextDouble() * 0.8));
+  }
+
+  static final List<_Burst> _bursts = List.generate(7, (i) {
+    final r = math.Random(100 + i * 13);
+    return _Burst(
+      0.12 + 0.76 * r.nextDouble(),
+      0.2 + 0.35 * r.nextDouble(),
+      0.4 + 0.18 * r.nextDouble(),
+      _colors[i % _colors.length],
+      _colors[(i + 2) % _colors.length],
+      i * 1.3,
+      List.generate(_n, (k) => (k / _n) * 6.2832 + r.nextDouble() * 0.2),
+      List.generate(_n, (k) => 0.65 + 0.35 * r.nextDouble()),
+    );
+  });
+
+  Size? _sz;
+  Paint? _bg;
+  final Paint _p = Paint();
+  final Paint _pts = Paint()..strokeCap = StrokeCap.round;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()..shader = const LinearGradient(colors: [Color(0xFF0B2447), Color(0xFF1D5282), Color(0xFF2B6FB0)], begin: Alignment.topCenter, end: Alignment.bottomCenter).createShader(rect),
-    );
-
-    // stars
-    final rs = math.Random(7);
-    final sp = Paint();
-    for (var i = 0; i < 46; i++) {
-      final x = rs.nextDouble() * size.width, y = rs.nextDouble() * size.height * 0.8;
-      final ph = rs.nextDouble() * 6.28;
-      final a = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(t * 3 + ph));
-      sp.color = Colors.white.withOpacity(a * 0.8);
-      canvas.drawCircle(Offset(x, y), 0.8 + rs.nextDouble() * 1.1, sp);
+    final t = c.value * 10.0;
+    if (_sz != size) {
+      _sz = size;
+      final rect = Offset.zero & size;
+      _bg = Paint()
+        ..shader = const LinearGradient(colors: [Color(0xFF0B2447), Color(0xFF1D5282), Color(0xFF2B6FB0)], begin: Alignment.topCenter, end: Alignment.bottomCenter).createShader(rect);
     }
+    canvas.drawRect(Offset.zero & size, _bg!);
 
-    // fireworks: a new one every 1.1 s, each lives 1.9 s
-    final bp = Paint()..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 9; i++) {
-      final start = i * 1.1;
-      final age = (t - start) / 1.9;
+    // stars: two groups twinkling one after the other
+    _pts.strokeWidth = 2.2;
+    final tw = 0.5 + 0.5 * math.sin(t * 3);
+    _pts.color = Color.fromRGBO(255, 255, 255, 0.25 + 0.6 * tw);
+    canvas.drawPoints(ui.PointMode.points, [for (final o in _starsA) Offset(o.dx * size.width, o.dy * size.height)], _pts);
+    _pts.color = Color.fromRGBO(255, 255, 255, 0.25 + 0.6 * (1 - tw));
+    canvas.drawPoints(ui.PointMode.points, [for (final o in _starsB) Offset(o.dx * size.width, o.dy * size.height)], _pts);
+
+    // fireworks (each lives 1.9 s, only one or two are on screen at a time)
+    for (final b in _bursts) {
+      final age = (t - b.start) / 1.9;
       if (age < 0 || age > 1) continue;
-      final r = math.Random(100 + i * 13);
-      final cx = size.width * (0.12 + 0.76 * r.nextDouble());
-      final cy = size.height * (0.18 + 0.38 * r.nextDouble());
-      final col = _colors[i % _colors.length];
-      final col2 = _colors[(i + 2) % _colors.length];
-      final radius = size.height * (0.42 + 0.18 * r.nextDouble());
       final e = Curves.easeOutCubic.transform(age);
-      final fade = (1 - age) * (age < 0.08 ? age / 0.08 : 1);
-      const n = 30;
-      for (var k = 0; k < n; k++) {
-        final ang = (k / n) * 6.2832 + r.nextDouble() * 0.2;
-        final sp2 = 0.65 + 0.35 * r.nextDouble();
-        final dx = math.cos(ang) * radius * sp2 * e;
-        final dy = math.sin(ang) * radius * sp2 * e + age * age * size.height * 0.16; // falls a little
-        bp.color = (k.isEven ? col : col2).withOpacity(fade.clamp(0.0, 1.0));
-        bp.strokeWidth = 2.6 * (1 - age * 0.5);
-        canvas.drawCircle(Offset(cx + dx, cy + dy), 1.6 * (1 - age * 0.4), bp..style = PaintingStyle.fill);
-        // little tail
-        final tx = math.cos(ang) * radius * sp2 * e * 0.86, ty = math.sin(ang) * radius * sp2 * e * 0.86 + age * age * size.height * 0.16;
-        bp
-          ..color = (k.isEven ? col : col2).withOpacity((fade * 0.45).clamp(0.0, 1.0))
-          ..style = PaintingStyle.stroke;
-        canvas.drawLine(Offset(cx + tx, cy + ty), Offset(cx + dx, cy + dy), bp);
+      final fade = ((1 - age) * (age < 0.08 ? age / 0.08 : 1)).clamp(0.0, 1.0);
+      final fall = age * age * size.height * 0.16;
+      final ra = b.radius * size.height * e;
+      final pa = <Offset>[], pb = <Offset>[];
+      for (var k = 0; k < _n; k++) {
+        final o = Offset(b.x * size.width + math.cos(b.ang[k]) * ra * b.spd[k], b.y * size.height + math.sin(b.ang[k]) * ra * b.spd[k] + fall);
+        (k.isEven ? pa : pb).add(o);
       }
+      _pts.strokeWidth = 4.2 * (1 - age * 0.45);
+      _pts.color = b.a.withOpacity(fade);
+      canvas.drawPoints(ui.PointMode.points, pa, _pts);
+      _pts.color = b.b.withOpacity(fade);
+      canvas.drawPoints(ui.PointMode.points, pb, _pts);
     }
 
-    // string of blinking lights along the top and the bottom edge
-    final lp = Paint();
-    const bulbs = 22;
+    // blinking lights on the top and bottom edge
+    const bulbs = 20;
+    final step = (t * 2.2).floor();
     for (var side = 0; side < 2; side++) {
-      final y = side == 0 ? 5.0 : size.height - 5.0;
+      final y = side == 0 ? 5.0 : size.height - 6.0;
       for (var i = 0; i < bulbs; i++) {
-        final x = (i + 0.5) * size.width / bulbs;
-        final on = ((t * 2.2).floor() + i + side) % 3 == 0;
-        final c = _colors[i % _colors.length];
-        if (on) {
-          lp.color = c.withOpacity(0.35);
-          canvas.drawCircle(Offset(x, y), 7, lp);
-        }
-        lp.color = c.withOpacity(on ? 1 : 0.35);
-        canvas.drawCircle(Offset(x, y), 2.6, lp);
+        final on = (step + i + side) % 3 == 0;
+        _p.color = _colors[i % _colors.length].withOpacity(on ? 1 : 0.3);
+        canvas.drawCircle(Offset((i + 0.5) * size.width / bulbs, y), on ? 3.2 : 2.2, _p);
       }
     }
 
     // thin gold countdown line (10 s)
-    final prog = (t / 10).clamp(0.0, 1.0);
-    canvas.drawRect(Rect.fromLTWH(0, size.height - 2.5, size.width * (1 - prog), 2.5), Paint()..color = const Color(0xCCFFD36E));
+    _p.color = const Color(0xCCFFD36E);
+    canvas.drawRect(Rect.fromLTWH(0, size.height - 2.5, size.width * (1 - c.value), 2.5), _p);
   }
 
   @override
-  bool shouldRepaint(covariant _SkyPainter old) => old.t != t;
+  bool shouldRepaint(covariant _SkyPainter old) => false;
 }
