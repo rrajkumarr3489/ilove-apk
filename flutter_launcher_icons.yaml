@@ -1,0 +1,8 @@
+# Phone icon (used by "dart run flutter_launcher_icons" in the build). This file is read before pubspec.yaml.
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "assets/icon_bg.png"
+  adaptive_icon_foreground: "assets/icon_fg.png"

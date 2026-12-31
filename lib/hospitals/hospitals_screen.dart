@@ -394,9 +394,9 @@ class _HospitalSheet extends StatelessWidget {
         ]),
       );
 
-  Widget _btn(String label, IconData icon, VoidCallback onTap, {bool primary = true}) => Expanded(
+  Widget _btn(String label, IconData icon, VoidCallback? onTap, {bool primary = true}) => Expanded(
         child: Material(
-          color: primary ? kNxNavy : kNxSoft,
+          color: onTap == null ? const Color(0xFFEEF1F5) : (primary ? kNxNavy : kNxSoft),
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
@@ -404,9 +404,9 @@ class _HospitalSheet extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 20, color: primary ? Colors.white : kNxNavy),
+                Icon(icon, size: 20, color: onTap == null ? const Color(0xFFA9B3C1) : (primary ? Colors.white : kNxNavy)),
                 const SizedBox(width: 8),
-                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w800, color: primary ? Colors.white : kNxNavy))),
+                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(15, weight: FontWeight.w800, color: onTap == null ? const Color(0xFFA9B3C1) : (primary ? Colors.white : kNxNavy)))),
               ]),
             ),
           ),
@@ -439,21 +439,23 @@ class _HospitalSheet extends StatelessWidget {
           if (h.phone.isNotEmpty) _row(Icons.call_outlined, h.phone),
           if (h.emergency.isNotEmpty) _row(Icons.emergency_outlined, '${app.tr('Emergency', 'அவசரம்')}: ${h.emergency}'),
           if (h.note.isNotEmpty) _row(Icons.info_outline_rounded, h.note),
+          if (!hasMap)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(app.tr('Map location is not added for this place.', 'இந்த இடத்திற்கு வரைபட இருப்பிடம் சேர்க்கப்படவில்லை.'), style: ts(13, color: kNxMuted)),
+            ),
           const SizedBox(height: 6),
           Row(children: [
             if (h.phone.isNotEmpty) _btn(app.tr('Call', 'அழை'), Icons.call_rounded, () => _launch('tel:${_digits(h.phone)}')),
-            if (h.phone.isNotEmpty && (h.emergency.isNotEmpty || hasMap || h.addr.isNotEmpty)) const SizedBox(width: 10),
+            if (h.phone.isNotEmpty) const SizedBox(width: 10),
             if (h.emergency.isNotEmpty) _btn(app.tr('Emergency', 'அவசரம்'), Icons.emergency_rounded, () => _launch('tel:${_digits(h.emergency)}'), primary: false),
-            if (h.emergency.isNotEmpty && (hasMap || h.addr.isNotEmpty)) const SizedBox(width: 10),
-            if (hasMap || h.addr.isNotEmpty)
-              _btn(
-                app.tr('Directions', 'வழி'),
-                Icons.directions_rounded,
-                () => _launch(hasMap
-                    ? 'https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}'
-                    : 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('${h.nameEn}, ${h.addrEn}')}'),
-                primary: false,
-              ),
+            if (h.emergency.isNotEmpty) const SizedBox(width: 10),
+            _btn(
+              app.tr('Directions', 'வழி'),
+              Icons.directions_rounded,
+              hasMap ? () => _launch('https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}') : null,
+              primary: false,
+            ),
           ]),
         ]),
       ),

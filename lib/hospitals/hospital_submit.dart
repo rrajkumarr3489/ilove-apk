@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../app_state.dart';
 import '../auth/auth_guard.dart';
 import '../bus/bus_api.dart';
+import '../bus/maps_util.dart';
 import '../new_header.dart';
 import '../theme.dart';
 import 'hospitals_screen.dart';
@@ -32,6 +35,7 @@ class _HospitalSubmitScreenState extends State<HospitalSubmitScreen> {
   final _noTa = TextEditingController();
   String _kind = 'Private';
   bool _is24 = false, _hasEmerg = false, _hasAmb = false;
+  double? _lat, _lng;
   bool _saving = false;
   String? _error;
 
@@ -56,6 +60,8 @@ class _HospitalSubmitScreenState extends State<HospitalSubmitScreen> {
       _is24 = h.is24x7;
       _hasEmerg = h.hasEmergency;
       _hasAmb = h.hasAmbulance;
+      _lat = h.lat;
+      _lng = h.lng;
     }
   }
 
@@ -103,6 +109,8 @@ class _HospitalSubmitScreenState extends State<HospitalSubmitScreen> {
       'hasAmbulance': _hasAmb,
       'notesEn': _noEn.text.trim(),
       'notesTa': _noTa.text.trim(),
+      'latitude': _lat,
+      'longitude': _lng,
     };
     try {
       final id = widget.edit?.id;
@@ -185,6 +193,41 @@ class _HospitalSubmitScreenState extends State<HospitalSubmitScreen> {
         ]),
       );
 
+  Future<void> _pickLocation() async {
+    final r = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute<LatLng>(builder: (_) => HospitalLocationPicker(initial: (_lat != null && _lng != null) ? LatLng(_lat!, _lng!) : null)),
+    );
+    if (r != null && mounted) setState(() { _lat = r.latitude; _lng = r.longitude; });
+  }
+
+  Widget _locationCard() {
+    final has = _lat != null && _lng != null;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kNxBorder, width: 1.2)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(has ? Icons.location_on_rounded : Icons.location_off_outlined, color: has ? kGreen : kNxMuted, size: 24),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              has ? app.tr('Location is set. People can tap Directions.', 'இடம் குறிக்கப்பட்டது. மக்கள் "வழி" பொத்தானை அழுத்தலாம்.')
+                  : app.tr('Location not set. Directions button will stay off for this hospital.', 'இடம் குறிக்கப்படவில்லை. இந்த மருத்துவ மையத்திற்கு "வழி" பொத்தான் வேலை செய்யாது.'),
+              style: ts(14, color: kNxInk, height: 1.35),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: _pickLocation,
+          icon: const Icon(Icons.map_rounded, size: 20),
+          label: Text(has ? app.tr('Change on map', 'வரைபடத்தில் மாற்று') : app.tr('Choose on map', 'வரைபடத்தில் தேர்ந்தெடு')),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final editing = widget.edit != null;
@@ -241,6 +284,8 @@ class _HospitalSubmitScreenState extends State<HospitalSubmitScreen> {
                     _switch(app.tr('Open 24 hours', '24 மணி நேரமும் திறந்திருக்கும்'), _is24, (v) => setState(() => _is24 = v)),
                     _switch(app.tr('Emergency care', 'அவசர சிகிச்சை'), _hasEmerg, (v) => setState(() => _hasEmerg = v)),
                     _switch(app.tr('Ambulance', 'ஆம்புலன்ஸ்'), _hasAmb, (v) => setState(() => _hasAmb = v)),
+                    _label(app.tr('Location on map', 'வரைபடத்தில் இடம்')),
+                    _locationCard(),
                     _label(app.tr('Notes', 'குறிப்புகள்')),
                     _field(_noEn, app.tr('Anything else people should know', 'மற்றவர்கள் தெரிந்துகொள்ள வேண்டியவை'), lines: 2),
                     const SizedBox(height: 8),
@@ -394,6 +439,87 @@ class _MyHospitalsScreenState extends State<MyHospitalsScreen> {
                                 : Column(children: [for (final m in _items) _card(m)]),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+
+/// Tap on the map where the hospital is, then press Use this place. Returns the [LatLng].
+class HospitalLocationPicker extends StatefulWidget {
+  final LatLng? initial;
+
+  const HospitalLocationPicker({super.key, this.initial});
+
+  @override
+  State<HospitalLocationPicker> createState() => _HospitalLocationPickerState();
+}
+
+class _HospitalLocationPickerState extends State<HospitalLocationPicker> {
+  LatLng? _pin;
+
+  @override
+  void initState() {
+    super.initState();
+    _pin = widget.initial;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pin = _pin;
+    return ListenableBuilder(
+      listenable: app,
+      builder: (context, _) => Scaffold(
+        backgroundColor: kNxBg,
+        body: Column(children: [
+          const NxTopBar(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+            child: Text(
+              app.tr('Zoom the map and tap exactly where the hospital is.', 'வரைபடத்தை பெரிதாக்கி, மருத்துவ மையம் இருக்கும் இடத்தில் தொடவும்.'),
+              style: ts(15, weight: FontWeight.w700, color: kNxInk, height: 1.35),
+            ),
+          ),
+          Expanded(
+            child: Stack(children: [
+              FlutterMap(
+                options: MapOptions(
+                  initialCenter: widget.initial ?? kHomePoint,
+                  initialZoom: widget.initial == null ? 14 : 17,
+                  onTap: (tapPos, point) => setState(() => _pin = point),
+                ),
+                children: [
+                  TileLayer(urlTemplate: kTileUrl, userAgentPackageName: kTileAgent),
+                  if (pin != null)
+                    MarkerLayer(markers: [
+                      Marker(point: pin, width: 48, height: 48, alignment: Alignment.topCenter, child: const Icon(Icons.location_on, size: 46, color: kNxGold)),
+                    ]),
+                ],
+              ),
+              Positioned(
+                left: 6,
+                bottom: 4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  color: Colors.white70,
+                  child: Text('© OpenStreetMap contributors', style: ts(10, color: kNxMuted)),
+                ),
+              ),
+            ]),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: Opacity(
+                opacity: pin == null ? 0.45 : 1,
+                child: NxButton(app.tr('Use this place', 'இந்த இடத்தை பயன்படுத்து'), icon: Icons.check_rounded, onTap: () {
+                  if (pin != null) Navigator.pop(context, pin);
+                }),
               ),
             ),
           ),

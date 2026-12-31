@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
-import 'theme_color.dart';
 
 /// The opening screen: the "I ♥ APK" logo pops in, the heart beats, and the app opens after about 3 seconds.
 class SplashScreen extends StatefulWidget {
@@ -29,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     super.dispose();
   }
 
-  /// The blue icon with the gold heart; only the heart beats ("lub-dub"), softly.
+  /// The app logo, same picture as the phone icon: bright blue tile, "I", a gold heart that beats softly, "APK".
   Widget _logoIcon(double size) {
     final scale = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.14).chain(CurveTween(curve: Curves.easeOut)), weight: 12),
@@ -38,17 +37,43 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       TweenSequenceItem(tween: Tween(begin: 1.09, end: 1.0).chain(CurveTween(curve: Curves.easeIn)), weight: 12),
       TweenSequenceItem(tween: ConstantTween(1.0), weight: 54),
     ]).animate(_beat);
-    return SizedBox(
+    final heart = size * 0.34;
+    return Container(
       width: size,
       height: size,
-      child: Stack(
-        fit: StackFit.expand,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF4AA3E0), Color(0xFF1F5F9E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(size * 0.23),
+        boxShadow: const [BoxShadow(color: Color(0x4D1D5282), blurRadius: 26, offset: Offset(0, 12))],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset('assets/icons/home/logo_icon_base.png', fit: BoxFit.contain, errorBuilder: (c, e, s) => Container(decoration: BoxDecoration(color: brandNow, borderRadius: BorderRadius.circular(size * 0.23)))),
-          ScaleTransition(
-            scale: scale,
-            child: Image.asset('assets/icons/home/logo_heart.png', fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.favorite_border_rounded, color: const Color(0xFFFFD275), size: size * 0.5)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text('I', style: ts(size * 0.30, weight: FontWeight.w900, color: Colors.white, height: 1.0)),
+              SizedBox(width: size * 0.05),
+              ScaleTransition(
+                scale: scale,
+                child: SizedBox(
+                  width: heart * 1.12,
+                  height: heart * 1.12,
+                  child: Stack(alignment: Alignment.center, children: [
+                    Icon(Icons.favorite_rounded, color: Colors.white, size: heart * 1.12),
+                    ShaderMask(
+                      shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFFE28C), Color(0xFFEEA830)], begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(r),
+                      blendMode: BlendMode.srcIn,
+                      child: Icon(Icons.favorite_rounded, color: Colors.white, size: heart),
+                    ),
+                  ]),
+                ),
+              ),
+            ],
           ),
+          SizedBox(height: size * 0.02),
+          Text('APK', style: ts(size * 0.30, weight: FontWeight.w900, color: Colors.white, height: 1.0)),
         ],
       ),
     );
@@ -57,12 +82,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
-    final size = (w * 0.38).clamp(120.0, 180.0);   // size of the blue icon
+    final size = (w * 0.5).clamp(160.0, 230.0);   // size of the blue icon
     final pop = CurvedAnimation(parent: _in, curve: Curves.easeOutBack);
     final fade = CurvedAnimation(parent: _in, curve: const Interval(0.0, 0.6, curve: Curves.easeOut));
     final tag = CurvedAnimation(parent: _in, curve: const Interval(0.5, 1.0, curve: Curves.easeOut));
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF7FAFD),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -78,9 +103,9 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 position: Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero).animate(tag),
                 child: Column(
                   children: [
-                    Text('நம் அருப்புக்கோட்டை', style: ts(20, weight: FontWeight.w800, color: brandNow)),
+                    Text('நம் அருப்புக்கோட்டை', style: ts(22, weight: FontWeight.w800, color: const Color(0xFF17375E))),
                     const SizedBox(height: 4),
-                    Text('I Love Aruppukottai', style: ts(14, weight: FontWeight.w600, color: kMuted)),
+                    Text('I Love Aruppukottai', style: ts(15, weight: FontWeight.w700, color: const Color(0xFFC8993E))),
                   ],
                 ),
               ),
